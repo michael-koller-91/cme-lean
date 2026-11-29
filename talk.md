@@ -13,57 +13,77 @@ Lastly, I want to present the new result: the generalization of the GMM estimato
 
 # Notes for Talk Slides
 
-### slide
-- outline:
-  - Math 2.0
-  - Lean
-  - Formalization of GMM Estimator Convergence Theorem
-  - New Result
+### slide: Outline
+- Math 2.0
+- Lean
+- Formalization of GMM Estimator Convergence Theorem
+- New Result
 
-### slide
-- Lean = a programming language where propositions are types, checked by a small kernel, plus a big math library (Mathlib)
-- just a quick explanation of what Lean is to make the motivation simpler to follow/to not be so distracted
+### slide: What is Lean?
+- **programming language for mathematics**: theorems and proofs are written as code
+(- **Propositions are types**: proving a statement = writing a program of that type that compiles)
+- a tiny **kernel** checks every proof — nothing is taken on trust, it's machine-verified
+- ships with **Mathlib**: a large library of already-formalized math that agents can search and reuse
+- **it's a compiler for math — either it compiles, or the theorem isn't proved**
 
 ## Math 2.0
 
-### slide
-- talk about Scott Aaronson's blog post [HOLY SHIT HOLY SHIT HOLY SHIT HOLY SHIT](https://scottaaronson.blog/?p=10379)
-- show the title via [screenshot](./images/scottaaronson_title.png)
-- show that he thinks a Lean certificate is strong proof via [screenshot](./images/scottaaronson_quote.png)
+### slide: Blog Post by Scott Aaronson
+- [picture of him](./images/scott_aaronson.jpg)
+- [title of blog post](./images/scott_aaronson_title.png)
+- [he thinks a Lean certificate is strong proof](./images/scott_aaronson_quote.png)
+- source: https://scottaaronson.blog/?p=10379
 
-### slide
-- show a timeline of major math discoveries found via the combination of Agents and Lean including
-  - Navier Stokes
-  - Mathpocalypse (OpenAI's massive paper dump)
-  - Exponential Time Hypothesis
-  - Riemann Hypothesis
-  - VP vs. VNP
+### slide: Selected Breakthroughs: Agents (+ Lean)
+- July 20: counterexample to the Jacobian conjecture
+- September 4: complete computer-checked proof of Fermat's Last Theorem
+- September 8: Navier–Stokes equations
+- October 6: "mathpocalypse": 722 manuscripts
+- October 26: disproof of exponential time hypothesis
+- November 20: Navier–Stokes equations
+- November 20: proof of the generalized Riemann hypothesis
+- November 24: matrix multiplication
 
-### 
-- explain why Lean specifically is the vehicle for all the things that are happening in math:
-  - LLM agents got good at generating proofs
-  - Mathlib gives them a huge existing library to search
-  - Compilation is a complete, trustworthy check (see Aaronson's blog post)
+### slide: Why Lean?
+- **Agents write the proofs** — LLMs have gotten genuinely good at generating proof code
+- **Mathlib gives them somewhere to search** — a huge existing library of formalized math to build on
+- **Compilation is a complete, trustworthy check**
+- agents supply the *labor*, Mathlib the *knowledge*, Lean the *trust*
 
-## Lean: a compiler that checks proofs
+## Lean: A compiler that checks proofs
 
-### slide
+### slide: A Simple Lean Theorem
 - show a simple Lean theorem, probably "if two positive reals are multiplied the result is also positive"
 - use it to explain that a theorem consists of three "sections": the assumptions/hypothesis, the claim, the proof
 - don't show the proof though; I don't want to show any proofs
 
-### slide
-- show two "quirks" of Lean:
-  - calling a function can be done without brackets: `f(x)` is equivalent to `f x`
-  - defining a function with two arguments is done via `A \to B \to C` instead of `A \times B \to C`
-    - make it clear: Lean also has `A \times B` but prefers currying
+### slide: Quirks of Lean
+- function calling: `f x` — where Python/MATLAB/C writes `f(x)`
+  - `f x y` instead of `f(x, y)`
+- two arguments: `A → B → C`, not `A × B → C`
+  - `A → B → C` means `A → (B → C)`
+  - give me an `a : A`, I'll give you back a `B → C`
+- a matrix in `R^{k \times n}`
+  - `Matrix (Fin k) (Fin n) \R`
 
-### slide
-- demonstrate that custom definitions can be created and that they can be used in a theorem statement
-  - show simple Lean code of a definition and a corresponding Lean theorem that makes use of it
-  - make use of the "quirky" function calling notation to get the audience used to it
+### slide: Custom Definitions
+```
+import Mathlib
 
-### slide
+def trace2 (A : Matrix (Fin 2) (Fin 2) ℝ) : ℝ :=
+  A 0 0 + A 1 1
+
+def commutator (A B : Matrix (Fin 2) (Fin 2) ℝ) :
+    Matrix (Fin 2) (Fin 2) ℝ :=
+  A * B - B * A
+
+theorem trace2_commutator
+    (A B : Matrix (Fin 2) (Fin 2) ℝ) :
+    trace2 (commutator A B) = 0 := by
+  sorry
+```
+
+### slide: Workflow
 - a side-by-side slide with two workflows:
   - the Lean workflow:
     - human writes definitions and theorem statements
