@@ -16,7 +16,7 @@ Lastly, I want to present the new result: the generalization of the GMM estimato
 ### slide: Outline
 - Math 2.0
 - Lean
-- Formalization of GMM Estimator Convergence Theorem
+- GMM Estimator Convergence Theorem in Lean
 - New Result
 
 ### slide: What is Lean?
@@ -34,7 +34,7 @@ Lastly, I want to present the new result: the generalization of the GMM estimato
 - [he thinks a Lean certificate is strong proof](./images/scott_aaronson_quote.png)
 - source: https://scottaaronson.blog/?p=10379
 
-### slide: Selected Breakthroughs: Agents (+ Lean)
+### slide: Selected Breakthroughs: Agents + Lean
 - July 20: counterexample to the Jacobian conjecture
 - September 4: complete computer-checked proof of Fermat's Last Theorem
 - September 8: Navier–Stokes equations
@@ -62,9 +62,11 @@ Lastly, I want to present the new result: the generalization of the GMM estimato
   - `f x y` instead of `f(x, y)`
 - two arguments: `A → B → C`, not `A × B → C`
   - `A → B → C` means `A → (B → C)`
-  - give me an `a : A`, I'll give you back a `B → C`
+    - `ℕ → ℝ → ℂ`
+    - give me a `K : ℕ`, I'll give you back a `ℝ → ℂ`
+      - sequence of functions `f^(K): ℝ → ℂ`
 - a matrix in `R^{k \times n}`
-  - `Matrix (Fin k) (Fin n) \R`
+  - `Matrix (Fin k) (Fin n) \R` with `Fin k = {0, 1, dots, k - 1}`
 
 ### slide: Custom Definitions
 ```
@@ -80,7 +82,7 @@ def commutator (A B : Matrix (Fin 2) (Fin 2) ℝ) :
 theorem trace2_commutator
     (A B : Matrix (Fin 2) (Fin 2) ℝ) :
     trace2 (commutator A B) = 0 := by
-  sorry
+  -- proof omitted
 ```
 
 ### slide: Workflow
@@ -98,57 +100,64 @@ theorem trace2_commutator
   - by contrast, no matter the mathematical field, the Lean workflow is always the same closed loop
 - "Compilation is the product in Lean; in C++ it just gets you to testing!"
 
-### slide
-- writing proofs manually is tedious and I would like to convince the audience to use Agents for that
-- present numbers:
-  - Main.lean is ~5,230 lines
-  - ApproximationByGMM.lean approx. 7,800 lines
-  - Main.lean: 74 theorem/lemma declarations (83 total defs+theorems)
-  - ApproximationByGMM.lean: 96 theorem/lemma declarations
-  - Combined: ~170 theorems/lemmas, ~13,000 lines
-  - TODO: grep for "theorem" confirm the numbers
-  - "Not one line of these proof scripts was written by hand — the human contribution was the definitions and statements."
-- maybe even a screenshot from the actual [Main.lean](./Main.lean) code?
+### slide: Write Proofs with Agents!
+- Main.lean: `~5,200` lines
+  - `~70` theorems
+- ApproximationByGMM.lean: `7,800` lines
+  - `~90` theorems
+- Combined:  `~13,000` lines; `~160` theorems/lemmas
+- "Not one line of the proofs was written by hand — the human contribution was the definitions and statements."
 
-## GMM Estimator
+## GMM Estimator Convergence Theorem in Lean
 
-### slide
-- tell the story of the GMM estimator:
-  - the observation model is y = A h + n
-  - the channel is assumed to be distributed according to a PDF fh
-  - if we knew fh, we could compute optimal channel estimates by means of the CME
-  - however, fh is not known
-  - main idea: approximate fh by means of a GMM fhK making use of channel measurements (training data)
-  - use the CME formula based on fhK as an approximation for the CME based on fh
-  - the convergence theorem in the paper [Koller, Fesl, Turan, Utschick] proves that this makes sense and is justified
+### slide: GMM Estimator: Big Picture
+- observation `y = A h + eta in R^(n)`
+- observation matrix `A in R^(n times n)`
+- channel with PDF: `h tilde f_h`
+- noise with PDF: `eta tilde N(0, S)`
+- `y tilde f_y`
+- MSE-optimal channel estimation: Conditional Mean Estimator
+  - formula `CME^(K)(y) = `
+- `f_h` not known!
+- measurement/training data `{h_t}_{t=1}^T`
+- fit Gaussian Mixture Model `f_h^(K)` with `K` components
+- universal approximation: `f_h^(K)` approximates `f_h`
+- formula `CME^(K)(y) = `
+- GMM Convergence Theorem: `CME^(K)(y) approximates CME(y)`
 
-### slide
-- show the helper lemma that is used in the convergence theorem proof
-- explain what it says
-- explain that the explicit upper bound on the integral is not needed but instead all we care about is that the integral is finite
-- however, this leads to a pitfall: using the integral in the statement that the integral is finite already assumes that the integral exists
-- the correct theorem statement therefore is to say that the function h \to \| h \| f_n(y - Ah) is integrable
-- "Formalization taught us something!"
-
-### slide
-- show what this lemma looks like in Lean
-- this in particular explains:
-  - how to write a matrix in Lean
-  - how to say that it is invertible
-  - how to say that it is positive definite
-
-### slide
+### slide: GMM Estimator Convergence Theorem
 - show the actual GMM convergence theorem
 
-### slide
-- show what this theorem looks like in Lean
-- this is the `main_theorem` in [Main.lean](./Main.lean)
+### slide: Theorem in Main.lean
 
-### slide
-- axio check
-  - The axiom check from AxiomCheck.lean: #print axioms main_theorem → [propext, Classical.choice, Quot.sound], i.e. no sorryAx, only the three standard axioms
-    - relies only on the three standard assumptions mathematicians already accept (logic, choice, quotients
-  - it's the machine-checkable version of Aaronson's quote (close the loop to his quote)
+```Lean
+theorem cme_uniform_balls_eps
+  (n : ℕ)   -- Let n be a natural number.
+  (S : Matrix (Fin n) (Fin n) ℝ)    -- Let S be a matrix in R^(n times n).
+  (hS : S.PosDef)                   -- Let S be positive definite.
+  (A : Matrix (Fin n) (Fin n) ℝ)    -- Let A be a matrix in R^(n times n).
+  (hA : IsUnit A.det)               -- det(A) ≠ 0
+  (fh : EuclideanSpace ℝ (Fin n) → ℝ)   -- fh is a function from R^n to R.
+  (hfhpdf : IsPdf fh)                   -- fh is a PDF.
+  (hfhcont : Continuous fh)             -- fh is continuous.
+  (fhK : ℕ → EuclideanSpace ℝ (Fin n) → ℝ)  -- ∀ K: fhK is a function from R^n to R.
+  (hfhKpdf : ∀ K, IsPdf (fhK K))            -- Every fhK is a PDF.
+  (hfhKcont : ∀ K, Continuous (fhK K))      -- Every fhK is continuous.
+  (hconv : ∀ ε > 0, ∃ K₀ : ℕ, ∀ K ≥ K₀, ∀ x, |fh x - fhK K x| < ε)  -- fhK converges uniformly to fh.
+  (r : ℝ) (hr : 0 < r)
+  (ε : ℝ) (hε : 0 < ε)
+  :
+  ∃ K₀ : ℕ, ∀ K ≥ K₀, ∀ y ∈ Metric.closedBall 0 r,
+    ‖cme n S hS A fh y - cme n S hS A (fhK K) y‖ ≤ ε
+```
+
+### slide: Axiom Check
+- compilation is almost enough
+- `#print axioms cme_uniform_balls_eps` prints
+  `[propext, Classical.choice, Quot.sound]`
+  - propositional extensionality: equivalent statements are interchangeable
+  - quotient soundness: when you group elements together using an equivalence relation r, any two elements related by r become strictly equal
+- you want to see only these three axioms
 
 ## New Result
 
@@ -176,4 +185,21 @@ theorem trace2_commutator
   - new result: arbitrary A, no analytic prior assumptions → repo link
   - "Verify it yourself!"
 - thanks
+
+## Backup Slides
+
+### slide
+- show the helper lemma that is used in the convergence theorem proof
+- explain what it says
+- explain that the explicit upper bound on the integral is not needed but instead all we care about is that the integral is finite
+- however, this leads to a pitfall: using the integral in the statement that the integral is finite already assumes that the integral exists
+- the correct theorem statement therefore is to say that the function h \to \| h \| f_n(y - Ah) is integrable
+- "Formalization taught us something!"
+
+### slide
+- show what this lemma looks like in Lean
+- this in particular explains:
+  - how to write a matrix in Lean
+  - how to say that it is invertible
+  - how to say that it is positive definite
 
