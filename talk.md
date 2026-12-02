@@ -161,45 +161,54 @@ theorem cme_uniform_balls_eps
 
 ## New Result
 
-### slide
-- so far, natural language has been translated to Lean
-- as a fun little exercise, show the new generalized theorem `cme_uniform_balls_R`
-  - since it's a long theorem, leave out the hypotheses that are already known by the audience (for example S being a pos. def. matrix)
-- ask the audience to translate it to natural language
-- explain the two challenges:
-  - the channel density needs to have finite first moment
-    - this is not a real restriction for physical systems though
-  - GMMs need to converge in the weighted L1 sense
-    - this is not a problem, thanks to the second new result: `gmm_density_weighted_L1`
+### slide: New Result in Lean Language
+```Lean
+theorem cme_uniform_balls_eps_R
+  (m n : ℕ)
+  (S : Matrix (Fin m) (Fin m) ℝ)
+  (hS : S.PosDef)
+  (A : Matrix (Fin m) (Fin n) ℝ)
+  (fh : EuclideanSpace ℝ (Fin n) → ℝ)
+  (hfhpdf : IsPdf fh)
+  (hfmom : Integrable (fun h : EuclideanSpace ℝ (Fin n) => ‖h‖ * fh h) volume)
+  (fhK : ℕ → EuclideanSpace ℝ (Fin n) → ℝ)
+  (hfhKpdf : ∀ K, IsPdf (fhK K))
+  (hw : ∀ ε > 0, ∃ K₀ : ℕ, ∀ K ≥ K₀,
+    ∫⁻ h : EuclideanSpace ℝ (Fin n),
+      ENNReal.ofReal ((1 + ‖h‖) * |fh h - fhK K h|) ∂volume < ENNReal.ofReal ε)
+  (r : ℝ) (hr : 0 < r)
+  (ε : ℝ) (hε : 0 < ε) :
+  ∃ K₀ : ℕ, ∀ K ≥ K₀, ∀ y ∈ Metric.closedBall (0 : EuclideanSpace ℝ (Fin m)) r,
+    ‖cmeR m n S hS A fh y - cmeR m n S hS A (fhK K) y‖ ≤ ε
+```
 
-### slide
-- emphasize the combined results:
-- `cme_uniform_balls_gmm_prior_general` (ApproximationByGMM.lean, line approx 7815) composes `gmm_density_weighted_L1` with `cme_uniform_balls_R`
+### slide: New Result in Natural Language
+Setup. Fix:
+- two dimensions m, n (number of observations and number of latent variables),
+- a positive definite matrix S ∈ ℝᵐˣᵐ (the noise covariance),
+- an arbitrary matrix A ∈ ℝᵐˣⁿ (the observation matrix — it need not be square or invertible),
+- a probability density f_h on ℝⁿ which has finite first moment, i.e. ∫ ‖h‖ f_h(h) dh < ∞,
+- a sequence of probability densities f_h⁽ᴷ⁾ on ℝⁿ,
+- a radius r > 0 and a tolerance ε > 0.
+Hypothesis (weighted L¹ convergence).
+- The densities f_h⁽ᴷ⁾ converge to f_h in the weighted L¹ sense: for every ε > 0 there is an index K₀ such that for all K ≥ K₀
+- ∫ (1 + ‖h‖) · |f_h(h) − f_h⁽ᴷ⁾(h)| dh  <  ε.
+Conclusion (uniform convergence of the conditional mean estimates).
+- There is an index K₀ such that for every K ≥ K₀ and every observation y in the closed ball B_r = {y ∈ ℝᵐ : ‖y‖ ≤ r},
+- ‖ĥ⁽ᴷ⁾(y) − ĥ(y)‖  ≤  ε,
+where
+- ĥ(y) = cme … f_h y is the conditional mean estimate (posterior mean) computed from the prior f_h, and
+- ĥ⁽ᴷ⁾(y) = cme … f_h⁽ᴷ⁾ y is the same estimate computed from the prior f_h⁽ᴷ⁾.
+
 - "The GMM-based estimator converges for arbitrary A with no analytic hypothesis on the prior beyond a PDF with finite first moment."
-- scope the result: say that it is *locally* uniform convergence
+Scope the result:
+- *locally* uniform convergence
 
-### slide
-- summary
-  - Lean + agents is now a working loop for real math
-  - we formalized a published estimator theorem
-  - new result: arbitrary A, no analytic prior assumptions → repo link
-  - "Verify it yourself!"
+## Summary
+
+### slide: Summary
+- Lean + agents is now a working loop for real math
+- we formalized the published GMM estimator theorem
+- new result: arbitrary A, no analytic prior assumptions
+- repo link → "Verify it yourself!"
 - thanks
-
-## Backup Slides
-
-### slide
-- show the helper lemma that is used in the convergence theorem proof
-- explain what it says
-- explain that the explicit upper bound on the integral is not needed but instead all we care about is that the integral is finite
-- however, this leads to a pitfall: using the integral in the statement that the integral is finite already assumes that the integral exists
-- the correct theorem statement therefore is to say that the function h \to \| h \| f_n(y - Ah) is integrable
-- "Formalization taught us something!"
-
-### slide
-- show what this lemma looks like in Lean
-- this in particular explains:
-  - how to write a matrix in Lean
-  - how to say that it is invertible
-  - how to say that it is positive definite
-
