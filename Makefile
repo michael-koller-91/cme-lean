@@ -12,3 +12,9 @@ LocallyUniformCMEConvergence: LocallyUniformCMEConvergence.typ
 
 LpAndMSECMEConvergence: LpAndMSECMEConvergence.typ
 	typst compile LpAndMSECMEConvergence.typ
+
+slides: slides.typ
+	typst compile slides.typ
+
+fmt: slides.typ
+	typstyle -i slides.typ
