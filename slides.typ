@@ -1,3 +1,4 @@
+//TODO: make all lean code at least 0.8em
 #import "@preview/touying:0.8.0": *
 #import themes.simple: *
 #import "@preview/fletcher:0.6.0" as fletcher: diagram, node, edge
@@ -311,6 +312,7 @@
       #pause
       - *but #fh is not known!*
     ],
+    pause,
     [
       *Estimation*
       - MSE-optimal: Conditional Mean Estimator
@@ -319,15 +321,18 @@
       $ #cme#h(0em) (y) = integral h thin (cal(N)(y - A h) #fh (h)) / (f_y (y)) dif h $
 
       #v(-0.3em)
+      #pause
       - training data: ${h_t}_(t = 1)^T$
       - fit GMM #fhk with $K$ components
       - *universal approximation:* #fhk approximates #fh
+      #pause
       - surrogate CME:
       #v(-0.3em)
 
       $ #cmek#h(0em) (y) = integral h thin (cal(N)(y - A h) #fhk (h)) / (f_y (y)) dif h $
 
       #v(-0.3em)
+      #pause
       - *Theorem:* $#cmek#h(0em) (y)$ approximates $#cme#h(0em) (y)$
     ],
   )
@@ -335,55 +340,128 @@
 
 == GMM Estimator Convergence Theorem
 
-*Theorem.* Let $A ∈ RR^(n × n)$ with $det A ≠ 0$, let $f_h$ be a
-continuous PDF, and let $f_h^((K))$ be continuous PDFs that converge uniformly
-to $f_h$.
+*Theorem.* Let $A ∈ RR^(n × n)$ with $det A ≠ 0$, let $f_h$ be a continuous PDF,
+and let $f_h^((K))$ be continuous PDFs that converge uniformly to $f_h$.
 
-Then for every $r > 0$ and every $ε > 0$,\
-there is $K_0$ such that for all $K ≥ K_0$ and all observations $y$ in the ball $‖y‖ ≤ r$:
+Let $r > 0$ and let $ε > 0$.
 
-$ ‖"CME"^(K)(y) - "CME"(y)‖ ≤ ε $
+Then there is $K_0$ such that for all $K ≥ K_0$ and all observations $y$ in the ball $‖y‖ ≤ r$:
 
-#v(0.5em)
+$ ‖"CME"(y) - "CME"^((K))(y)‖ ≤ ε $
+
 #text(size: 0.85em)[
   #punchline[$f_h^((K)) → f_h$ uniformly $quad ⟹quad $ $"CME"^((K)) → "CME"$ uniformly on every ball]
 ]
 
-== Natural Language to Lean
+== Natural Language to Lean (1/4)
 
-*Theorem.* Let $A ∈ RR^(n × n)$ with $det A ≠ 0$, let $f_h$ be a
-continuous PDF
+*Theorem.* Let $A ∈ RR^(n × n)$ with $det A ≠ 0$, let $f_h$ be a continuous PDF,
 
-#codeblock(raw-size: 0.7em)[
+#pause
+
+#codeblock(raw-size: 0.8em)[
   ```lean
   theorem cme_uniform_balls_eps
-    (n : ℕ)   -- Let n be a natural number.
-    (S : Matrix (Fin n) (Fin n) ℝ)    -- Let S be a matrix in R^(n times n).
-    (hS : S.PosDef)                   -- Let S be positive definite.
-    (A : Matrix (Fin n) (Fin n) ℝ)    -- Let A be a matrix in R^(n times n).
-    (hA : IsUnit A.det)               -- det(A) ≠ 0
-    (fh : EuclideanSpace ℝ (Fin n) → ℝ)   -- fh is a function from R^n to R.
-    (hfhpdf : IsPdf fh)                   -- fh is a PDF.
+    (n : ℕ)                              -- Let n be a natural number.
+    (A : Matrix (Fin n) (Fin n) ℝ)       -- Let A be a matrix in ℝ^{n × n}.
+    (hA : IsUnit A.det)                  -- det(A) ≠ 0
+    (fh : EuclideanSpace ℝ (Fin n) → ℝ)  -- fh is a function from ℝ^n to ℝ.
+    (hfhcont : Continuous fh)            -- fh is continuous.
+    (hfhpdf : IsPdf fh)                  -- fh is a PDF.
+  ```
+]
+
+#pause
+
+We never mentioned the noise covariance matrix but Lean needs it!
+#v(-0.5em)
+
+#codeblock(raw-size: 0.8em)[
+  ```lean
+    (S : Matrix (Fin n) (Fin n) ℝ)       -- Let S be a matrix in ℝ^{n × n}.
+    (hS : S.PosDef)                      -- Let S be positive definite.
+  ```
+]
+
+== Natural Language to Lean (2/4)
+
+and let $f_h^((K))$ be continuous PDFs
+
+#pause
+
+#codeblock(raw-size: 0.8em)[
+  ```lean
+    (fhK : ℕ → EuclideanSpace ℝ (Fin n) → ℝ)  -- func. sequence: ℝ^n → ℝ
+    (hfhKcont : ∀ K, Continuous (fhK K))      -- every func. is continuous
+    (hfhKpdf : ∀ K, IsPdf (fhK K))            -- every func. is a PDF
+  ```
+]
+
+#pause
+
+that converge uniformly to $f_h$.
+
+#pause
+
+#codeblock(raw-size: 0.8em)[
+  ```lean
+    (hconv : ∀ ε > 0, ∃ K₀ : ℕ, ∀ K ≥ K₀, ∀ x, |fh x - fhK K x| < ε)
+  ```
+]
+#h(17.5em)$f_h (x) - f_h^((K)) (x)$
+
+== Natural Language to Lean (3/4)
+
+Let $r > 0$ and let $ε > 0$.
+
+#pause
+
+#codeblock(raw-size: 0.8em)[
+  ```lean
+    (r : ℝ) (hr : 0 < r)
+    (ε : ℝ) (hε : 0 < ε)
+  ```
+]
+
+== Natural Language to Lean (4/4)
+
+Then there is $K_0$ such that for all $K ≥ K_0$ and all observations $y$ in the ball $‖y‖ ≤ r$:
+
+#pause
+
+#codeblock(raw-size: 0.8em)[
+  ```lean
+    :                                                 -- "then"
+    ∃ K₀ : ℕ, ∀ K ≥ K₀, ∀ y ∈ Metric.closedBall 0 r,
+  ```
+]
+
+#pause
+
+$ ‖"CME"(y) - "CME"^((K))(y)‖ ≤ ε $
+
+#pause
+
+#codeblock(raw-size: 0.8em)[
+  ```lean
+      ‖cme n S hS A fh y - cme n S hS A (fhK K) y‖ ≤ ε
   ```
 ]
 
 == Theorem in Main.lean
 
-#codeblock(raw-size: 0.7em)[
+#codeblock(raw-size: 0.83em)[
   ```lean
-  theorem cme_uniform_balls_eps
-    (n : ℕ)   -- Let n be a natural number.
-    (S : Matrix (Fin n) (Fin n) ℝ)    -- Let S be a matrix in R^(n times n).
-    (hS : S.PosDef)                   -- Let S be positive definite.
-    (A : Matrix (Fin n) (Fin n) ℝ)    -- Let A be a matrix in R^(n times n).
-    (hA : IsUnit A.det)               -- det(A) ≠ 0
-    (fh : EuclideanSpace ℝ (Fin n) → ℝ)   -- fh is a function from R^n to R.
-    (hfhpdf : IsPdf fh)                   -- fh is a PDF.
-    (hfhcont : Continuous fh)             -- fh is continuous.
-    (fhK : ℕ → EuclideanSpace ℝ (Fin n) → ℝ)  -- ∀ K: fhK is a function from R^n to R.
-    (hfhKpdf : ∀ K, IsPdf (fhK K))            -- Every fhK is a PDF.
-    (hfhKcont : ∀ K, Continuous (fhK K))      -- Every fhK is continuous.
-    (hconv : ∀ ε > 0, ∃ K₀ : ℕ, ∀ K ≥ K₀, ∀ x, |fh x - fhK K x| < ε)  -- fhK converges uniformly to fh.
+  theorem cme_uniform_balls_eps (n : ℕ)
+    (S : Matrix (Fin n) (Fin n) ℝ) (hS : S.PosDef)      -- noise cov.
+    (A : Matrix (Fin n) (Fin n) ℝ) (hA : IsUnit A.det)  -- obs. matrix
+    (fh : EuclideanSpace ℝ (Fin n) → ℝ)                 -- channel has a
+    (hfhcont : Continuous fh) (hfhpdf : IsPdf fh)       --    cont. PDF
+    (fhK : ℕ → EuclideanSpace ℝ (Fin n) → ℝ)            -- a sequence of
+    (hfhKcont : ∀ K, Continuous (fhK K))                --    cont.
+    (hfhKpdf : ∀ K, IsPdf (fhK K))                      --    PDFs
+    -- uniform convergence to channel PDF:
+    (hconv : ∀ ε > 0, ∃ K₀ : ℕ, ∀ K ≥ K₀, ∀ x, |fh x - fhK K x| < ε)
     (r : ℝ) (hr : 0 < r)
     (ε : ℝ) (hε : 0 < ε)
     :
@@ -392,43 +470,28 @@ continuous PDF
   ```
 ]
 
-== Axiom Check
-
-- compilation is almost enough
-- `#print axioms cme_uniform_balls_eps` prints
-
-```lean
-[propext, Classical.choice, Quot.sound]
-```
-
-- *propositional extensionality*: equivalent statements are interchangeable
-- *quotient soundness*: when you group elements together using an equivalence
-  relation, any two elements related by it become strictly equal
-- you want to see only these three axioms
-
 = New Result
 
 == New Result in Lean Language
 
-#codeblock(raw-size: 0.7em)[
+#v(-1em)
+#codeblock(raw-size: 0.8em)[
   ```lean
-  theorem cme_uniform_balls_eps_R
-    (m n : ℕ)
-    (S : Matrix (Fin m) (Fin m) ℝ)
-    (hS : S.PosDef)
-    (A : Matrix (Fin m) (Fin n) ℝ)
-    (fh : EuclideanSpace ℝ (Fin n) → ℝ)
-    (hfhpdf : IsPdf fh)
-    (hfmom : Integrable (fun h : EuclideanSpace ℝ (Fin n) => ‖h‖ * fh h) volume)
-    (fhK : ℕ → EuclideanSpace ℝ (Fin n) → ℝ)
-    (hfhKpdf : ∀ K, IsPdf (fhK K))
-    (hw : ∀ ε > 0, ∃ K₀ : ℕ, ∀ K ≥ K₀,
-      ∫⁻ h : EuclideanSpace ℝ (Fin n),
-        ENNReal.ofReal ((1 + ‖h‖) * |fh h - fhK K h|) ∂volume < ENNReal.ofReal ε)
-    (r : ℝ) (hr : 0 < r)
-    (ε : ℝ) (hε : 0 < ε) :
-    ∃ K₀ : ℕ, ∀ K ≥ K₀, ∀ y ∈ Metric.closedBall (0 : EuclideanSpace ℝ (Fin m)) r,
-      ‖cmeR m n S hS A fh y - cmeR m n S hS A (fhK K) y‖ ≤ ε
+  theorem cme_uniform_balls_eps_R (m n : ℕ)
+   (S : Matrix (Fin m) (Fin m) ℝ) (hS : S.PosDef)
+   (A : Matrix (Fin m) (Fin n) ℝ)
+   (fh : EuclideanSpace ℝ (Fin n) → ℝ)
+   (hfhpdf : IsPdf fh)
+   (hfmom : Integrable (fun h : EuclideanSpace ℝ (Fin n) => ‖h‖ * fh h) volume)
+   (fhK : ℕ → EuclideanSpace ℝ (Fin n) → ℝ)
+   (hfhKpdf : ∀ K, IsPdf (fhK K))
+   (hw : ∀ ε > 0, ∃ K₀ : ℕ, ∀ K ≥ K₀,
+     ∫⁻ h : EuclideanSpace ℝ (Fin n),
+       ENNReal.ofReal ((1 + ‖h‖) * |fh h - fhK K h|) ∂volume < ENNReal.ofReal ε)
+   (r : ℝ) (hr : 0 < r)
+   (ε : ℝ) (hε : 0 < ε) :
+   ∃ K₀ : ℕ, ∀ K ≥ K₀, ∀ y ∈ Metric.closedBall (0 : EuclideanSpace ℝ (Fin m)) r,
+     ‖cmeR m n S hS A fh y - cmeR m n S hS A (fhK K) y‖ ≤ ε
   ```
 ]
 
@@ -482,9 +545,25 @@ continuous PDF
 == Summary
 
 - *Lean + agents* is now a working loop for real math
-- we *formalized* the published GMM estimator theorem
-- *new result:* arbitrary $A$, no analytic prior assumptions
-- *repo link* → "Verify it yourself!"
+- We *formalized* the published GMM estimator theorem
+- *New result:* arbitrary $A$, no analytic prior assumptions
+- *repo link*
 
-#v(0.5em)
-#punchline[Thanks!]
+#v(1em)
+#punchline[Verify it yourself!]
+
+= Backup
+
+== Axiom Check
+
+- compilation is almost enough
+- `#print axioms cme_uniform_balls_eps` prints
+
+```lean
+[propext, Classical.choice, Quot.sound]
+```
+
+- *propositional extensionality*: equivalent statements are interchangeable
+- *quotient soundness*: when you group elements together using an equivalence
+  relation, any two elements related by it become strictly equal
+- you want to see only these three axioms
