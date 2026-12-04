@@ -279,19 +279,21 @@
   the definitions and statements.
 ]
 
-= GMM Estimator Convergence Theorem in Lean
+= GMM (Gaussian Mixture Model) Estimator Convergence Theorem in Lean
 
 == GMM Estimator: Big Picture
 
 #text(size: 0.78em)[
   #grid(
-    columns: (1fr, 1fr),
-    gutter: 1.5em,
+    columns: (0.8fr, 1.2fr),
+    gutter: 0.8em,
     [
       *The model*
-      - observation: $y = A h + eta ∈ RR^n$
+
+      $ y = A h + eta quad ∈ RR^n $
+
       - observation matrix: $A ∈ RR^(n × n)$
-      - channel with PDF: $h ∼ f_h$
+      - channel with PDF: $h ∼ #strong[$f_h$]$
       - noise with PDF: $eta ∼ cal(N)(0, S)$
       - observation: $y ∼ f_y$
       - *but $f_h$ is not known!*
@@ -299,12 +301,17 @@
     [
       *Estimation*
       - MSE-optimal: Conditional Mean Estimator
-        $"CME"(y) = E[h | y] = integral h f_(h | y)(h) dif h$
-      - training data: ${h_t}_(t = 1)^T$
-      - fit Gaussian mixture $f_h^(K)$ with $K$ components
-        — universal approximation: $f_h^(K)$ approximates $f_h$
+
+      $ "CME"(y) = integral h thin (cal(N)(y - A h) #strong[$f_h (h)$]) / (f_y (y)) dif h $
+
+      - training data: ${#strong[$h_t$]}_(t = 1)^T$
+      - fit GMM $f_h^(K)$ with $K$ components
+      - universal approximation: $f_h^(K)$ approximates *$f_h$*
+
+      $ "CME"^((K))(y) = integral h thin (cal(N)(y - A h) #strong[$f_h^((K)) (h)$]) / (f_y (y)) dif h $
+
       - $"CME"^(K)(y)$: same estimator, prior $f_h^(K)$
-      - *GMM Convergence Theorem:* $"CME"^(K)(y)$ approximates $"CME"(y)$
+      - *GMM Convergence Theorem:* $"CME"^((K))(y)$ approximates $"CME"(y)$
     ],
   )
 ]
@@ -312,17 +319,17 @@
 == GMM Estimator Convergence Theorem
 
 *Theorem.* Let $A ∈ RR^(n × n)$ with $det A ≠ 0$, let $f_h$ be a
-continuous PDF, and let $f_h^(K)$ be continuous PDFs that converge uniformly
+continuous PDF, and let $f_h^((K))$ be continuous PDFs that converge uniformly
 to $f_h$.
 
-Then for every $r > 0$ and every $ε > 0$ there is $K_0$ such that for all
-$K ≥ K_0$ and all observations $y$ in the ball $‖y‖ ≤ r$:
+Then for every $r > 0$ and every $ε > 0$,\
+there is $K_0$ such that for all $K ≥ K_0$ and all observations $y$ in the ball $‖y‖ ≤ r$:
 
 $ ‖"CME"^(K)(y) - "CME"(y)‖ ≤ ε $
 
 #v(0.5em)
 #text(size: 0.85em)[
-  #punchline[$f_h^(K) → f_h$ uniformly $⟹$ $"CME"^(K) → "CME"$ uniformly on every ball]
+  #punchline[$f_h^((K)) → f_h$ uniformly $quad ⟹quad $ $"CME"^((K)) → "CME"$ uniformly on every ball]
 ]
 
 == Theorem in Main.lean
