@@ -1,5 +1,6 @@
 #import "@preview/touying:0.8.0": *
 #import themes.simple: *
+#import "@preview/fletcher:0.6.0" as fletcher: diagram, node, edge
 
 #show: simple-theme.with(aspect-ratio: "16-9")
 
@@ -44,7 +45,7 @@
 
 - Math 2.0
 - Lean
-- GMM Estimator Theorem in Lean
+- GMM Estimator Convergence Theorem in Lean
 - New Result
 
 == What is Lean?
@@ -71,7 +72,7 @@
   gutter: 1.5em,
   [
     #image("images/scott_aaronson.jpg", width: 100%)
-    #v(0.6em)
+    #v(0.5em)
     #pause
     #text(size: 0.7em)[
       Source: \
@@ -82,11 +83,18 @@
   ],
   [
     #image("images/scott_aaronson_title.png", width: 100%)
-    #v(0.8em)
+    #v(0.7em)
     #pause
     #image("images/scott_aaronson_quote.png", width: 100%)
   ],
 )
+
+#pause
+
+#v(-1.0em)
+#punchline[
+  You can trust Lean!
+]
 
 == Selected Breakthroughs: Agents + Lean
 
@@ -131,6 +139,8 @@
   ```
 ]
 
+#pause
+
 - *hypotheses:* what is assumed
 - *claim:* what is to be shown
 - *proof:* omitted --- the agent's part
@@ -173,6 +183,7 @@
 
 == Workflow
 
+#v(-0.5em)
 #text(size: 0.8em)[
   #grid(
     columns: (1fr, 1fr),
@@ -184,42 +195,46 @@
       radius: 0.3em,
     )[
       *The Lean workflow*
-      - human writes definitions and theorem statements
-      - agent proves them: generate proof code → call the Lean compiler →
-        adapt the code → repeat until it compiles
+      - human writes definitions and theorem statement
+      #diagram(
+        node-stroke: 0.5pt + rgb("#d0d7de"),
+        node-fill: white,
+        edge-stroke: 0.75pt + rgb("#57606a"),
+        node((0, 0), [agent writes proof code], corner-radius: 0.2em),
+        edge((0, 0), (0, 1), "-|>", []),
+        node((0, 1), [compiles?], shape: "diamond"),
+        edge((0, 1), (0, 2), "-|>", [yes]),
+        node((0, 2), [theorem is true ✓], corner-radius: 0.2em),
+        edge((0, 1), (0.9, 1), (0.9, 0), (0, 0), "-|>", [no]),
+      )
     ],
+    pause,
     block(
       fill: rgb("#f6f8fa"),
       stroke: 0.5pt + rgb("#d0d7de"),
       inset: 0.8em,
       radius: 0.3em,
     )[
-      *The "normal" software development workflow*
+      *The C++ workflow*
       - human describes requirements and features
-      - agent implements them (for example in C++): generate code → call the
-        compiler → adapt the code → repeat until it compiles
+      #diagram(
+        node-stroke: 0.5pt + rgb("#d0d7de"),
+        node-fill: white,
+        edge-stroke: 0.75pt + rgb("#57606a"),
+        node((0, 0), [agent writes C++ code], corner-radius: 0.2em),
+        edge((0, 0), (0, 1), "-|>", []),
+        node((0, 1), [compiles?], shape: "diamond"),
+        edge((0, 1), (0, 2), "-|>", [yes]),
+        node((0, 2), [test the software!], corner-radius: 0.2em),
+        edge((0, 1), (0.9, 1), (0.9, 0), (0, 0), "-|>", [no]),
+      )
     ],
   )
 ]
 
-== The Big Difference
+#pause
 
-#text(size: 0.9em)[
-  #grid(
-    columns: (1fr, 1fr),
-    gutter: 1.5em,
-    [
-      - in Lean, compilation is the end product: once the code compiles, we're done
-      - in C++, compilation produces the actual software which then needs to be tested
-    ],
-    [
-      - there are many different software applications, so the testing part is different every time
-      - by contrast, no matter the mathematical field, the Lean workflow is always the same closed loop
-    ],
-  )
-]
-
-#v(0.3em)
+#v(-0.8em)
 #text(size: 0.9em)[
   #punchline[Compilation is the product in Lean; in C++ it just gets you to testing!]
 ]
@@ -253,12 +268,14 @@
   ),
 )
 
-#v(0.6em)
-- *Combined:* \~13,000 lines; \~160 theorems/lemmas
+#v(0.4em)
+- *Combined:* \~13,000 lines; \~160 theorems
 
-#v(0.5em)
+#pause
+
+#v(0.4em)
 #punchline[
-  Not one line of the proofs was written by hand — the human contribution was
+  Not one line of the proofs was written by hand --- the human contribution was
   the definitions and statements.
 ]
 
