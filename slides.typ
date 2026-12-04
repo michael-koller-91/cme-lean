@@ -15,6 +15,15 @@
   #body
 ]
 
+// inline `code`: light gray background, matching the codeblock palette
+#show raw.where(block: false): it => box(
+  fill: rgb("#f6f8fa"),
+  stroke: 0.5pt + rgb("#d0d7de"),
+  inset: (x: 0.3em, y: 0.1em),
+  radius: 0.2em,
+  it,
+)
+
 #let punchline(body) = block(
   fill: rgb("#eef2ff"),
   inset: 0.8em,
@@ -35,16 +44,23 @@
 
 - Math 2.0
 - Lean
-- GMM Estimator Convergence Theorem in Lean
+- GMM Estimator Theorem in Lean
 - New Result
 
 == What is Lean?
 
 - *programming language for mathematics*: theorems and proofs are written as code
-- *Propositions are types*: proving a statement = writing a program of that type that compiles
-- a tiny *kernel* checks every proof — nothing is taken on trust, it's machine-verified
+//- *Propositions are types*: proving a statement = writing a program of that type that compiles
+- a tiny *kernel* checks every proof: if it compiles, it's correct
+#pause
 - ships with *Mathlib*: a large library of already-formalized math that agents can search and reuse
-- *it's a compiler for math — either it compiles, or the theorem isn't proved*
+#pause
+#v(1em)
+#text(size: 0.8em)[
+  #punchline[
+    Lean is a compiler for math --- either it compiles, or the theorem isn't proved
+  ]
+]
 
 = Math 2.0
 
@@ -56,6 +72,7 @@
   [
     #image("images/scott_aaronson.jpg", width: 100%)
     #v(0.6em)
+    #pause
     #text(size: 0.7em)[
       Source: \
       #link("https://scottaaronson.blog/?p=10379")[
@@ -66,6 +83,7 @@
   [
     #image("images/scott_aaronson_title.png", width: 100%)
     #v(0.8em)
+    #pause
     #image("images/scott_aaronson_quote.png", width: 100%)
   ],
 )
@@ -73,48 +91,67 @@
 == Selected Breakthroughs: Agents + Lean
 
 - July 20: counterexample to the Jacobian conjecture
-- September 4: complete Lean-verified proof of Fermat's Last Theorem
-- September 8: Navier–Stokes equations
+//#pause
+//- September 4: complete Lean-verified proof of Fermat's Last Theorem
+#pause
+- September 8: Navier–Stokes equations ($f != 0$)
+#pause
 - October 6: "mathpocalypse": 722 manuscripts
+#pause
 - October 26: disproof of exponential time hypothesis
-- November 20: Navier–Stokes equations
+#pause
+- November 20: Navier–Stokes equations ($f = 0$)
+#pause
 - November 20: proof of the generalized Riemann hypothesis
+#pause
 - November 24: matrix multiplication
 
 == Why Lean?
 
-- *Agents write the proofs* — LLMs have gotten genuinely good at generating proof code
-- *Mathlib gives them somewhere to search* — a huge existing library of formalized math to build on
+- *Agents write the proofs* --- LLMs have gotten genuinely good at generating proof code
+#pause
+- *Mathlib gives them somewhere to search* --- a huge library of formalized math to build on
+#pause
 - *Compilation is a complete, trustworthy check*
-- agents supply the _labor_, Mathlib the _knowledge_, Lean the _trust_
 
-= Lean: A compiler that checks proofs
+= Lean
 
 == A Simple Lean Theorem
 
 #codeblock[
   ```lean
-  theorem pos_mul_pos (a b : ℝ) (ha : 0 < a) (hb : 0 < b) :
-      0 < a * b := by
+  theorem pos_mul_pos
+    (a b : ℝ)     -- hypothesis
+    (ha : 0 < a)  -- hypothesis
+    (hb : 0 < b)  -- hypothesis
+    :             -- "then we have"
+    0 < a * b     -- claim
+    := by
     -- proof omitted
   ```
 ]
 
-- *hypotheses* (what is assumed): `a b : ℝ`, `ha : 0 < a`, `hb : 0 < b`
-- *claim* (what is to be shown): `0 < a * b`
-- *proof*: omitted — in this talk we only look at statements, never proofs
+- *hypotheses:* what is assumed
+- *claim:* what is to be shown
+- *proof:* omitted --- the agent's part
 
 == Quirks of Lean
 
-- function calling: `f x` — where Python/MATLAB/C writes `f(x)`
+- function calling: `f x` — where Python writes `f(x)`
+  #pause
+  - e.g.: `Fin k` constructs `{0, 1, ..., k - 1}`
+  #pause
   - `f x y` instead of `f(x, y)`
+#pause
 - two arguments: `A → B → C`, not `A × B → C`
-  - `A → B → C` means `A → (B → C)`
-    - `ℕ → ℝ → ℂ`
-    - give me a `K : ℕ`, I'll give you back a `ℝ → ℂ`
-      - a sequence of functions `f^K : ℝ → ℂ`
-- a matrix in $R^(k × n)$
-  - `Matrix (Fin k) (Fin n) ℝ` with `Fin k = {0, 1, …, k - 1}`
+  #pause
+  - read as `A → (B → C)`
+  #pause
+  - e.g.: `ℕ → ℝ → ℂ`
+    - give me a `K : ℕ`, I'll give you back an `ℝ → ℂ`
+    - a sequence of functions: $f^((K)) : RR → CC$
+#pause
+- a matrix in $RR^(k times n)$: `Matrix (Fin k) (Fin n) ℝ`
 
 == Custom Definitions
 
@@ -125,13 +162,11 @@
   def trace2 (A : Matrix (Fin 2) (Fin 2) ℝ) : ℝ :=
     A 0 0 + A 1 1
 
-  def commutator (A B : Matrix (Fin 2) (Fin 2) ℝ) :
-      Matrix (Fin 2) (Fin 2) ℝ :=
-    A * B - B * A
-
-  theorem trace2_commutator
-      (A B : Matrix (Fin 2) (Fin 2) ℝ) :
-      trace2 (commutator A B) = 0 := by
+  theorem trace2_transpose
+    (A : Matrix (Fin 2) (Fin 2) ℝ)  -- "given a 2-by-2 matrix A"
+    :                               -- "then we have"
+    trace2 A.transpose = trace2 A
+    := by
     -- proof omitted
   ```
 ]
@@ -259,7 +294,7 @@
 
 == GMM Estimator Convergence Theorem
 
-*Theorem.* Let $S ≻ 0$, $A ∈ RR^(n × n)$ with $det A ≠ 0$, let $f_h$ be a
+*Theorem.* Let $A ∈ RR^(n × n)$ with $det A ≠ 0$, let $f_h$ be a
 continuous PDF, and let $f_h^(K)$ be continuous PDFs that converge uniformly
 to $f_h$.
 
