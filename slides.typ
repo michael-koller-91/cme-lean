@@ -33,6 +33,16 @@
   align(center, strong(body)),
 )
 
+// Star quantities of the GMM story, color-coded so the talk can say
+// "replace orange with blue": orange = true density f_h (unknown),
+// blue = its GMM approximation f_h^((K)).
+#let c-fh = rgb("#ea580c")
+#let c-fhk = rgb("#2563eb")
+#let fh = text(fill: c-fh)[$f_h$]
+#let fhk = text(fill: c-fhk)[$f_h^((K))$]
+#let cme = text(fill: c-fh)[$"CME"$]
+#let cmek = text(fill: c-fhk)[$"CME"^((K))$]
+
 #title-slide[
   = Verification of the GMM Estimator in Lean
   #v(1.5em)
@@ -283,6 +293,7 @@
 
 == GMM Estimator: Big Picture
 
+#v(-0.5em)
 #text(size: 0.78em)[
   #grid(
     columns: (0.8fr, 1.2fr),
@@ -292,26 +303,32 @@
 
       $ y = A h + eta quad ∈ RR^n $
 
+      #pause
       - observation matrix: $A ∈ RR^(n × n)$
-      - channel with PDF: $h ∼ #strong[$f_h$]$
+      - channel with PDF: $h ∼ #fh$
       - noise with PDF: $eta ∼ cal(N)(0, S)$
       - observation: $y ∼ f_y$
-      - *but $f_h$ is not known!*
+      #pause
+      - *but #fh is not known!*
     ],
     [
       *Estimation*
       - MSE-optimal: Conditional Mean Estimator
+      #v(-0.3em)
 
-      $ "CME"(y) = integral h thin (cal(N)(y - A h) #strong[$f_h (h)$]) / (f_y (y)) dif h $
+      $ #cme#h(0em) (y) = integral h thin (cal(N)(y - A h) #fh (h)) / (f_y (y)) dif h $
 
-      - training data: ${#strong[$h_t$]}_(t = 1)^T$
-      - fit GMM $f_h^(K)$ with $K$ components
-      - universal approximation: $f_h^(K)$ approximates *$f_h$*
+      #v(-0.3em)
+      - training data: ${h_t}_(t = 1)^T$
+      - fit GMM #fhk with $K$ components
+      - *universal approximation:* #fhk approximates #fh
+      - surrogate CME:
+      #v(-0.3em)
 
-      $ "CME"^((K))(y) = integral h thin (cal(N)(y - A h) #strong[$f_h^((K)) (h)$]) / (f_y (y)) dif h $
+      $ #cmek#h(0em) (y) = integral h thin (cal(N)(y - A h) #fhk (h)) / (f_y (y)) dif h $
 
-      - $"CME"^(K)(y)$: same estimator, prior $f_h^(K)$
-      - *GMM Convergence Theorem:* $"CME"^((K))(y)$ approximates $"CME"(y)$
+      #v(-0.3em)
+      - *Theorem:* $#cmek#h(0em) (y)$ approximates $#cme#h(0em) (y)$
     ],
   )
 ]
@@ -330,6 +347,24 @@ $ ‖"CME"^(K)(y) - "CME"(y)‖ ≤ ε $
 #v(0.5em)
 #text(size: 0.85em)[
   #punchline[$f_h^((K)) → f_h$ uniformly $quad ⟹quad $ $"CME"^((K)) → "CME"$ uniformly on every ball]
+]
+
+== Natural Language to Lean
+
+*Theorem.* Let $A ∈ RR^(n × n)$ with $det A ≠ 0$, let $f_h$ be a
+continuous PDF
+
+#codeblock(raw-size: 0.7em)[
+  ```lean
+  theorem cme_uniform_balls_eps
+    (n : ℕ)   -- Let n be a natural number.
+    (S : Matrix (Fin n) (Fin n) ℝ)    -- Let S be a matrix in R^(n times n).
+    (hS : S.PosDef)                   -- Let S be positive definite.
+    (A : Matrix (Fin n) (Fin n) ℝ)    -- Let A be a matrix in R^(n times n).
+    (hA : IsUnit A.det)               -- det(A) ≠ 0
+    (fh : EuclideanSpace ℝ (Fin n) → ℝ)   -- fh is a function from R^n to R.
+    (hfhpdf : IsPdf fh)                   -- fh is a PDF.
+  ```
 ]
 
 == Theorem in Main.lean
