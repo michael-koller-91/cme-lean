@@ -5497,3 +5497,51 @@ theorem eventually_integrable_norm_mul_of_hw {n : ℕ}
     mul_le_mul_of_nonneg_right (by linarith) (abs_nonneg _)
   change ‖h‖ * fhK K h ≤ ‖h‖ * fh h + (1 + ‖h‖) * |fh h - fhK K h|
   linarith
+
+/-- **Step 3 (norm form)**: pointwise convergence of the norm error for the rectangular CME,
+derived directly from `cme_uniform_balls_R` on the ball of radius `‖y‖ + 1`. -/
+theorem cme_pointwise_norm_R (m n : ℕ) (S : Matrix (Fin m) (Fin m) ℝ) (hS : S.PosDef)
+    (A : Matrix (Fin m) (Fin n) ℝ) (fh : EuclideanSpace ℝ (Fin n) → ℝ) (hfhpdf : IsPdf fh)
+    (hfmom : MeasureTheory.Integrable (fun h : EuclideanSpace ℝ (Fin n) => ‖h‖ * fh h) volume)
+    (fhK : ℕ → EuclideanSpace ℝ (Fin n) → ℝ) (hfhKpdf : ∀ K, IsPdf (fhK K))
+    (hw :
+      ∀ ε > 0,
+        ∃ K₀ : ℕ,
+          ∀ K ≥ K₀,
+            ∫⁻ h : EuclideanSpace ℝ (Fin n), ENNReal.ofReal ((1 + ‖h‖) * |fh h - fhK K h|) ∂volume <
+              ENNReal.ofReal ε)
+    (y : EuclideanSpace ℝ (Fin m)) :
+    Tendsto (fun K => ‖cmeR m n S hS A fh y - cmeR m n S hS A (fhK K) y‖) atTop (𝓝 0) := by
+  have hr : 0 < ‖y‖ + 1 := by linarith [norm_nonneg y]
+  have hmem : y ∈ Metric.closedBall (0 : EuclideanSpace ℝ (Fin m)) (‖y‖ + 1) :=
+    Metric.mem_closedBall'.2 (by rw [dist_eq_norm, zero_sub, norm_neg]; linarith)
+  have hsup := cme_uniform_balls_R m n S hS A fh hfhpdf hfmom fhK hfhKpdf hw (‖y‖ + 1) hr
+  have h0 :
+      Tendsto (fun K => ENNReal.ofReal ‖cmeR m n S hS A fh y - cmeR m n S hS A (fhK K) y‖)
+        atTop (𝓝 0) :=
+    tendsto_of_tendsto_of_tendsto_of_le_of_le (g := fun _ : ℕ => (0 : ℝ≥0∞))
+      tendsto_const_nhds hsup (fun _ => zero_le) (fun K => le_iSup₂_of_le y hmem (le_refl _))
+  have h1 :
+      Tendsto
+        (fun K => ENNReal.toReal (ENNReal.ofReal ‖cmeR m n S hS A fh y - cmeR m n S hS A (fhK K) y‖))
+        atTop (𝓝 0) :=
+    (ENNReal.continuousAt_toReal (x := (0 : ℝ≥0∞)) (by simp)).tendsto.comp h0
+  exact Tendsto.congr' (Filter.Eventually.of_forall fun K => by simp) h1
+
+/-- **Step 3 (`cme_tendsto_pointwise_R`)**: pointwise convergence everywhere of the rectangular
+CME sequence `ĥ^{(K)}(y) → ĥ(y)`. -/
+theorem cme_tendsto_pointwise_R (m n : ℕ) (S : Matrix (Fin m) (Fin m) ℝ) (hS : S.PosDef)
+    (A : Matrix (Fin m) (Fin n) ℝ) (fh : EuclideanSpace ℝ (Fin n) → ℝ) (hfhpdf : IsPdf fh)
+    (hfmom : MeasureTheory.Integrable (fun h : EuclideanSpace ℝ (Fin n) => ‖h‖ * fh h) volume)
+    (fhK : ℕ → EuclideanSpace ℝ (Fin n) → ℝ) (hfhKpdf : ∀ K, IsPdf (fhK K))
+    (hw :
+      ∀ ε > 0,
+        ∃ K₀ : ℕ,
+          ∀ K ≥ K₀,
+            ∫⁻ h : EuclideanSpace ℝ (Fin n), ENNReal.ofReal ((1 + ‖h‖) * |fh h - fhK K h|) ∂volume <
+              ENNReal.ofReal ε)
+    (y : EuclideanSpace ℝ (Fin m)) :
+    Tendsto (fun K => cmeR m n S hS A (fhK K) y) atTop (𝓝 (cmeR m n S hS A fh y)) := by
+  rw [tendsto_iff_norm_sub_tendsto_zero]
+  simpa only [norm_sub_rev] using
+    cme_pointwise_norm_R m n S hS A fh hfhpdf hfmom fhK hfhKpdf hw y

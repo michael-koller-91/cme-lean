@@ -1,6 +1,6 @@
 # Plan: Convergence in expectation for the CME sequence (and future directions)
 
-Status: **in progress** — Steps 1–2 done in `Main.lean`.
+Status: **in progress** — Steps 1–3 done in `Main.lean`.
 
 This document is split into two parts:
 
@@ -69,14 +69,10 @@ Proved in `Main.lean` (~5368–5499), completing both Step 2 and §5.4:
 * `eventually_integrable_norm_mul_of_hw` (~5458): derives `∀ᶠ K, Integrable (‖h‖ * fhK K h)`
   from `hfmom` + `hw`.
 
-### Step 3 — `cme_tendsto_pointwise_R` (pointwise convergence everywhere)
-For every `y : EuclideanSpace ℝ (Fin m)`:
-```lean
-Tendsto (fun K => cmeR m n S hS A (fhK K) y) atTop (𝓝 (cmeR m n S hS A fh y))
-```
-Proof: apply `cme_uniform_balls_R` with `r = ‖y‖ + 1` (mirroring the square-case
-`cme_pointwise_convergence`, `Main.lean`, line ~4127) and squeeze the pointwise norm
-by the supremum.
+### Step 3 — `cme_tendsto_pointwise_R` (pointwise convergence everywhere) — **done**
+Proved in `Main.lean` (~5503–5547):
+* `cme_pointwise_norm_R` (~5503): `‖cmeR ... fh y - cmeR ... (fhK K) y‖ → 0`.
+* `cme_tendsto_pointwise_R` (~5535): `cmeR ... (fhK K) y → cmeR ... fh y` for every `y`.
 
 ### Step 4 — `cme_obs_linear_bound_R` (uniform-in-`K` linear growth bound)
 This is the core mathematical step (~100 lines in Lean). It uses no Vitali theorem,
