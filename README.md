@@ -28,9 +28,9 @@ All proofs and definitions are contained in [Main.lean](./Main.lean).
 
 ### Theorem for Invertible Matrix A
 
-The main result for invertible matrices is called `main_theorem` in [Main.lean](./Main.lean):
+The result for invertible matrices is called `cme_uniform_balls_inv` in [Main.lean](./Main.lean):
 ```Lean
-theorem main_theorem
+theorem cme_uniform_balls_inv
     -- Let n be a natural number.
     (n : ℕ)
     -- Let S be a matrix in ℝ^{n × n}.

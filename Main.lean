@@ -3800,7 +3800,7 @@ theorem cme_rate_T2 (n : ℕ) (S : Matrix (Fin n) (Fin n) ℝ) (hS : S.PosDef)
 /-
 Take a look at `cme_uniform_balls_eps` for the eps-delta formulation of locally uniform convergence.
 -/
-public theorem main_theorem
+public theorem cme_uniform_balls_inv
     -- Let n be a natural number.
     (n : ℕ)
     -- Let S be an n-by-n matrix.
@@ -3997,7 +3997,7 @@ theorem cme_pointwise_convergence (n : ℕ) (S : Matrix (Fin n) (Fin n) ℝ) (hS
       (by
         rw [dist_eq_norm, zero_sub, norm_neg]
         linarith [norm_nonneg y])
-  have hsup := main_theorem n S hS A hA fh hfhpdf hfhcont fhK hfhKpdf hfhKcont hconv (‖y‖ + 1) hr
+  have hsup := cme_uniform_balls_inv n S hS A hA fh hfhpdf hfhcont fhK hfhKpdf hfhKcont hconv (‖y‖ + 1) hr
   have h0 :
     Tendsto (fun K => ENNReal.ofReal ‖cme n S hS A fh y - cme n S hS A (fhK K) y‖) atTop (nhds 0) :=
     tendsto_of_tendsto_of_tendsto_of_le_of_le (g := fun _ : ℕ => (0 : ℝ≥0∞)) tendsto_const_nhds hsup
@@ -4041,7 +4041,7 @@ theorem cme_uniform_balls_eps (n : ℕ) (S : Matrix (Fin n) (Fin n) ℝ) (hS : S
     ∃ K₀ : ℕ,
       ∀ K ≥ K₀, ∀ y ∈ Metric.closedBall 0 r, ‖cme n S hS A fh y - cme n S hS A (fhK K) y‖ ≤ ε :=
   tendsto_iSup_norm_eps (fun K y => cme n S hS A fh y - cme n S hS A (fhK K) y)
-    (main_theorem n S hS A hA fh hfhpdf hfhcont fhK hfhKpdf hfhKcont hconv r hr) ε hε
+    (cme_uniform_balls_inv n S hS A hA fh hfhpdf hfhcont fhK hfhKpdf hfhKcont hconv r hr) ε hε
 
 /-- Generalization of `main_theorem` from closed balls to arbitrary compact sets: the
 conditional mean estimates converge uniformly on every compact subset of `ℝ^N`
@@ -4059,7 +4059,7 @@ theorem cme_uniform_compact (n : ℕ) (S : Matrix (Fin n) (Fin n) ℝ) (hS : S.P
   obtain ⟨R, hRpos, hR⟩ := hs.isBounded.subset_closedBall_lt 0 (0 : EuclideanSpace ℝ (Fin n))
   exact
     tendsto_of_tendsto_of_tendsto_of_le_of_le (g := fun _ : ℕ => (0 : ℝ≥0∞)) tendsto_const_nhds
-      (main_theorem n S hS A hA fh hfhpdf hfhcont fhK hfhKpdf hfhKcont hconv R hRpos)
+      (cme_uniform_balls_inv n S hS A hA fh hfhpdf hfhcont fhK hfhKpdf hfhKcont hconv R hRpos)
       (fun _ => zero_le) (fun K => iSup₂_le fun y hy => le_iSup₂_of_le y (hR hy) (le_refl _))
 
 /-- Epsilon–delta form of `cme_uniform_compact`: for every compact set `s` and every

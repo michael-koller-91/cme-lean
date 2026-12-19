@@ -4,10 +4,10 @@ import Main
 import ApproximationByGMM
 
 /--
-info: 'main_theorem' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'cme_uniform_balls_inv' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
-#print axioms main_theorem
+#print axioms cme_uniform_balls_inv
 
 /--
 info: 'cme_uniform_balls_R' depends on axioms: [propext, Classical.choice, Quot.sound]
