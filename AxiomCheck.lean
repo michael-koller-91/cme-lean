@@ -44,3 +44,9 @@ info: 'cme_obs_L2_R' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
 #print axioms cme_obs_L2_R
+
+/--
+info: 'cme_mse_R_of_injective' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms cme_mse_R_of_injective

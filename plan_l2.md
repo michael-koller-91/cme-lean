@@ -1,6 +1,6 @@
 # Plan: Convergence in expectation for the CME sequence (and future directions)
 
-Status: **Part I complete** — Steps 1–6 all proved in `Main.lean` (lines ~5231–6685, zero errors/warnings/`sorry`). Part II remains future work.
+Status: **Part I + §5.4 + §6.1 complete** — proved in `Main.lean` (~5231–7359) and verified in `AxiomCheck.lean` (only `[propext, Classical.choice, Quot.sound]`, zero errors/warnings/`sorry`). Rest of Part II remains future work.
 
 This document is split into two parts:
 
@@ -199,12 +199,10 @@ than §5.1 (pointwise everywhere ⇒ a.s. ⇒ in probability).
 `TendstoInDistribution (fun K y => Ĥ K y) atTop Ĥ (fun _ => P) P` (all `Ĥ K` evaluated
 at the same true observation `Y ∼ P`; varying `p_K` would need law control).
 
-### 5.4 Continuity of `cmeR` in `y`
-For fixed `f` with finite first moment, `y ↦ cmeR m n S hS A f y` should be continuous
-(strengthening `measurable_cmeR`). Route: use `fy_cont_R` (~4344) and `fy_pos_R` (~4298)
-for the denominator, and dominated convergence / continuity under the integral for the
-numerator using `noiseDensR_le_const` and `posterior_norm_le_R` /
-`posterior_integrable_R` / `cme_integrable_R`.
+### 5.4 Continuity of `cmeR` in `y` — **done**
+Proved as `continuous_cmeR` in `Main.lean` (~5385) together with `measurable_cmeR`
+(~5450), using `fy_cont_R`, `fy_pos_R`, `noiseDensR_le_const`, `posterior_norm_le_R`,
+and `continuousAt_of_dominated`.
 
 ### 5.5 Mean preservation
 Viewing `Ĥ` as a random vector, its mean equals the channel mean:
@@ -237,18 +235,25 @@ is unbounded.
 
 ## 6. `L²(P)`, excess MSE, and `E[H | Y=y]` vs `E[H | Y]`
 
-### 6.1 Excess-MSE identity & why `L²` matters
-For the joint law of `(H, Y)` and the `L²` projection property of conditional
-expectation, for every `K`:
-\[
-E\|\hat h^{(K)}(Y) - H\|^2
-= E\|\hat h^{(K)}(Y) - \hat h(Y)\|^2 + E\|\hat h(Y) - H\|^2,
-\]
-since `Ĥ^{(K)} − Ĥ` is `σ(Y)`-measurable and hence orthogonal to `Ĥ − H`. Thus the
-plug-in estimator's MSE converges to the optimal MMSE (asymptotic MSE optimality in the
-sense of Koller–Fesl–Turan–Utschick) **iff** `Ĥ^{(K)} → Ĥ` in `L²(P)`. By the bonus
-theorems in Part I (§3), this follows for injective `A` (and for output MSE `A ĥ`)
-whenever `∫ ‖h‖² fh < ∞`.
+### 6.1 Excess-MSE identity & asymptotic MSE optimality — **done**
+Proved directly via the canonical joint density `p(h, y) = f(h) · n(y − Ah)` and Fubini
+(no `condExp` boilerplate needed) in `Main.lean` (~6696–7359):
+* `jointLaw` (~6696), `jointLaw_map_fst` (~6732), `jointLaw_map_snd` (~6759),
+  `isProbabilityMeasure_jointLaw` (~6791).
+* `norm_sq_cmeR_le` (~6804) and `integrable_norm_sq_cmeR_obsLaw` (~6887) (conditional
+  Jensen, valid for every matrix `A`).
+* `integral_inner_sub_cmeR_eq_zero` (~6979) and `public theorem cme_excess_mse_R`
+  (~7171):
+  \[
+  E\|g(Y) - H\|^2 = E\|g(Y) - \hat h(Y)\|^2 + E\|\hat h(Y) - H\|^2
+  \]
+  for any `g ∈ L²(obsLaw)`.
+* `public theorem cme_mse_R_of_injective` (~7295, checked in `AxiomCheck.lean`):
+  for injective `A` and `∫ ‖h‖² fh < ∞` (no moment assumptions on `fhK`),
+  `E‖ĥ^{(K)}(Y) − H‖² → E‖ĥ(Y) − H‖²`.
+
+*(Also proved/checked in `AxiomCheck.lean`: `cme_obs_L1_R`, `cme_L1_R_of_injective`,
+`cme_L2_R_of_injective`, `cme_obs_L2_R`.)*
 
 ### 6.2 `E[H | Y=y]` versus `E[H | Y]`
 * **`E[H | Y]` (i.e. `E[H | σ(Y)]`)** is a random vector `Ω → ℝ^n`, measurable w.r.t.
