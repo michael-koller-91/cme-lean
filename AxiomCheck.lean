@@ -20,3 +20,27 @@ info: 'gmm_density_weighted_L1' depends on axioms: [propext, Classical.choice, Q
 -/
 #guard_msgs in
 #print axioms gmm_density_weighted_L1
+
+/--
+info: 'cme_obs_L1_R' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms cme_obs_L1_R
+
+/--
+info: 'cme_L1_R_of_injective' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms cme_L1_R_of_injective
+
+/--
+info: 'cme_L2_R_of_injective' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms cme_L2_R_of_injective
+
+/--
+info: 'cme_obs_L2_R' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms cme_obs_L2_R

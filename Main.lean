@@ -5551,7 +5551,7 @@ theorem cme_tendsto_pointwise_R (m n : ℕ) (S : Matrix (Fin m) (Fin m) ℝ) (hS
 --
 
 /-- Orthogonal projection onto `(ker A)⊥` in `EuclideanSpace ℝ (Fin n)`. -/
-noncomputable def obsProj (m n : ℕ) (A : Matrix (Fin m) (Fin n) ℝ) :
+public noncomputable def obsProj (m n : ℕ) (A : Matrix (Fin m) (Fin n) ℝ) :
     EuclideanSpace ℝ (Fin n) →L[ℝ] EuclideanSpace ℝ (Fin n) :=
   ((LinearMap.ker (Matrix.toEuclideanLin (𝕜 := ℝ) (m := Fin m) A))ᗮ).starProjection
 
@@ -6056,7 +6056,7 @@ theorem cme_obs_linear_bound_R (m n : ℕ) (S : Matrix (Fin m) (Fin m) ℝ) (hS 
 --
 
 /-- The observation probability measure `P = p(y) dy` induced by prior `fh`. -/
-noncomputable def obsLaw (m n : ℕ) (S : Matrix (Fin m) (Fin m) ℝ) (hS : S.PosDef)
+public noncomputable def obsLaw (m n : ℕ) (S : Matrix (Fin m) (Fin m) ℝ) (hS : S.PosDef)
     (A : Matrix (Fin m) (Fin n) ℝ) (fh : EuclideanSpace ℝ (Fin n) → ℝ) :
     Measure (EuclideanSpace ℝ (Fin m)) :=
   volume.withDensity (fun y => ENNReal.ofReal (fyPDFR m n S hS A fh y))
@@ -6536,7 +6536,7 @@ theorem cme_obs_Lpow_R (m n : ℕ) (S : Matrix (Fin m) (Fin m) ℝ) (hS : S.PosD
 
 /-- **Step 6 (`cme_obs_L1_R`)**: convergence in expectation (`L¹(P)`) of the observable projection
 `P_∥ ĥ^{(K)} → P_∥ ĥ`, requiring only `hfmom` (no moment assumptions on `fhK`). -/
-theorem cme_obs_L1_R (m n : ℕ) (S : Matrix (Fin m) (Fin m) ℝ) (hS : S.PosDef)
+public theorem cme_obs_L1_R (m n : ℕ) (S : Matrix (Fin m) (Fin m) ℝ) (hS : S.PosDef)
     (A : Matrix (Fin m) (Fin n) ℝ) (fh : EuclideanSpace ℝ (Fin n) → ℝ) (hfhpdf : IsPdf fh)
     (hfmom : MeasureTheory.Integrable (fun h : EuclideanSpace ℝ (Fin n) => ‖h‖ * fh h) volume)
     (fhK : ℕ → EuclideanSpace ℝ (Fin n) → ℝ) (hfhKpdf : ∀ K, IsPdf (fhK K))
@@ -6557,7 +6557,7 @@ theorem cme_obs_L1_R (m n : ℕ) (S : Matrix (Fin m) (Fin m) ℝ) (hS : S.PosDef
 /-- **Step 6 (`cme_L1_R_of_injective`)**: convergence in expectation (`L¹(P)`) of the full CME
 vector whenever `A.mulVec` is injective (square invertible or full-column-rank `A`), from `hfmom`
 alone. -/
-theorem cme_L1_R_of_injective (m n : ℕ) (S : Matrix (Fin m) (Fin m) ℝ) (hS : S.PosDef)
+public theorem cme_L1_R_of_injective (m n : ℕ) (S : Matrix (Fin m) (Fin m) ℝ) (hS : S.PosDef)
     (A : Matrix (Fin m) (Fin n) ℝ) (hA : Function.Injective A.mulVec)
     (fh : EuclideanSpace ℝ (Fin n) → ℝ) (hfhpdf : IsPdf fh)
     (hfmom : MeasureTheory.Integrable (fun h : EuclideanSpace ℝ (Fin n) => ‖h‖ * fh h) volume)
@@ -6577,7 +6577,7 @@ theorem cme_L1_R_of_injective (m n : ℕ) (S : Matrix (Fin m) (Fin m) ℝ) (hS :
 
 /-- **Bonus (`cme_L2_R_of_injective`)**: `L²(P)` convergence of the full CME vector whenever
 `A.mulVec` is injective, from `∫ ‖h‖² fh < ∞` alone (no moment assumptions on `fhK`). -/
-theorem cme_L2_R_of_injective (m n : ℕ) (S : Matrix (Fin m) (Fin m) ℝ) (hS : S.PosDef)
+public theorem cme_L2_R_of_injective (m n : ℕ) (S : Matrix (Fin m) (Fin m) ℝ) (hS : S.PosDef)
     (A : Matrix (Fin m) (Fin n) ℝ) (hA : Function.Injective A.mulVec)
     (fh : EuclideanSpace ℝ (Fin n) → ℝ) (hfhpdf : IsPdf fh)
     (hfmom : MeasureTheory.Integrable (fun h : EuclideanSpace ℝ (Fin n) => ‖h‖ * fh h) volume)
@@ -6598,7 +6598,7 @@ theorem cme_L2_R_of_injective (m n : ℕ) (S : Matrix (Fin m) (Fin m) ℝ) (hS :
 
 /-- **Bonus (`cme_obs_L2_R`)**: `L²(P)` convergence of the predicted observations
 `A ĥ^{(K)} → A ĥ` for *arbitrary* rectangular `A`, from `∫ ‖h‖² fh < ∞` alone. -/
-theorem cme_obs_L2_R (m n : ℕ) (S : Matrix (Fin m) (Fin m) ℝ) (hS : S.PosDef)
+public theorem cme_obs_L2_R (m n : ℕ) (S : Matrix (Fin m) (Fin m) ℝ) (hS : S.PosDef)
     (A : Matrix (Fin m) (Fin n) ℝ) (fh : EuclideanSpace ℝ (Fin n) → ℝ) (hfhpdf : IsPdf fh)
     (hfmom : MeasureTheory.Integrable (fun h : EuclideanSpace ℝ (Fin n) => ‖h‖ * fh h) volume)
     (hfmom2 : MeasureTheory.Integrable (fun h : EuclideanSpace ℝ (Fin n) => ‖h‖ ^ 2 * fh h) volume)
