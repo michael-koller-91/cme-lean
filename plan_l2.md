@@ -1,6 +1,6 @@
 # Plan: Convergence in expectation for the CME sequence (and future directions)
 
-Status: **in progress** — Steps 1–4 done in `Main.lean`.
+Status: **Part I complete** — Steps 1–6 all proved in `Main.lean` (lines ~5231–6685, zero errors/warnings/`sorry`). Part II remains future work.
 
 This document is split into two parts:
 
@@ -87,24 +87,24 @@ set-splitting needed (uses a single pointwise bound `‖w h • P_∥ h‖ ≤ M
 * `cme_obs_linear_bound_R` (~6001): extracts `K₀, κ, C` for `fh` and all `fhK K`
   (`K ≥ K₀`) from `hw (1/4)`.
 
-### Step 5 — Finite first moment of the observation law `obsLaw`
-Show `Integrable (fun y => ‖y‖) obsLaw` (equivalently `∫ ‖y‖ p(y) dy < ∞`) from
-`hfmom` (`∫ ‖h‖ fh < ∞`), Tonelli, the bound `‖y‖ ≤ ‖y - Ah‖ + ‖A‖ ‖h‖`, and the
-finite first moment of the Gaussian noise `n`. (For `L²`, use `∫ ‖h‖² fh < ∞` and the
-Gaussian second moment instead.)
+### Step 5 — Finite `q`-th moment of the observation law `obsLaw` — **done**
+Proved in `Main.lean` (~6059–6448) for all `q ≥ 1` at once (covering both `L¹` and `L²`):
+* `obsLaw` (~6059) and `isProbabilityMeasure_obsLaw` (~6065).
+* `pow_mul_exp_neg_sq_le` (~6075) and `integrable_norm_pow_multivariateGaussianPDF` (~6088)
+  (compares against the isotropic Gaussian with covariance `(2/α) • 1`).
+* `add_pow_le_two_pow_mul` (~6175) and `integrable_norm_pow_obsLaw` (~6190) (via
+  Tonelli + translation invariance + `lintegral_noiseDensR_one`).
 
-*Implementation note:* `∫ ‖z‖^q n(z) dz < ∞` follows directly from
-`posDef_quadForm_ge` by bounding `‖z‖^q exp(-α ‖z‖² / 2) ≤ C exp(-α ‖z‖² / 4)` and
-using Gaussian integrability.
-
-### Step 6 — Dominated convergence
-From Step 4, for all `K ≥ K₀` and all `y ∈ ℝ^m`:
-\[
-\|P_\parallel \hat h^{(K)}(y) - P_\parallel \hat h(y)\| \le 2\kappa \|y\| + 2 C.
-\]
-The RHS is in `L¹(obsLaw)` by Steps 1 and 5. Combine with Step 2 (measurability) and
-Step 3 (pointwise convergence) and apply `tendsto_integral_of_dominated_convergence`
-(shifting by `K₀`) to obtain `L¹(P)` convergence.
+### Step 6 — Dominated convergence (`L¹(P)`, `L²(P)`, and `L^q(P)`) — **done**
+Proved in `Main.lean` (~6450–6685):
+* `cme_obs_Lpow_R` (~6450): general `L^q(P)` (`q ≥ 1`) convergence for `P_∥ ĥ^{(K)} → P_∥ ĥ`
+  from `∫ ‖h‖^q fh < ∞` alone (no moment assumptions on `fhK`).
+* `cme_obs_L1_R` (~6539): `L¹(P)` convergence of `P_∥ ĥ^{(K)} → P_∥ ĥ` from `hfmom` alone.
+* `cme_L1_R_of_injective` (~6560): full-vector `L¹(P)` convergence when `A.mulVec` is injective.
+* `cme_L2_R_of_injective` (~6580): full-vector `L²(P)` convergence when `A.mulVec` is injective
+  (from `∫ ‖h‖² fh < ∞` alone).
+* `cme_obs_L2_R` (~6601): `L²(P)` output convergence for *arbitrary* rectangular `A`
+  (using the Euclidean norm via `Matrix.toEuclideanLin`).
 
 ## 3. Suggested Lean statements (Part I)
 
@@ -147,7 +147,8 @@ theorem cme_L2_R_of_injective ... (hA : Function.Injective A.mulVec)
 
 theorem cme_obs_L2_R ...
     (hfmom2 : MeasureTheory.Integrable (fun h => ‖h‖ ^ 2 * fh h) volume) :
-    Tendsto (fun K => ∫ y, ‖A.mulVec (cmeR ... (fhK K) y - cmeR ... fh y)‖ ^ 2
+    Tendsto (fun K => ∫ y, ‖Matrix.toEuclideanLin (𝕜 := ℝ) (m := Fin m) A
+      (cmeR ... (fhK K) y - cmeR ... fh y)‖ ^ 2
       ∂(obsLaw ...)) atTop (𝓝 0)
 ```
 
