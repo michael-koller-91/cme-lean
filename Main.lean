@@ -1,5 +1,6 @@
 module
 
+public import Definitions
 public import Mathlib.Probability.Distributions.Gaussian.Multivariate
 public import Mathlib.Probability.Distributions.Gaussian.Fernique
 public import Mathlib.Analysis.InnerProductSpace.PiL2
@@ -10,148 +11,6 @@ public import Mathlib.MeasureTheory.Function.ConvergenceInDistribution
 
 open MeasureTheory Matrix Topology Filter ProbabilityTheory
 open scoped Matrix MatrixOrder ENNReal
-
---
--- definitions
---
-
-/-- The multivariate Gaussian probability density function. -/
-@[expose]
-public noncomputable def multivariateGaussianPDF
-    -- Let n be a natural number.
-    (n : ℕ)
-    -- Mean vector in R^n.
-    (mean : Fin n → ℝ)
-    -- Covariance matrix in R^{n × n}.
-    (Cov : Matrix (Fin n) (Fin n) ℝ)
-    -- The covariance matrix should be positive definite.
-    (_ : Cov.PosDef)
-    -- The argument of the PDF lives in Eucledian R^n.
-    (x : EuclideanSpace ℝ (Fin n)) : ℝ :=
-  -- The usual multivariate Gaussian PDF formula.
-  let d := x - mean
-  let quadForm := (mulVec (Cov⁻¹) d) ⬝ᵥ d
-  let normalization := ((2 * Real.pi) ^ ((n : ℝ) / 2) * Real.sqrt (Cov.det))⁻¹
-  normalization * Real.exp (-(quadForm / 2))
-
-/-- The Gaussian noise density `n ~ N(0, S)` evaluated along the affine map `h ↦ y - A h`. -/
-noncomputable def noiseDens
-    -- Let n be a natural number.
-    (n : ℕ)
-    -- Let S be a matrix in R^{n × n}.
-    (S : Matrix (Fin n) (Fin n) ℝ)
-    -- Let S be positive definite.
-    (hS : S.PosDef)
-    -- Let A be a matrix in R^{n × n}.
-    (A : Matrix (Fin n) (Fin n) ℝ)
-    -- Let y be a vector in R^n.
-    (y : EuclideanSpace ℝ (Fin n))
-    -- Let h be a vector in R^n.
-    (h : EuclideanSpace ℝ (Fin n)) : ℝ :=
-  multivariateGaussianPDF n (0 : Fin n → ℝ) S hS
-    (WithLp.toLp 2 ((y : Fin n → ℝ) - A.mulVec (h : Fin n → ℝ)))
-
-/-- The observation density induced by the measurement model `y = A h + n` with independent Gaussian noise `n ~ N(0, S)`.
-Convolution after the change of variables `s = y - A h`: `f_y(y) = ∫ f_n(y - A h) f(h) dh`. -/
-noncomputable def fyPDF
-    -- Let n be a natural number.
-    (n : ℕ)
-    -- Let S be a matrix in R^{n × n}.
-    (S : Matrix (Fin n) (Fin n) ℝ)
-    -- Let S be positive definite.
-    (hS : S.PosDef)
-    -- Let A be a matrix in R^{n × n}.
-    (A : Matrix (Fin n) (Fin n) ℝ)
-    -- Let f be a function from R^n to R.
-    (f : EuclideanSpace ℝ (Fin n) → ℝ)
-    -- Let y be a vector in R^n.
-    (y : EuclideanSpace ℝ (Fin n)) : ℝ :=
-  -- Note that `noiseDens` does the flip `y - A h`.
-  ∫ h : EuclideanSpace ℝ (Fin n), noiseDens n S hS A y h * f h ∂volume
-
-/-- The conditional mean estimate associated with a pdf `f` in the model `y = A h + n`.
-This is a Bochner integral of a `EuclideanSpace ℝ (Fin n)`-valued integrand.
-For `f := fhK K` this is `ĥ^{(K)}` and for `f := fh` this is `ĥ`. -/
-public noncomputable def cme
-    -- Let n be a natural number.
-    (n : ℕ)
-    -- Let S be a matrix in R^{n × n}.
-    (S : Matrix (Fin n) (Fin n) ℝ)
-    -- Let S be positive definite.
-    (hS : S.PosDef)
-    -- Let A be a matrix in R^{n × n}.
-    (A : Matrix (Fin n) (Fin n) ℝ)
-    -- Let f be a function from R^n to R.
-    (f : EuclideanSpace ℝ (Fin n) → ℝ)
-    -- Let y be a vector in R^n.
-    (y : EuclideanSpace ℝ (Fin n)) : EuclideanSpace ℝ (Fin n) :=
-  -- `∫ h · f_n(y - A h) f(h) / f_y(y) dh`, where `f_y` is the observation density `fyPDF` induced by `f`.
-  ∫ h : EuclideanSpace ℝ (Fin n), ((noiseDens n S hS A y h * f h) / fyPDF n S hS A f y) • h
-
-/-- Rectangular noise density: the Gaussian `f_n = N(0, S)` on `ℝ^m` evaluated at
-`y − A h`, for an observation matrix `A : ℝ^n → ℝ^m`. -/
-noncomputable def noiseDensR
-    -- Let m, n be natural numbers.
-    (m n : ℕ)
-    -- Let S be a matrix in R^{m × m}.
-    (S : Matrix (Fin m) (Fin m) ℝ)
-    -- Let S be positive definite.
-    (hS : S.PosDef)
-    -- Let A be a matrix in R^{m × n}.
-    (A : Matrix (Fin m) (Fin n) ℝ)
-    -- Let y be a vector in R^m.
-    (y : EuclideanSpace ℝ (Fin m))
-    -- Let h be a vector in R^n.
-    (h : EuclideanSpace ℝ (Fin n)) : ℝ :=
-  multivariateGaussianPDF m (0 : Fin m → ℝ) S hS
-    (WithLp.toLp 2 ((y : Fin m → ℝ) - A.mulVec (h : Fin n → ℝ)))
-
-/-- Rectangular marginal density `f_y(y) = ∫ f_n(y − A h) f(h) dh`. -/
-public noncomputable def fyPDFR
-    -- Let m, n be natural numbers.
-    (m n : ℕ)
-    -- Let S be a matrix in R^{m × m}.
-    (S : Matrix (Fin m) (Fin m) ℝ)
-    -- Let S be positive definite.
-    (hS : S.PosDef)
-    -- Let A be a matrix in R^{m × n}.
-    (A : Matrix (Fin m) (Fin n) ℝ)
-    -- Let f be a function from R^n to R.
-    (f : EuclideanSpace ℝ (Fin n) → ℝ)
-    -- Let y be a vector in R^m.
-    (y : EuclideanSpace ℝ (Fin m)) : ℝ :=
-  -- Note that `noiseDensR` does the flip `y - A h`.
-  ∫ h : EuclideanSpace ℝ (Fin n), noiseDensR m n S hS A y h * f h ∂volume
-
-/-- Rectangular conditional mean estimate `ĥ(y) = ∫ h f_n(y − A h) f(h) / f_y(y) dh ∈ ℝ^n`. -/
-public noncomputable def cmeR
-    -- Let m, n be natural numbers.
-    (m n : ℕ)
-    -- Let S be a matrix in R^{m × m}.
-    (S : Matrix (Fin m) (Fin m) ℝ)
-    -- Let S be positive definite.
-    (hS : S.PosDef)
-    -- Let A be a matrix in R^{m × n}.
-    (A : Matrix (Fin m) (Fin n) ℝ)
-    -- Let f be a function from R^n to R.
-    (f : EuclideanSpace ℝ (Fin n) → ℝ)
-    -- Let y be a vector in R^m.
-    (y : EuclideanSpace ℝ (Fin m)) : EuclideanSpace ℝ (Fin n) :=
-  ∫ h : EuclideanSpace ℝ (Fin n), ((noiseDensR m n S hS A y h * f h) / fyPDFR m n S hS A f y) • h
-
-/-- `f` is a probability density function w.r.t. `volume` on `EuclideanSpace ℝ (Fin n)`: nonnegative with total mass `1`. -/
-@[expose]
-public def IsPdf (f : EuclideanSpace ℝ (Fin n) → ℝ) : Prop :=
-  0 ≤ f ∧ ∫ x, f x ∂volume = 1
-
-/-- `f` vanishes at infinity: `f x → 0` as `x` leaves every compact set. On the proper space
-`EuclideanSpace ℝ (Fin n)` this is equivalent to `f x → 0` as `‖x‖ → ∞`. -/
-def VanishesAtInfinity (f : EuclideanSpace ℝ (Fin n) → ℝ) : Prop :=
-  Tendsto f (cocompact (EuclideanSpace ℝ (Fin n))) (nhds 0)
-
---
--- theorems
---
 
 /-- `(Aᵀ)⁻¹ = (A⁻¹)ᵀ` for a matrix with unit determinant, used to give the transposed matrix of
 the change of variables `h ↦ y - A h` a unit. -/
@@ -5551,11 +5410,6 @@ theorem cme_tendsto_pointwise_R (m n : ℕ) (S : Matrix (Fin m) (Fin m) ℝ) (hS
 -- Step 4: Uniform-in-K linear growth bound for the observable projection
 --
 
-/-- Orthogonal projection onto `(ker A)⊥` in `EuclideanSpace ℝ (Fin n)`. -/
-public noncomputable def obsProj (m n : ℕ) (A : Matrix (Fin m) (Fin n) ℝ) :
-    EuclideanSpace ℝ (Fin n) →L[ℝ] EuclideanSpace ℝ (Fin n) :=
-  ((LinearMap.ker (Matrix.toEuclideanLin (𝕜 := ℝ) (m := Fin m) A))ᗮ).starProjection
-
 /-- `A` vanishes on `h - obsProj m n A h`, so `A (obsProj h) = A h`. -/
 theorem toEuclideanLin_obsProj (m n : ℕ) (A : Matrix (Fin m) (Fin n) ℝ)
     (h : EuclideanSpace ℝ (Fin n)) :
@@ -6055,12 +5909,6 @@ theorem cme_obs_linear_bound_R (m n : ℕ) (S : Matrix (Fin m) (Fin m) ℝ) (hS 
 --
 -- Step 5: Observation law `obsLaw` and its finite `q`-th moments
 --
-
-/-- The observation probability measure `P = p(y) dy` induced by prior `fh`. -/
-public noncomputable def obsLaw (m n : ℕ) (S : Matrix (Fin m) (Fin m) ℝ) (hS : S.PosDef)
-    (A : Matrix (Fin m) (Fin n) ℝ) (fh : EuclideanSpace ℝ (Fin n) → ℝ) :
-    Measure (EuclideanSpace ℝ (Fin m)) :=
-  volume.withDensity (fun y => ENNReal.ofReal (fyPDFR m n S hS A fh y))
 
 /-- For a prior PDF `fh`, `obsLaw` is a probability measure. -/
 public theorem isProbabilityMeasure_obsLaw (m n : ℕ) (S : Matrix (Fin m) (Fin m) ℝ) (hS : S.PosDef)
@@ -6693,13 +6541,6 @@ public theorem cme_obs_L2_R (m n : ℕ) (S : Matrix (Fin m) (Fin m) ℝ) (hS : S
 --
 -- Part II: Joint law, excess-MSE identity, and asymptotic MSE optimality
 --
-
-/-- The joint probability law of `(H, Y)` on `ℝ^n × ℝ^m` with density `f(h) · n(y − A h)`. -/
-public noncomputable def jointLaw (m n : ℕ) (S : Matrix (Fin m) (Fin m) ℝ) (hS : S.PosDef)
-    (A : Matrix (Fin m) (Fin n) ℝ) (fh : EuclideanSpace ℝ (Fin n) → ℝ) :
-    Measure (EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin m)) :=
-  (volume.prod volume).withDensity
-    (fun p => ENNReal.ofReal (fh p.1 * noiseDensR m n S hS A p.2 p.1))
 
 /-- Joint measurability of `(h, y) ↦ noiseDensR m n S hS A y h`. -/
 theorem measurable_noiseDensR_prod (m n : ℕ) (S : Matrix (Fin m) (Fin m) ℝ) (hS : S.PosDef)

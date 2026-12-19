@@ -1,5 +1,6 @@
 module
 
+public import Definitions
 public import Main
 public import Mathlib.GroupTheory.GroupAction.DomAct.Basic
 public import Mathlib.MeasureTheory.Function.LpSpace.DomAct.Continuous
@@ -31,16 +32,6 @@ implements all three phases of `plan.md`:
 
 open MeasureTheory Matrix Topology Filter ProbabilityTheory
 open scoped ENNReal
-
-/-- Weights of a finite mixture: nonnegative and summing to one. -/
-public def IsMixtureWeights {k : ℕ} (w : Fin k → ℝ) : Prop :=
-  (∀ i, 0 ≤ w i) ∧ ∑ i, w i = 1
-
-/-- A finite Gaussian mixture: the weighted sum of multivariate Gaussian pdfs with a
-common positive definite covariance `Cov`, mixture weights `w`, and locations `μ`. -/
-public noncomputable def gmmPDF (n k : ℕ) (Cov : Matrix (Fin n) (Fin n) ℝ) (hC : Cov.PosDef)
-    (w : Fin k → ℝ) (μ : Fin k → Fin n → ℝ) : EuclideanSpace ℝ (Fin n) → ℝ := fun x =>
-  ∑ i, w i * multivariateGaussianPDF n (μ i) Cov hC x
 
 /-- The multivariate Gaussian pdf is everywhere strictly positive. -/
 theorem multivariateGaussianPDF_pos (n : ℕ) (m : Fin n → ℝ) (Cov : Matrix (Fin n) (Fin n) ℝ)
@@ -359,20 +350,6 @@ the hypothesis `hw` of `cme_uniform_balls_R` is satisfiable by (continuum) mixtu
 Gaussians. The restriction to continuous `f` matches the paper's class `C₀` setting
 (continuity is what makes the translation-modulus argument a plain dominated
 convergence); the general case is deferred (see `plan.md`). -/
-
-/-- The scaled Gaussian mollifier `ψ_σ = σ^{-n} · φ_C(·/σ)` for a fixed positive definite
-covariance `C` (the density of `N(0, σ² C)`). -/
-public noncomputable def mollifier (n : ℕ) (C : Matrix (Fin n) (Fin n) ℝ) (hC : C.PosDef) (σ : ℝ)
-    (_hσ : 0 < σ) : EuclideanSpace ℝ (Fin n) → ℝ := fun x =>
-  (σ : ℝ)⁻¹ ^ n * multivariateGaussianPDF n 0 C hC (WithLp.toLp 2 ((σ : ℝ)⁻¹ • (x : Fin n → ℝ)))
-
-/-- The Gaussian-smoothed prior: the (continuum) mixture
-`x ↦ ∫ ψ_σ(u) · f (x − u) du`. -/
-public noncomputable def gaussSmoothed (n : ℕ) (f : EuclideanSpace ℝ (Fin n) → ℝ)
-    (C : Matrix (Fin n) (Fin n) ℝ) (hC : C.PosDef) (σ : ℝ) (_hσ : 0 < σ) :
-    EuclideanSpace ℝ (Fin n) → ℝ := fun x =>
-  ∫ u : EuclideanSpace ℝ (Fin n),
-    mollifier n C hC σ _hσ u * f (WithLp.toLp 2 ((x : Fin n → ℝ) - (u : Fin n → ℝ))) ∂volume
 
 /-- Transport for scalar-multiple identity matrices. -/
 theorem toEuclideanLin_smul_one (n : ℕ) (r : ℝ) (x : EuclideanSpace ℝ (Fin n)) :
@@ -1843,14 +1820,6 @@ public theorem isPdf_gaussSmoothed (n : ℕ) (f : EuclideanSpace ℝ (Fin n) →
         (Filter.Eventually.of_forall fun x => by
           rw [MeasureTheory.integral_const_mul (mollifier n C hC σ hσ x), hshiftmass x, mul_one]),
       integral_mollifier]
-
-/-- The weighted translation modulus (the `(T)`-integrand of `weighted_modulus_tendsto_seq`,
-packaged as a function of the shift `u`):
-`G(u) = ∫ (1 + ‖x‖) * |f (x − u) − f x| ∂volume`. -/
-public noncomputable def weightedModulus (n : ℕ) (f : EuclideanSpace ℝ (Fin n) → ℝ)
-    (u : EuclideanSpace ℝ (Fin n)) : ℝ :=
-  ∫ x : EuclideanSpace ℝ (Fin n),
-    (1 + ‖x‖) * |f (WithLp.toLp 2 ((x : Fin n → ℝ) - (u : Fin n → ℝ))) - f x| ∂volume
 
 /-- The weighted translation modulus satisfies the uniform bound
 `G(u) ≤ (1 + M_f) * (2 + ‖u‖)`, where `M_f = ∫ ‖y‖ * f y ∂volume`: the shifted weighted mass
@@ -3660,11 +3629,6 @@ public theorem measurable_gaussSmoothed (n : ℕ) (f : EuclideanSpace ℝ (Fin n
     fun_prop
   exact (hGxmeas.stronglyMeasurable.integral_prod_right').measurable
 
-/-- The smoothed-prior sequence: `K ↦ gaussSmoothed … (1/(K+1))`, with `1/(K+1) → 0`. -/
-public noncomputable def smoothedPriorSeq (n : ℕ) (f : EuclideanSpace ℝ (Fin n) → ℝ)
-    (C : Matrix (Fin n) (Fin n) ℝ) (hC : C.PosDef) : ℕ → EuclideanSpace ℝ (Fin n) → ℝ := fun K =>
-  gaussSmoothed n f C hC ((1 : ℝ) / ((K : ℝ) + 1)) (by positivity)
-
 /-- **Weighted integrability of the smoothed-prior gap**: `(1 + ‖x‖) · |f x − gaussSmoothed x|`
 is integrable, by domination with `(1 + ‖x‖) · f x + ∫ ψ_σ(u) · (1 + ‖x‖) · f (x − u) du`
 (the second piece is the `x`-marginal of the ψ-first joint function). -/
@@ -5038,45 +5002,6 @@ grid vectors `k ∈ gridFinset n N = [-N, N)^n ∩ ℤ^n`. Because `cell δ k` i
 are measurably partitioned with no boundary overlap, and their union `coveredBox n δ N`
 satisfies `MeasureTheory.integral_biUnion_finset` directly. -/
 
-/-- The finite index set `[-N, N)^n ∩ ℤ^n` of integer grid vectors for a box of integer
-half-width `N : ℕ`. -/
-@[expose]
-public def gridFinset (n : ℕ) (N : ℕ) : Finset (Fin n → ℤ) :=
-  Fintype.piFinset (fun _ : Fin n => Finset.Ico (-(N : ℤ)) (N : ℤ))
-
-/-- Componentwise floor-index map `t ↦ (⌊t_i / δ⌋)_i`. -/
-@[expose]
-public noncomputable def latticeIdx {n : ℕ} (δ : ℝ) (t : EuclideanSpace ℝ (Fin n)) : Fin n → ℤ :=
-  fun i => ⌊(t : Fin n → ℝ) i / δ⌋
-
-/-- Componentwise lattice floor-quantizer `Q_δ(t) = (δ * ⌊t_i / δ⌋)_i`. -/
-@[expose]
-public noncomputable def latticeQ {n : ℕ} (δ : ℝ) (t : EuclideanSpace ℝ (Fin n)) :
-    EuclideanSpace ℝ (Fin n) :=
-  WithLp.toLp 2 (fun i => δ * (⌊(t : Fin n → ℝ) i / δ⌋ : ℝ))
-
-/-- The lattice center point `x_k = (δ * k_i)_i` of cell `k : Fin n → ℤ`. -/
-@[expose]
-public noncomputable def gridPoint {n : ℕ} (δ : ℝ) (k : Fin n → ℤ) : EuclideanSpace ℝ (Fin n) :=
-  WithLp.toLp 2 (fun i => δ * (k i : ℝ))
-
-/-- The half-open lattice cell `∏_i [k_i δ, (k_i + 1) δ)`. -/
-@[expose]
-public def cell {n : ℕ} (δ : ℝ) (k : Fin n → ℤ) : Set (EuclideanSpace ℝ (Fin n)) :=
-  {t | ∀ i : Fin n, (k i : ℝ) * δ ≤ (t : Fin n → ℝ) i ∧ (t : Fin n → ℝ) i < ((k i : ℝ) + 1) * δ}
-
-/-- The union of the half-open cells `cell δ k` over `k ∈ gridFinset n N`, equal to
-`[-Nδ, Nδ)^n`. -/
-@[expose]
-public def coveredBox (n : ℕ) (δ : ℝ) (N : ℕ) : Set (EuclideanSpace ℝ (Fin n)) :=
-  ⋃ k ∈ gridFinset n N, cell δ k
-
-/-- The prior mass on cell `k`: `W_k = ∫_{cell δ k} f(t) dt`. -/
-@[expose]
-public noncomputable def cellWeight {n : ℕ} (f : EuclideanSpace ℝ (Fin n) → ℝ) (δ : ℝ)
-    (k : Fin n → ℤ) : ℝ :=
-  ∫ t in cell δ k, f t ∂volume
-
 /-- Membership in `cell δ k` is equivalent to `latticeIdx δ t = k` when `0 < δ`. -/
 public theorem mem_cell_iff_latticeIdx {n : ℕ} {δ : ℝ} (hδ : 0 < δ) (k : Fin n → ℤ)
     (t : EuclideanSpace ℝ (Fin n)) : t ∈ cell δ k ↔ latticeIdx δ t = k := by
@@ -5897,18 +5822,6 @@ component of weight `1 - ∑ W_k` so that its total mass is `1`), rewrite `gauss
 in the symmetric convolution form `∫ t, f t * ψ_σ(x - t) dt`, and bound the pointwise
 gap `|gmmApprox … x - gaussSmoothed … x|` by the sum of cell quantization integrals plus
 the residual and outside-box tail terms. -/
-
-/-- The finite Gaussian mixture approximation to a prior `f` on `coveredBox n δ N`, with
-lattice cell weights `cellWeight f δ k` at centers `gridPoint δ k` (`k ∈ gridFinset n N`)
-and a residual origin component of weight `1 - ∑ k ∈ gridFinset n N, cellWeight f δ k`. -/
-@[expose]
-public noncomputable def gmmApprox (n : ℕ) (f : EuclideanSpace ℝ (Fin n) → ℝ)
-    (C : Matrix (Fin n) (Fin n) ℝ) (hC : C.PosDef) (σ : ℝ) (hσ : 0 < σ) (δ : ℝ) (N : ℕ) :
-    EuclideanSpace ℝ (Fin n) → ℝ := fun x =>
-  (∑ k ∈ gridFinset n N,
-      cellWeight f δ k *
-        mollifier n C hC σ hσ (WithLp.toLp 2 ((x : Fin n → ℝ) - (gridPoint δ k : Fin n → ℝ)))) +
-    (1 - ∑ k ∈ gridFinset n N, cellWeight f δ k) * mollifier n C hC σ hσ x
 
 /-- Bochner integral invariance under the reflection-translation `h ↦ toLp 2 (c - h)`. -/
 public theorem integral_toLp_sub {n : ℕ} (c : Fin n → ℝ) (g : EuclideanSpace ℝ (Fin n) → ℝ)
@@ -7290,15 +7203,6 @@ Combining Step 1 (`weighted_smoothing_integrable`) and Step 3c
 (`gmmApprox_quantization_of_modulus_bound`) via the triangle inequality proves that
 `gmmPriorSeq` converges to `f` in weighted L¹, discharging the `hw` hypothesis of
 `cme_uniform_balls_R`. -/
-
-/-- The explicit diagonal sequence of finite Gaussian mixture priors approximating `f`:
-at index `K`, bandwidth `σ_K = 1 / (K + 1)`, lattice spacing `δ_K = 1 / (K + 1)²`, and
-integer half-width `N_K = (K + 1)³` (so the covered box radius is `N_K * δ_K = K + 1`). -/
-@[expose]
-public noncomputable def gmmPriorSeq (n : ℕ) (f : EuclideanSpace ℝ (Fin n) → ℝ)
-    (C : Matrix (Fin n) (Fin n) ℝ) (hC : C.PosDef) : ℕ → EuclideanSpace ℝ (Fin n) → ℝ := fun K =>
-  gmmApprox n f C hC ((1 : ℝ) / ((K : ℝ) + 1)) (by positivity) ((1 : ℝ) / ((K : ℝ) + 1) ^ 2)
-    ((K + 1) ^ 3)
 
 /-- Every `gmmPriorSeq n f C hC K` is a probability density function (`IsPdf`). -/
 public theorem isPdf_gmmPriorSeq (n : ℕ) (f : EuclideanSpace ℝ (Fin n) → ℝ) (hpdf : IsPdf f)
