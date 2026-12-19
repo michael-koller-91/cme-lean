@@ -42,6 +42,7 @@
 
 #let cme = make-acronym("CME", "Conditional Mean Estimator")
 #let gmm = make-acronym("GMM", "Gaussian Mixture Model")
+#let mse = make-acronym("MSE", "Mean Squared Error")
 
 #title[
   Summary
@@ -92,7 +93,7 @@ Inline badges such as #lean("name") indicate that the item corresponds to a Lean
 ] <def:gmmPDF>
 
 #definition[Observable projection #lean("obsProj")][
-  Under the observation model of @def:obsModel, the _observable projection_ $Pi_A : RR^n -> RR^n$ is the orthogonal projection onto $(ker A)^perp subset.eq RR^n$.
+  Under the observation model of @def:obsModel, the _observable projection_ $Pi_A : RR^n -> RR^n$ is the orthogonal projection onto $(ker A)^perp subset.eq RR^n$. It isolates the component of $h in RR^n$ that is visible through the observation matrix $A$, since $A (Pi_A h) = A h$ and all components in $ker A$ are mapped to zero by $A$ (in particular, $Pi_A = I$ when $A$ is injective).
 ] <def:obsProj>
 
 #definition[Observation law #lean("obsLaw")][
@@ -100,6 +101,7 @@ Inline badges such as #lean("name") indicate that the item corresponds to a Lean
   $
     dif PP_Y (y) = f_Y (y) thin dif y.
   $
+  We write $EE[phi(Y)] = integral_(RR^m) phi(y) thin dif PP_Y (y)$ for the expectation with respect to $PP_Y$.
 ] <def:obsLaw>
 
 #definition[Joint law #lean("jointLaw")][
@@ -107,6 +109,7 @@ Inline badges such as #lean("name") indicate that the item corresponds to a Lean
   $
     dif PP_(H, Y)(h, y) = f_H (h) thin g_(0, S)(y - A h) thin dif h thin dif y.
   $
+  We write $EE[phi(H, Y)] = integral_(RR^n times RR^m) phi(h, y) thin dif PP_(H, Y)(h, y)$ for the expectation with respect to $PP_(H, Y)$.
 ] <def:jointLaw>
 
 #definition[Weighted $L^1$ convergence][
@@ -143,28 +146,35 @@ Inline badges such as #lean("name") indicate that the item corresponds to a Lean
 #theorem[Observable $L^1$ CME convergence #lean("cme_obs_L1_R")][
   Under the hypotheses of @thm:cme-uniform-balls-R, let $Pi_A$ be the observable projection (@def:obsProj) and let $PP_Y$ be the observation law (@def:obsLaw). Then
   $
-    lim_(K -> oo) integral_(RR^m) norm(Pi_A (hat(h)^((K))(y) - hat(h)(y))) thin dif PP_Y (y) = 0.
+    lim_(K -> oo) EE[norm(Pi_A (hat(h)^((K))(Y) - hat(h)(Y)))] = 0.
   $
 ] <thm:cme-obs-L1-R>
 
 #theorem[$L^1$ CME convergence (injective $A$) #lean("cme_L1_R_of_injective")][
   Under the hypotheses of @thm:cme-uniform-balls-R, assume further that $A$ is injective $(ker A = {0})$, and let $PP_Y$ be the observation law (@def:obsLaw). Then
   $
-    lim_(K -> oo) integral_(RR^m) norm(hat(h)^((K))(y) - hat(h)(y)) thin dif PP_Y (y) = 0.
+    lim_(K -> oo) EE[norm(hat(h)^((K))(Y) - hat(h)(Y))] = 0.
   $
 ] <thm:cme-L1-R-of-injective>
 
 #theorem[Observable $L^2$ CME convergence #lean("cme_obs_L2_R")][
   Under the hypotheses of @thm:cme-uniform-balls-R, assume further that $f_H$ has finite second moment ($integral_(RR^n) norm(h)^2 f_H (h) thin dif h < oo$), and let $PP_Y$ be the observation law (@def:obsLaw). Then
   $
-    lim_(K -> oo) integral_(RR^m) norm(A(hat(h)^((K))(y) - hat(h)(y)))^2 thin dif PP_Y (y) = 0.
+    lim_(K -> oo) EE[norm(A(hat(h)^((K))(Y) - hat(h)(Y)))^2] = 0.
   $
 ] <thm:cme-obs-L2-R>
 
 #theorem[$L^2$ CME convergence (injective $A$) #lean("cme_L2_R_of_injective")][
   Under the hypotheses of @thm:cme-uniform-balls-R, assume further that $f_H$ has finite second moment ($integral_(RR^n) norm(h)^2 f_H (h) thin dif h < oo$) and that $A$ is injective $(ker A = {0})$, and let $PP_Y$ be the observation law (@def:obsLaw). Then
   $
-    lim_(K -> oo) integral_(RR^m) norm(hat(h)^((K))(y) - hat(h)(y))^2 thin dif PP_Y (y) = 0.
+    lim_(K -> oo) EE[norm(hat(h)^((K))(Y) - hat(h)(Y))^2] = 0.
   $
 ] <thm:cme-L2-R-of-injective>
+
+#theorem[Asymptotic MSE optimality (injective $A$) #lean("cme_mse_R_of_injective")][
+  Under the hypotheses of @thm:cme-uniform-balls-R, assume further that $f_H$ has finite second moment ($integral_(RR^n) norm(h)^2 f_H (h) thin dif h < oo$) and that $A$ is injective $(ker A = {0})$, and let $PP_(H, Y)$ be the joint law (@def:jointLaw). Then the #mse of $hat(h)^((K))$ converges to that of $hat(h)$:
+  $
+    lim_(K -> oo) EE[norm(hat(h)^((K))(Y) - H)^2] = EE[norm(hat(h)(Y) - H)^2].
+  $
+] <thm:cme-mse-R-of-injective>
 
