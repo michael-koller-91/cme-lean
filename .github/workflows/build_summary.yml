@@ -1,0 +1,60 @@
+name: Build Summary PDF
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "summary.typ"
+      - "refs.bib"
+      - "Makefile"
+      - ".github/workflows/build_summary.yml"
+  pull_request:
+    paths:
+      - "summary.typ"
+      - "refs.bib"
+      - "Makefile"
+      - ".github/workflows/build_summary.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+      - uses: typst-community/setup-typst@v4
+      - run: make
+      - uses: actions/upload-artifact@v4
+        with:
+          name: summary-pdf
+          path: summary.pdf
+      - name: Stage PDF for GitHub Pages
+        if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+        run: |
+          mkdir -p _site
+          cp summary.pdf _site/summary.pdf
+      - uses: actions/upload-pages-artifact@v3
+        if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+        with:
+          path: _site
+
+  deploy:
+    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
