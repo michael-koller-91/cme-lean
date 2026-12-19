@@ -1,2 +1,3 @@
 .lean-fmt-cache/
 /.lake
+*.pdf
