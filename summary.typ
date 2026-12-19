@@ -44,8 +44,11 @@
 #let gmm = make-acronym("GMM", "Gaussian Mixture Model")
 #let mse = make-acronym("MSE", "Mean Squared Error")
 
-#title[
-  Summary
+#title[Summary]
+#set document(title: "Summary", author: "John Doe")
+#align(center)[
+  Michael Koller
+  #text(size: 9pt, fill: luma(100))[with assistance from Antigravity (Gemini)]
 ]
 
 Inline badges such as #lean("name") indicate that the item corresponds to a Lean declaration of that name in the formalization.
