@@ -1,6 +1,6 @@
 # Plan: Convergence in expectation for the CME sequence (and future directions)
 
-Status: **Part I + §5.4 + §6.1 complete** — proved in `Main.lean` (~5231–7359) and verified in `AxiomCheck.lean` (only `[propext, Classical.choice, Quot.sound]`, zero errors/warnings/`sorry`). Rest of Part II remains future work.
+Status: **Part I + §5 + §6.1 complete** — proved in `Main.lean` (~5231–7876, zero errors/warnings/`sorry`). `cme_obs_L1_R`, `cme_L1_R_of_injective`, `cme_L2_R_of_injective`, `cme_obs_L2_R`, and `cme_mse_R_of_injective` are verified in `AxiomCheck.lean`. Remaining items: optional `condExp` bridge (§6.2), optional conditional `ker A ≠ {0}` theorems (§7.3), and far-future modeling (§8).
 
 This document is split into two parts:
 
@@ -178,60 +178,43 @@ counterexample), and longer-term modeling ideas.
 
 ## 5. Additional probabilistic results (mostly free / easy)
 
-### 5.1 Almost sure convergence
-Because Step 3 holds for *every* `y`, it holds `P`-almost surely (and in fact under
-`p_K` or any other observation law/coupling), with no moment or uniform-integrability
-assumptions:
-```lean
-∀ᵐ y ∂(obsLaw ...), Tendsto (fun K => cmeR ... (fhK K) y) atTop (𝓝 (cmeR ... fh y))
-```
-This is the strongest "free" probabilistic statement directly implied by
-`cme_uniform_balls_R`.
+### 5.1 Almost sure convergence — **done**
+Proved as `public theorem cme_tendsto_ae_R` (`Main.lean`, line ~7412), immediate from
+`cme_tendsto_pointwise_R` (holds under `obsLaw`, and in fact under any measure, with
+no moment or uniform-integrability assumptions).
 
-### 5.2 Convergence in probability / in measure
-`MeasureTheory.tendstoInMeasure_of_tendsto_ae` gives
-`TendstoInMeasure P (fun K y => cmeR ... (fhK K) y) atTop (fun y => cmeR ... fh y)`
-using `isPdf_fyPDFR` (finite measure) and `measurable_cmeR`. It is strictly weaker
-than §5.1 (pointwise everywhere ⇒ a.s. ⇒ in probability).
+### 5.2 Convergence in probability / in measure — **done**
+Proved as `public theorem cme_tendstoInMeasure_R` (`Main.lean`, line ~7428) via
+`tendstoInMeasure_of_tendsto_ae`, `isProbabilityMeasure_obsLaw`, and
+`measurable_cmeR_of_isPdf` (~7370, proved without `hfmom` via
+`StronglyMeasurable.integral_prod_right`). Strictly weaker than §5.1.
 
-### 5.3 Convergence in distribution
-`MeasureTheory.tendstoInDistribution_of_ae_tendsto` gives
-`TendstoInDistribution (fun K y => Ĥ K y) atTop Ĥ (fun _ => P) P` (all `Ĥ K` evaluated
-at the same true observation `Y ∼ P`; varying `p_K` would need law control).
+### 5.3 Convergence in distribution — **done**
+Proved as `public theorem cme_tendstoInDistribution_R` (`Main.lean`, line ~7448) via
+`tendstoInDistribution_of_ae_tendsto`, `isProbabilityMeasure_obsLaw`, and
+`measurable_cmeR_of_isPdf` (all `Ĥ^{(K)}` evaluated at true observations
+`Y ∼ obsLaw`).
 
 ### 5.4 Continuity of `cmeR` in `y` — **done**
 Proved as `continuous_cmeR` in `Main.lean` (~5385) together with `measurable_cmeR`
 (~5450), using `fy_cont_R`, `fy_pos_R`, `noiseDensR_le_const`, `posterior_norm_le_R`,
 and `continuousAt_of_dominated`.
 
-### 5.5 Mean preservation
-Viewing `Ĥ` as a random vector, its mean equals the channel mean:
-```lean
-∫ y, cmeR m n S hS A fh y ∂(obsLaw ...) = ∫ h, fh h • h
-```
-Proof: Fubini with `∫_y n(y - A h) dy = 1` and
-`∫_y ĥ(y) p(y) dy = ∫_y ∫_h h n(y - Ah) f(h) dh dy`.
+### 5.5 Mean preservation — **done**
+Proved as `public theorem integral_cmeR_eq_integral_mul_R` (`Main.lean`, line ~7472):
+`∫ y, cmeR m n S hS A f y ∂(obsLaw ...) = ∫ h, f h • h`, via
+`integral_withDensity_eq_integral_toReal_smul₀`, `cmeR_eq_inv_smul_integral`,
+`integral_prod_symm`, and `integral_multivariateGaussianPDF_one`.
 
-### 5.6 `L¹` / total-variation convergence of observation laws
-Writing `P_K := p_K(y) dy` and `P := p(y) dy`, total variation satisfies
-\[
-\|P_K - P\|_{\mathrm{TV}}
-= \sup_{B\ \mathrm{measurable}} |P_K(B) - P(B)|
-= \frac{1}{2}\int_{\mathbb R^m} |p_K(y) - p(y)|\,dy.
-\]
-By Tonelli/Fubini and `∫ n(y - Ah) dy = 1`,
-\[
-\int_{\mathbb R^m} |p_K(y) - p(y)|\,dy
-\le \int_{\mathbb R^n} |f_K(h) - f(h)|
-      \Big(\int_{\mathbb R^m} n(y-Ah)\,dy\Big)\,dh
-= \int_{\mathbb R^n} |f_K(h) - f(h)|\,dh
-\le w_K \to 0,
-\]
-giving the explicit rate `‖P_K - P‖_{TV} ≤ w_K / 2`. This controls bounded observables
-(`|E_{P_K}[g(Y)] - E_P[g(Y)]| ≤ ‖g‖_∞ ‖p_K - p‖_{L¹}`), is complementary to
-`uniform_convergence_fyR` (sup-norm), and settles distributional closeness of the
-observations — but does not imply `L¹(P)`/`L²(P)` CME convergence because the CME error
-is unbounded.
+### 5.6 `L¹` / total-variation convergence of observation laws — **done**
+Proved in `Main.lean` (~7575–7876):
+* `fyPDFR_L1_le` (~7575): `∫ |p_K − p| dy ≤ ∫ |f_K − f| dh` via Tonelli +
+  `lintegral_noiseDensR_one`.
+* `public theorem tendstoL1_fyPDFR` (~7708): `∫ |p_K − p| dy → 0` from `hw`.
+* `measureReal_withDensity_sub_le_half_L1` (~7752): Scheffé's bound
+  `|P_K(B) − P(B)| ≤ (1/2) ∫ |p_K − p| dy` for every measurable `B`.
+* `public theorem tendstoTV_obsLawK_R` (~7836):
+  `sup_{B measurable} |P_K(B) − P(B)| → 0`.
 
 ## 6. `L²(P)`, excess MSE, and `E[H | Y=y]` vs `E[H | Y]`
 
