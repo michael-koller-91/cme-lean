@@ -119,7 +119,7 @@ Inline badges such as #lean("name") indicate that the item corresponds to a Lean
   $
 ] <def:weightedL1>
 
-= Theorems
+= Theorem 2 of @koller2022
 
 #theorem[Locally uniform CME convergence (square case) #lean("cme_uniform_balls_inv")][
   Consider the observation model of @def:obsModel in the square case $m = n$, and assume that $A in RR^(n times n)$ is invertible. Let $f_H : RR^n -> RR$ be a continuous PDF, and let $(f_H^((K)))_(K in NN)$ be a sequence of continuous PDFs converging uniformly to $f_H$, i.e., for every $epsilon > 0$ there exists $K_0 in NN$ such that for all $K >= K_0$ and all $x in RR^n$,
@@ -131,6 +131,8 @@ Inline badges such as #lean("name") indicate that the item corresponds to a Lean
     lim_(K -> oo) sup_(norm(y) <= r) norm(hat(h)(y) - hat(h)^((K))(y)) = 0.
   $
 ] <thm:cme-uniform-balls-inv>
+
+= New Results
 
 #theorem[Universal weighted $L^1$ approximation by GMMs #lean("gmm_density_weighted_L1")][
   Let $n in NN$, and let $f_H : RR^n -> RR$ be a measurable PDF with finite first moment ($integral_(RR^n) norm(h) f_H (h) thin dif h < oo$). Then there exists a sequence of #gmm PDFs $(f_H^((K)))_(K in NN)$ (@def:gmmPDF) that converges to $f_H$ in weighted $L^1$ (@def:weightedL1).
@@ -177,4 +179,6 @@ Inline badges such as #lean("name") indicate that the item corresponds to a Lean
     lim_(K -> oo) EE[norm(hat(h)^((K))(Y) - H)^2] = EE[norm(hat(h)(Y) - H)^2].
   $
 ] <thm:cme-mse-R-of-injective>
+
+#bibliography("refs.bib", style: "ieee")
 
