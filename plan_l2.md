@@ -1,6 +1,6 @@
 # Plan: Convergence in expectation for the CME sequence (and future directions)
 
-Status: **in progress** — Steps 1–3 done in `Main.lean`.
+Status: **in progress** — Steps 1–4 done in `Main.lean`.
 
 This document is split into two parts:
 
@@ -74,61 +74,18 @@ Proved in `Main.lean` (~5503–5547):
 * `cme_pointwise_norm_R` (~5503): `‖cmeR ... fh y - cmeR ... (fhK K) y‖ → 0`.
 * `cme_tendsto_pointwise_R` (~5535): `cmeR ... (fhK K) y → cmeR ... fh y` for every `y`.
 
-### Step 4 — `cme_obs_linear_bound_R` (uniform-in-`K` linear growth bound)
-This is the core mathematical step (~100 lines in Lean). It uses no Vitali theorem,
-no likelihood-ratio bound, and no moment hypothesis on `fhK` (only `IsPdf` and `L¹`
-convergence, which is weaker than `hw`).
-
-Let `P_∥` be the orthogonal projection onto `(ker A)⊥`. (If `A = 0`, `P_∥ = 0` and
-everything is trivial.) Otherwise there is `σ > 0` with
-`‖A h‖ = ‖A (P_∥ h)‖ ≥ σ ‖P_∥ h‖` for all `h ∈ ℝ^n`. Since `S` is positive definite,
-there are `0 < α ≤ β` with `α ‖z‖² ≤ zᵀ S⁻¹ z ≤ β ‖z‖²` for all `z ∈ ℝ^m`.
-
-**Claim.** There exist `K₀ : ℕ` and constants `κ, C > 0` (depending only on
-`A, S, fh`) such that for all `K ≥ K₀` and all `y ∈ ℝ^m`:
-\[
-\|P_\parallel \hat h^{(K)}(y)\| \le \kappa \|y\| + C,
-\qquad
-\|P_\parallel \hat h(y)\| \le \kappa \|y\| + C.
-\]
-
-**Proof.**
-1. *Uniform lower bound on `p_K(y)`.* Pick `R > 0` such that
-   `∫_{‖h‖ ≤ R} fh(h) dh ≥ 1/2`. By `L¹` convergence, there is `K₀` such that
-   `∫_{‖h‖ ≤ R} fhK K h dh ≥ 1/4` for all `K ≥ K₀`. For `‖h‖ ≤ R`,
-   `‖y - A h‖ ≤ ‖y‖ + ‖A‖ R`, so with `c₀ = ((2π)^{m/2} √(det S))⁻¹`,
-   \[
-   p_K(y) \ge \frac{c_0}{4} \exp\!\left(-\frac{\beta}{2}(\|y\| + \|A\| R)^2\right)
-   \qquad \forall K \ge K_0,\; \forall y \in \mathbb{R}^m.
-   \]
-2. *Split the posterior integral at `M(y) := κ (‖y‖ + ‖A‖ R)`* with
-   `κ := 4 √β / (σ √α)` (note `κ ≥ 4/σ` since `β ≥ α`):
-   * **Inner part (`‖P_∥ h‖ < M(y)`):** bounded by `M(y)`, since the nonnegative
-     posterior weights `(n(y - Ah) f_K(h)) / p_K(y)` integrate to at most `1`.
-   * **Outer part (`‖P_∥ h‖ ≥ M(y)`):** we have `‖y‖ ≤ ‖y‖ + ‖A‖ R ≤ (σ/4) ‖P_∥ h‖`,
-     so `‖y - A h‖ ≥ ‖A h‖ - ‖y‖ ≥ (3σ/4) ‖P_∥ h‖`. Subtracting gives
-     \[
-     (y - Ah)^\top S^{-1} (y - Ah) - \beta(\|y\| + \|A\| R)^2
-     \ge \left(\frac{9}{16} - \frac{1}{16}\right) \alpha \sigma^2 \|P_\parallel h\|^2
-     = \frac{1}{2} \alpha \sigma^2 \|P_\parallel h\|^2,
-     \]
-     hence
-     \[
-     \frac{n(y - A h)}{p_K(y)} \le 4 \exp\!\left(-\frac{1}{4}\alpha\sigma^2 \|P_\parallel h\|^2\right).
-     \]
-     Since `t ↦ t exp(-α σ² t² / 4)` is globally bounded on `[0, ∞)` and `∫ f_K = 1`,
-     the outer integral is bounded by a finite constant `C_tail` independent of `y` and
-     `K`.
-3. Combine both parts with `C := κ ‖A‖ R + C_tail`. The exact same argument bounds
-   `‖P_∥ ĥ(y)‖`.
-
-*Implementation note:* `Main.lean` already has the lower quadratic-form bound
-`posDef_quadForm_ge` (~2532). The only two small helpers needed here are:
-* the **upper** bound `zᵀ S⁻¹ z ≤ β ‖z‖²` (one line from Cauchy–Schwarz +
-  `‖Matrix.toEuclideanCLM S⁻¹‖`), and
-* the **lower** bound `σ ‖P_∥ h‖ ≤ ‖A h‖` for `A ≠ 0` (finite-dimensional injectivity
-  / compactness of the unit sphere on `(ker A)⊥`, or `posDef_quadForm_ge` applied to
-  `Aᵀ A` on `(ker A)⊥`).
+### Step 4 — `cme_obs_linear_bound_R` (uniform-in-`K` linear growth bound) — **done**
+Proved in `Main.lean` (~5551–6051), with no moment assumptions on `fhK` and no
+set-splitting needed (uses a single pointwise bound `‖w h • P_∥ h‖ ≤ M w h + C_tail g h`):
+* `obsProj` (~5553), `toEuclideanLin_obsProj` (~5558), `obsProj_eq_self_of_injective` (~5569),
+  `norm_obsProj_le` (~5586).
+* `euclidean_norm_sq_eq_dotProduct` (~5591), `matrix_quadForm_le` (~5596),
+  `exists_obsProj_coercive` (~5617), `mul_exp_neg_sq_le` (~5670),
+  `exists_ball_mass_ge_half` (~5686).
+* `cme_obs_linear_bound_of_ball_mass` (~5721): uniform bound for any PDF with mass
+  `≥ 1/4` in `closedBall 0 R` (handles the non-integrable case cleanly too).
+* `cme_obs_linear_bound_R` (~6001): extracts `K₀, κ, C` for `fh` and all `fhK K`
+  (`K ≥ K₀`) from `hw (1/4)`.
 
 ### Step 5 — Finite first moment of the observation law `obsLaw`
 Show `Integrable (fun y => ‖y‖) obsLaw` (equivalently `∫ ‖y‖ p(y) dy < ∞`) from
