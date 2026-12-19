@@ -1,6 +1,6 @@
 # Plan: Convergence in expectation for the CME sequence (and future directions)
 
-Status: **planning document only** (no code written yet).
+Status: **in progress** — Steps 1–2 done in `Main.lean`.
 
 This document is split into two parts:
 
@@ -53,29 +53,21 @@ Concretely, the immediate Lean targets are:
 
 ## 2. Step-by-step Lean roadmap
 
-### Step 1 — `isPdf_fyPDFR` (observation law is a probability measure)
-Prove `IsPdf (fyPDFR m n S hS A f)` for `f` a PDF. Only the square-case `isPdf_fyPDF`
-exists (`Main.lean`, line ~2323). The rectangular proof is shorter: by Tonelli and
-translation/unit-mass of the noise density,
-\[
-\int_y p(y)\,dy
-= \int_y \int_h n(y-Ah)f(h)\,dh\,dy
-= \int_h f(h)\Big(\int_y n(y-Ah)\,dy\Big)\,dh
-= \int_h f(h)\,dh = 1.
-\]
-No `integral_toLp_trans` / characteristic-function machinery is needed.
+### Step 1 — `isPdf_fyPDFR` (observation law is a probability measure) — **done**
+Proved in `Main.lean` (~5272–5365) together with two helpers:
+* `noiseDensR_eq_shifted` (~5236): rewrites `noiseDensR` as a Gaussian PDF centered at
+  `A h` (also reusable in Step 5).
+* `lintegral_noiseDensR_one` (~5248): `∫⁻ y, ofReal (noiseDensR ... y h) = 1`.
+Follows directly by nonnegativity and Tonelli (`lintegral_lintegral_swap`).
 
-### Step 2 — `measurable_cmeR` (measurability in `y`)
-Prove `Measurable (fun y => cmeR m n S hS A f y)` (or `AEStronglyMeasurable`), needed
-for DCT.
-
-*Implementation note:* `cme_uniform_balls_R` gives `hfmom` for `fh` only, not for
-`fhK K`. For `K ≥ K₀`, integrability of `‖h‖ * fhK K h` follows immediately from
-`hfmom` + `hw` (via `‖h‖ * fhK K h ≤ ‖h‖ * fh h + (1 + ‖h‖) * |fh h - fhK K h|`). Once
-you have that, proving `continuous_cmeR` (§5.4) is almost a direct copy of `fy_cont_R`
-(~4344) using `posterior_norm_le_R` (~4586), and gives measurability for free via
-`Continuous.measurable`. *(If measurability without `hfmom` is ever needed,
-`StronglyMeasurable.integral_prod_right` avoids it.)*
+### Step 2 — `continuous_cmeR` / `measurable_cmeR` — **done**
+Proved in `Main.lean` (~5368–5499), completing both Step 2 and §5.4:
+* `cmeR_eq_inv_smul_integral` (~5368): factors `(fyPDFR ... y)⁻¹` out of `cmeR`.
+* `continuous_cmeR` (~5385): continuity of `y ↦ cmeR m n S hS A f y` via
+  `continuousAt_of_dominated`, `posterior_norm_le_R`, `fy_cont_R`, and `fy_pos_R`.
+* `measurable_cmeR` (~5450): corollary via `Continuous.measurable`.
+* `eventually_integrable_norm_mul_of_hw` (~5458): derives `∀ᶠ K, Integrable (‖h‖ * fhK K h)`
+  from `hfmom` + `hw`.
 
 ### Step 3 — `cme_tendsto_pointwise_R` (pointwise convergence everywhere)
 For every `y : EuclideanSpace ℝ (Fin m)`:
