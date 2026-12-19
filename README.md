@@ -11,7 +11,7 @@ This is a Lean 4 (Mathlib) formalization of **Theorem 2** of the paper
 [IEEE Explore](https://ieeexplore.ieee.org/document/9842343)
 [arXiv](https://arxiv.org/abs/2112.12499)
 
-In addition, **new results** have been obtained.
+**New results** have been obtained as well.
 Details can be found in the
 [Summary PDF](https://michael-koller-91.github.io/cme-lean/summary.pdf).
 
