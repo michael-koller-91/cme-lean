@@ -40,14 +40,14 @@
   }
 }
 
-#let cme = make-acronym("CME", "Conditional Mean Estimate")
+#let cme = make-acronym("CME", "Conditional Mean Estimator")
 #let gmm = make-acronym("GMM", "Gaussian Mixture Model")
 
 #title[
   Summary
 ]
 
-Inline badges such as #lean("name") indicate that the item corresponds to a Lean declaration of that name in the formalization; items without a badge are included for mathematical exposition only.
+Inline badges such as #lean("name") indicate that the item corresponds to a Lean declaration of that name in the formalization.
 
 = Definitions
 
@@ -76,16 +76,16 @@ Inline badges such as #lean("name") indicate that the item corresponds to a Lean
   The square case $m = n$ corresponds to #lean("fyPDF").
 ] <def:fyPDF>
 
-#definition[Conditional mean estimate #lean("cmeR")][
-  Under the observation model of @def:obsModel, the #cme at $y in RR^m$ is the vector $hat(h)(y) in RR^n$ given (using @def:multivariateGaussianPDF and @def:fyPDF) by
+#definition[Conditional mean estimator #lean("cmeR")][
+  Under the observation model of @def:obsModel, the #cme is the function $hat(h) : RR^m -> RR^n$ given at $y in RR^m$ (using @def:multivariateGaussianPDF and @def:fyPDF) by
   $
     hat(h)(y) = integral_(RR^n) (g_(0, S)(y - A h) f_H (h)) / (f_Y (y)) thin h thin dif h.
   $
-  The square case $m = n$ corresponds to #lean("cme").
+  Its value $hat(h)(y)$ is called the _conditional mean estimate_ at $y$. The square case $m = n$ corresponds to #lean("cme").
 ] <def:cme>
 
 #definition[Gaussian mixture model #lean("gmmPDF")][
-  Let $n, K in NN$, let $Sigma in RR^(n times n)$ be a positive definite covariance matrix ($Sigma succ 0$), let $mu_1, dots, mu_K in RR^n$ be component means, and let $w = (w_1, dots, w_K) in RR^K$ be _mixture weights_ (#lean("IsMixtureWeights")), i.e., $w_i >= 0$ for all $i in {1, dots, K}$ and $sum_(i=1)^K w_i = 1$. The finite #gmm PDF with $K$ _mixture components_, evaluated at $x in RR^n$, is given (using @def:multivariateGaussianPDF) by
+  Let $n, K in NN$, let $Sigma in RR^(n times n)$ be a positive definite covariance matrix ($Sigma succ 0$), let $mu_1, dots, mu_K in RR^n$ be component means, and let $w = (w_1, dots, w_K) in RR^K$ be _mixture weights_ (#lean("IsMixtureWeights")), i.e., $w_i >= 0$ for all $i in {1, dots, K}$ and $sum_(i=1)^K w_i = 1$. The #gmm PDF with $K$ _mixture components_, evaluated at $x in RR^n$, is given (using @def:multivariateGaussianPDF) by
   $
     f_("GMM")^((K))(x) = sum_(i=1)^K w_i thin g_(mu_i, Sigma)(x).
   $
@@ -117,4 +117,54 @@ Inline badges such as #lean("name") indicate that the item corresponds to a Lean
 ] <def:weightedL1>
 
 = Theorems
+
+#theorem[Locally uniform CME convergence (square case) #lean("cme_uniform_balls_inv")][
+  Consider the observation model of @def:obsModel in the square case $m = n$, and assume that $A in RR^(n times n)$ is invertible. Let $f_H : RR^n -> RR$ be a continuous PDF, and let $(f_H^((K)))_(K in NN)$ be a sequence of continuous PDFs converging uniformly to $f_H$, i.e., for every $epsilon > 0$ there exists $K_0 in NN$ such that for all $K >= K_0$ and all $x in RR^n$,
+  $
+    |f_H (x) - f_H^((K))(x)| < epsilon.
+  $
+  Let $hat(h)$ and $hat(h)^((K))$ denote the #cme associated with $f_H$ and $f_H^((K))$, respectively (@def:cme). Then $hat(h)^((K))$ converges to $hat(h)$ locally uniformly: for every radius $r > 0$,
+  $
+    lim_(K -> oo) sup_(norm(y) <= r) norm(hat(h)(y) - hat(h)^((K))(y)) = 0.
+  $
+] <thm:cme-uniform-balls-inv>
+
+#theorem[Universal weighted $L^1$ approximation by GMMs #lean("gmm_density_weighted_L1")][
+  Let $n in NN$, and let $f_H : RR^n -> RR$ be a measurable PDF with finite first moment ($integral_(RR^n) norm(h) f_H (h) thin dif h < oo$). Then there exists a sequence of #gmm PDFs $(f_H^((K)))_(K in NN)$ (@def:gmmPDF) that converges to $f_H$ in weighted $L^1$ (@def:weightedL1).
+] <thm:gmm-density-weighted-L1>
+
+#theorem[Locally uniform CME convergence #lean("cme_uniform_balls_R")][
+  Consider the observation model of @def:obsModel, and assume that the prior PDF $f_H$ has finite first moment ($integral_(RR^n) norm(h) f_H (h) thin dif h < oo$). Let $(f_H^((K)))_(K in NN)$ be a sequence of PDFs converging to $f_H$ in weighted $L^1$ (@def:weightedL1), and let $hat(h)$ and $hat(h)^((K))$ denote the #cme associated with $f_H$ and $f_H^((K))$, respectively (@def:cme). Then $hat(h)^((K))$ converges to $hat(h)$ locally uniformly: for every radius $r > 0$,
+  $
+    lim_(K -> oo) sup_(norm(y) <= r) norm(hat(h)(y) - hat(h)^((K))(y)) = 0.
+  $
+] <thm:cme-uniform-balls-R>
+
+#theorem[Observable $L^1$ CME convergence #lean("cme_obs_L1_R")][
+  Under the hypotheses of @thm:cme-uniform-balls-R, let $Pi_A$ be the observable projection (@def:obsProj) and let $PP_Y$ be the observation law (@def:obsLaw). Then
+  $
+    lim_(K -> oo) integral_(RR^m) norm(Pi_A (hat(h)^((K))(y) - hat(h)(y))) thin dif PP_Y (y) = 0.
+  $
+] <thm:cme-obs-L1-R>
+
+#theorem[$L^1$ CME convergence (injective $A$) #lean("cme_L1_R_of_injective")][
+  Under the hypotheses of @thm:cme-uniform-balls-R, assume further that $A$ is injective $(ker A = {0})$, and let $PP_Y$ be the observation law (@def:obsLaw). Then
+  $
+    lim_(K -> oo) integral_(RR^m) norm(hat(h)^((K))(y) - hat(h)(y)) thin dif PP_Y (y) = 0.
+  $
+] <thm:cme-L1-R-of-injective>
+
+#theorem[Observable $L^2$ CME convergence #lean("cme_obs_L2_R")][
+  Under the hypotheses of @thm:cme-uniform-balls-R, assume further that $f_H$ has finite second moment ($integral_(RR^n) norm(h)^2 f_H (h) thin dif h < oo$), and let $PP_Y$ be the observation law (@def:obsLaw). Then
+  $
+    lim_(K -> oo) integral_(RR^m) norm(A(hat(h)^((K))(y) - hat(h)(y)))^2 thin dif PP_Y (y) = 0.
+  $
+] <thm:cme-obs-L2-R>
+
+#theorem[$L^2$ CME convergence (injective $A$) #lean("cme_L2_R_of_injective")][
+  Under the hypotheses of @thm:cme-uniform-balls-R, assume further that $f_H$ has finite second moment ($integral_(RR^n) norm(h)^2 f_H (h) thin dif h < oo$) and that $A$ is injective $(ker A = {0})$, and let $PP_Y$ be the observation law (@def:obsLaw). Then
+  $
+    lim_(K -> oo) integral_(RR^m) norm(hat(h)^((K))(y) - hat(h)(y))^2 thin dif PP_Y (y) = 0.
+  $
+] <thm:cme-L2-R-of-injective>
 
