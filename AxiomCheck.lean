@@ -100,3 +100,27 @@ info: 'weighted_L1_not_bounded_second_moment' depends on axioms: [propext, Class
 -/
 #guard_msgs in
 #print axioms weighted_L1_not_bounded_second_moment
+
+/--
+info: 'clipped_cme_uniform_balls_R' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms clipped_cme_uniform_balls_R
+
+/--
+info: 'clipped_cme_L1_R' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms clipped_cme_L1_R
+
+/--
+info: 'clipped_cme_L2_R' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms clipped_cme_L2_R
+
+/--
+info: 'clipped_cme_mse_R' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms clipped_cme_mse_R

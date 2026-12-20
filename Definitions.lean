@@ -285,3 +285,10 @@ public noncomputable def gmmPriorSeq (n : ℕ) (f : EuclideanSpace ℝ (Fin n) �
     (C : Matrix (Fin n) (Fin n) ℝ) (hC : C.PosDef) : ℕ → EuclideanSpace ℝ (Fin n) → ℝ := fun K =>
   gmmApprox n f C hC ((1 : ℝ) / ((K : ℝ) + 1)) (by positivity) ((1 : ℝ) / ((K : ℝ) + 1) ^ 2)
     ((K + 1) ^ 3)
+
+/-- Radial projection (clipping) onto the closed Euclidean ball of radius `R` centered at `0`:
+fixes points with `‖x‖ ≤ R` and rescales points with `‖x‖ > R` to norm `R`. -/
+@[expose]
+public noncomputable def ballClip {n : ℕ} (R : ℝ) (x : EuclideanSpace ℝ (Fin n)) :
+    EuclideanSpace ℝ (Fin n) :=
+  if ‖x‖ ≤ R then x else (R / ‖x‖) • x

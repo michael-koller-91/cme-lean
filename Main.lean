@@ -7715,3 +7715,360 @@ public theorem tendstoTV_obsLawK_R (m n : ℕ) (S : Matrix (Fin m) (Fin m) ℝ) 
     exact measureReal_withDensity_sub_le_half_L1 _ _
       (isPdf_fyPDFR m n S hS A fh hfhpdf)
       (isPdf_fyPDFR m n S hS A (fhK K) (hfhKpdf K)) B.property
+
+/-!
+## Clipped CME for compactly supported priors (arbitrary rectangular `A`)
+
+When the true prior `fh` is supported in a closed Euclidean ball `closedBall 0 R`,
+the true CME automatically lies in `closedBall 0 R` everywhere. Radially clipping
+any approximating CME `ĥ^{(K)}` onto `closedBall 0 R` via `ballClip R` restores
+full-vector `L¹(obsLaw)`, `L²(obsLaw)`, and asymptotic MSE optimality for
+*arbitrary* rectangular `A` (even when `ker A ≠ {0}`) — without requiring `fhK`
+to be compactly supported (in particular, `fhK` may be GMMs).
+-/
+
+section ClippedCME
+
+/-- `ballClip R` fixes every point inside the closed ball of radius `R`. -/
+lemma ballClip_eq_self {n : ℕ} {R : ℝ} {x : EuclideanSpace ℝ (Fin n)} (hx : ‖x‖ ≤ R) :
+    ballClip R x = x := by
+  unfold ballClip; exact ite_eq_left hx
+
+/-- `ballClip R` maps every point into the closed ball of radius `R` (for `0 ≤ R`). -/
+lemma norm_ballClip_le {n : ℕ} {R : ℝ} (hR : 0 ≤ R) (x : EuclideanSpace ℝ (Fin n)) :
+    ‖ballClip R x‖ ≤ R := by
+  unfold ballClip
+  split_ifs with hx
+  · exact hx
+  · have hpos : 0 < ‖x‖ := lt_of_le_of_lt hR (lt_of_not_ge hx)
+    rw [norm_smul, Real.norm_of_nonneg (div_nonneg hR hpos.le), div_mul_cancel₀ _ hpos.ne']
+
+/-- Radial clipping onto the closed ball of radius `R` cannot increase distance to any
+point already inside that ball. -/
+lemma norm_ballClip_sub_le {n : ℕ} {R : ℝ} (hR : 0 ≤ R)
+    (x y : EuclideanSpace ℝ (Fin n)) (hy : ‖y‖ ≤ R) :
+    ‖ballClip R x - y‖ ≤ ‖x - y‖ := by
+  unfold ballClip
+  split_ifs with hx
+  · exact le_rfl
+  · have hlt : R < ‖x‖ := lt_of_not_ge hx
+    have hpos : 0 < ‖x‖ := lt_of_le_of_lt hR hlt
+    set t : ℝ := R / ‖x‖
+    have ht_nn : 0 ≤ t := div_nonneg hR hpos.le
+    have ht_lt : t < 1 := (div_lt_one hpos).mpr hlt
+    have hsq : ‖t • x - y‖ ^ 2 ≤ ‖x - y‖ ^ 2 := by
+      rw [norm_sub_sq_real, norm_sub_sq_real, norm_smul, Real.norm_of_nonneg ht_nn,
+        real_inner_smul_left]
+      have hcs : inner ℝ x y ≤ ‖x‖ * ‖y‖ := real_inner_le_norm x y
+      have hxy : inner ℝ x y ≤ ‖x‖ * R :=
+        hcs.trans (mul_le_mul_of_nonneg_left hy (norm_nonneg x))
+      have ht_eq : t * ‖x‖ = R := div_mul_cancel₀ R hpos.ne'
+      have hdiff : 0 ≤ (1 - t) * ((1 + t) * ‖x‖ ^ 2 - 2 * inner ℝ x y) := by
+        refine mul_nonneg (by linarith) ?_
+        have h1 : (1 + t) * ‖x‖ ^ 2 = ‖x‖ ^ 2 + R * ‖x‖ := by
+          calc (1 + t) * ‖x‖ ^ 2
+              = ‖x‖ ^ 2 + (t * ‖x‖) * ‖x‖ := by ring
+            _ = ‖x‖ ^ 2 + R * ‖x‖ := by rw [ht_eq]
+        nlinarith
+      nlinarith
+    nlinarith [norm_nonneg (t • x - y), norm_nonneg (x - y)]
+
+/-- `ballClip R` is continuous on `EuclideanSpace ℝ (Fin n)` for every `R ≥ 0`. -/
+lemma continuous_ballClip {n : ℕ} {R : ℝ} (hR : 0 ≤ R) :
+    Continuous (ballClip (n := n) R) := by
+  by_cases hR0 : R = 0
+  · subst hR0
+    have hzero : ballClip (n := n) 0 = fun _ => 0 := by
+      funext x; unfold ballClip; split_ifs with hx
+      · exact norm_le_zero_iff.mp hx
+      · simp
+    rw [hzero]; exact continuous_const
+  · have hRpos : 0 < R := lt_of_le_of_ne hR (Ne.symm hR0)
+    rw [continuous_iff_continuousAt]
+    intro x
+    by_cases hx : ‖x‖ < R
+    · have hopen : IsOpen {z : EuclideanSpace ℝ (Fin n) | ‖z‖ < R} :=
+        isOpen_lt continuous_norm continuous_const
+      refine continuousAt_id.congr_of_eventuallyEq ?_
+      filter_upwards [hopen.mem_nhds hx] with z hz
+      exact ballClip_eq_self (le_of_lt hz)
+    · have hne : x ≠ 0 := by
+        intro h0; subst h0; simp at hx; linarith
+      have hopen : IsOpen {z : EuclideanSpace ℝ (Fin n) | z ≠ 0} := isOpen_ne
+      have hcont_at : ContinuousAt
+          (fun z : EuclideanSpace ℝ (Fin n) => min 1 (R / ‖z‖) • z) x :=
+        ((continuousAt_const.min (continuousAt_const.div continuous_norm.continuousAt
+          (norm_ne_zero_iff.mpr hne))).smul continuousAt_id)
+      refine hcont_at.congr_of_eventuallyEq ?_
+      filter_upwards [hopen.mem_nhds hne] with z hz
+      have hz_pos : 0 < ‖z‖ := norm_pos_iff.mpr hz
+      unfold ballClip
+      split_ifs with hle
+      · have h1 : 1 ≤ R / ‖z‖ := (one_le_div hz_pos).mpr hle
+        simp [min_eq_left h1]
+      · have h1 : R / ‖z‖ ≤ 1 := (div_le_one hz_pos).mpr (le_of_not_ge hle)
+        simp [min_eq_right h1]
+
+/-- A PDF supported in the closed ball of radius `R` has finite `q`-th moment for all `q : ℕ`. -/
+lemma integrable_norm_pow_of_support_in_ball {n : ℕ} (R : ℝ) (_hR : 0 ≤ R)
+    (f : EuclideanSpace ℝ (Fin n) → ℝ) (hf : IsPdf f)
+    (hsupp : ∀ h : EuclideanSpace ℝ (Fin n), R < ‖h‖ → f h = 0) (q : ℕ) :
+    Integrable (fun h : EuclideanSpace ℝ (Fin n) => ‖h‖ ^ q * f h) volume := by
+  have hint := integrable_of_isPdf hf
+  refine (hint.const_mul (R ^ q)).mono'
+    ((continuous_norm.pow q).aestronglyMeasurable.mul hint.aestronglyMeasurable)
+    (Filter.Eventually.of_forall fun h => ?_)
+  rw [Real.norm_of_nonneg (mul_nonneg (pow_nonneg (norm_nonneg h) q) (hf.1 h))]
+  by_cases hh : ‖h‖ ≤ R
+  · exact mul_le_mul_of_nonneg_right (pow_le_pow_left₀ (norm_nonneg h) hh q) (hf.1 h)
+  · rw [hsupp h (lt_of_not_ge hh), mul_zero, mul_zero]
+
+/-- If the prior `fh` is supported in the closed ball of radius `R`, then the true CME
+satisfies `‖cmeR m n S hS A fh y‖ ≤ R` for every `y ∈ ℝ^m`. -/
+lemma norm_cmeR_le_of_support_in_ball (m n : ℕ) (S : Matrix (Fin m) (Fin m) ℝ) (hS : S.PosDef)
+    (A : Matrix (Fin m) (Fin n) ℝ) (R : ℝ) (_hR : 0 ≤ R)
+    (fh : EuclideanSpace ℝ (Fin n) → ℝ) (hfhpdf : IsPdf fh)
+    (hsupp : ∀ h : EuclideanSpace ℝ (Fin n), R < ‖h‖ → fh h = 0)
+    (y : EuclideanSpace ℝ (Fin m)) :
+    ‖cmeR m n S hS A fh y‖ ≤ R := by
+  unfold cmeR
+  have hfy_pos : 0 < fyPDFR m n S hS A fh y := fy_pos_R m n S hS A fh hfhpdf y
+  have hpost_int : Integrable
+      (fun h : EuclideanSpace ℝ (Fin n) => noiseDensR m n S hS A y h * fh h) volume := by
+    have hcont_nd : Continuous (fun h : EuclideanSpace ℝ (Fin n) => noiseDensR m n S hS A y h) := by
+      unfold noiseDensR
+      refine (multivariateGaussianPDF_continuous m (0 : Fin m → ℝ) S hS).comp ?_
+      have hsub : Continuous (fun h : EuclideanSpace ℝ (Fin n) =>
+          (y : Fin m → ℝ) - A.mulVec (h : Fin n → ℝ)) :=
+        continuous_const.sub ((Matrix.mulVecLin A).continuous_of_finiteDimensional.comp
+          (PiLp.continuous_ofLp 2 (fun _ : Fin n => ℝ)))
+      exact (PiLp.continuous_toLp 2 (fun _ : Fin m => ℝ)).comp hsub
+    have hbound : ∃ C : ℝ, ∀ h : EuclideanSpace ℝ (Fin n), noiseDensR m n S hS A y h ≤ C := by
+      refine ⟨((2 * Real.pi) ^ ((m : ℝ) / 2) * Real.sqrt S.det)⁻¹, fun h => ?_⟩
+      exact noiseDensR_le_const m n S hS A y h
+    obtain ⟨C, hC⟩ := hbound
+    refine ((integrable_of_isPdf hfhpdf).const_mul C).mono'
+      (hcont_nd.aestronglyMeasurable.mul (integrable_of_isPdf hfhpdf).aestronglyMeasurable)
+      (Filter.Eventually.of_forall fun h => ?_)
+    rw [Real.norm_of_nonneg (mul_nonneg (noiseDensR_pos m n S hS A y h).le (hfhpdf.1 h))]
+    exact mul_le_mul_of_nonneg_right (hC h) (hfhpdf.1 h)
+  have hpost_nn : ∀ h : EuclideanSpace ℝ (Fin n),
+      0 ≤ (noiseDensR m n S hS A y h * fh h) / fyPDFR m n S hS A fh y := fun h =>
+    div_nonneg (mul_nonneg (noiseDensR_pos m n S hS A y h).le (hfhpdf.1 h)) hfy_pos.le
+  calc ‖∫ h, ((noiseDensR m n S hS A y h * fh h) / fyPDFR m n S hS A fh y) • h ∂volume‖
+      ≤ ∫ h, ‖((noiseDensR m n S hS A y h * fh h) / fyPDFR m n S hS A fh y) • h‖ ∂volume :=
+        norm_integral_le_integral_norm _
+    _ ≤ ∫ h, ((noiseDensR m n S hS A y h * fh h) / fyPDFR m n S hS A fh y) * R ∂volume := by
+        refine integral_mono_of_nonneg (Filter.Eventually.of_forall fun h => norm_nonneg _)
+          ((hpost_int.div_const _).mul_const R) (Filter.Eventually.of_forall fun h => ?_)
+        dsimp only
+        rw [norm_smul, Real.norm_of_nonneg (hpost_nn h)]
+        by_cases hh : ‖h‖ ≤ R
+        · exact mul_le_mul_of_nonneg_left hh (hpost_nn h)
+        · simp [hsupp h (lt_of_not_ge hh)]
+    _ = (∫ h, (noiseDensR m n S hS A y h * fh h) / fyPDFR m n S hS A fh y ∂volume) * R :=
+        integral_mul_const _ _
+    _ = ((∫ h, noiseDensR m n S hS A y h * fh h ∂volume) / fyPDFR m n S hS A fh y) * R := by
+        rw [integral_div]
+    _ = R := by
+        change (fyPDFR m n S hS A fh y / fyPDFR m n S hS A fh y) * R = R
+        rw [div_self hfy_pos.ne', one_mul]
+
+/-- **Locally uniform convergence of the radially clipped CME**: for arbitrary rectangular `A`,
+if `fh` is supported in the closed ball of radius `R` and `fhK` converges to `fh` in weighted `L¹`
+(with no compact-support assumption on `fhK`), then `ballClip R ∘ ĥ^{(K)}` converges uniformly
+to `ĥ` on every closed ball in `ℝ^m`. -/
+public theorem clipped_cme_uniform_balls_R (m n : ℕ) (S : Matrix (Fin m) (Fin m) ℝ) (hS : S.PosDef)
+    (A : Matrix (Fin m) (Fin n) ℝ) (R : ℝ) (hR : 0 ≤ R)
+    (fh : EuclideanSpace ℝ (Fin n) → ℝ) (hfhpdf : IsPdf fh)
+    (hsupp : ∀ h : EuclideanSpace ℝ (Fin n), R < ‖h‖ → fh h = 0)
+    (fhK : ℕ → EuclideanSpace ℝ (Fin n) → ℝ) (hfhKpdf : ∀ K, IsPdf (fhK K))
+    (hw :
+      ∀ ε > 0,
+        ∃ K₀ : ℕ,
+          ∀ K ≥ K₀,
+            ∫⁻ h : EuclideanSpace ℝ (Fin n), ENNReal.ofReal ((1 + ‖h‖) * |fh h - fhK K h|) ∂volume <
+              ENNReal.ofReal ε)
+    (r : ℝ) (hr : 0 < r) :
+    Tendsto
+      (fun K =>
+        ⨆ y ∈ Metric.closedBall (0 : EuclideanSpace ℝ (Fin m)) r,
+          ENNReal.ofReal ‖cmeR m n S hS A fh y - ballClip R (cmeR m n S hS A (fhK K) y)‖)
+      atTop (𝓝 0) := by
+  have hfmom : Integrable (fun h : EuclideanSpace ℝ (Fin n) => ‖h‖ * fh h) volume := by
+    simpa only [pow_one] using integrable_norm_pow_of_support_in_ball R hR fh hfhpdf hsupp 1
+  have hunif := cme_uniform_balls_R m n S hS A fh hfhpdf hfmom fhK hfhKpdf hw r hr
+  refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hunif
+    (fun _ => bot_le) fun K => ?_
+  refine iSup₂_le fun y hy => ?_
+  refine le_trans ?_ (le_iSup₂ (f := fun y _ =>
+    ENNReal.ofReal ‖cmeR m n S hS A fh y - cmeR m n S hS A (fhK K) y‖) y hy)
+  apply ENNReal.ofReal_le_ofReal
+  rw [norm_sub_rev, norm_sub_rev (cmeR m n S hS A fh y)]
+  exact norm_ballClip_sub_le hR (cmeR m n S hS A (fhK K) y) (cmeR m n S hS A fh y)
+    (norm_cmeR_le_of_support_in_ball m n S hS A R hR fh hfhpdf hsupp y)
+
+/-- **Full-vector `L¹(P)` convergence of the radially clipped CME (arbitrary rectangular `A`)**:
+if `fh` is supported in `closedBall 0 R` and `fhK` converges to `fh` in weighted `L¹` (with no
+injectivity assumption on `A` and no compact-support assumption on `fhK`), then
+`E‖ballClip R (ĥ^{(K)}(Y)) − ĥ(Y)‖ → 0`. -/
+public theorem clipped_cme_L1_R (m n : ℕ) (S : Matrix (Fin m) (Fin m) ℝ) (hS : S.PosDef)
+    (A : Matrix (Fin m) (Fin n) ℝ) (R : ℝ) (hR : 0 ≤ R)
+    (fh : EuclideanSpace ℝ (Fin n) → ℝ) (hfhpdf : IsPdf fh)
+    (hsupp : ∀ h : EuclideanSpace ℝ (Fin n), R < ‖h‖ → fh h = 0)
+    (fhK : ℕ → EuclideanSpace ℝ (Fin n) → ℝ) (hfhKpdf : ∀ K, IsPdf (fhK K))
+    (hw :
+      ∀ ε > 0,
+        ∃ K₀ : ℕ,
+          ∀ K ≥ K₀,
+            ∫⁻ h : EuclideanSpace ℝ (Fin n), ENNReal.ofReal ((1 + ‖h‖) * |fh h - fhK K h|) ∂volume <
+              ENNReal.ofReal ε) :
+    Tendsto
+      (fun K => ∫ y, ‖ballClip R (cmeR m n S hS A (fhK K) y) - cmeR m n S hS A fh y‖
+        ∂(obsLaw m n S hS A fh))
+      atTop (𝓝 0) := by
+  have : IsProbabilityMeasure (obsLaw m n S hS A fh) :=
+    isProbabilityMeasure_obsLaw m n S hS A fh hfhpdf
+  have hfmom : Integrable (fun h : EuclideanSpace ℝ (Fin n) => ‖h‖ * fh h) volume := by
+    simpa only [pow_one] using integrable_norm_pow_of_support_in_ball R hR fh hfhpdf hsupp 1
+  have hcme_cont : Continuous (cmeR m n S hS A fh) :=
+    continuous_cmeR m n S hS A fh hfhpdf hfmom
+  have hclip_cont : Continuous (ballClip (n := n) R) := continuous_ballClip hR
+  have hlim :
+      Tendsto
+        (fun K => ∫ y, ‖ballClip R (cmeR m n S hS A (fhK K) y) - cmeR m n S hS A fh y‖
+          ∂(obsLaw m n S hS A fh))
+        atTop (𝓝 (∫ _y, (0 : ℝ) ∂(obsLaw m n S hS A fh))) := by
+    refine tendsto_integral_of_dominated_convergence (fun _ => 2 * R) ?_
+      (integrable_const (2 * R)) ?_ ?_
+    · intro K
+      exact ((hclip_cont.measurable.comp
+        (measurable_cmeR_of_isPdf m n S hS A (fhK K) (hfhKpdf K))).sub
+        hcme_cont.measurable).norm.aestronglyMeasurable
+    · intro K
+      refine Filter.Eventually.of_forall fun y => ?_
+      rw [Real.norm_of_nonneg (norm_nonneg _)]
+      have h1 : ‖ballClip R (cmeR m n S hS A (fhK K) y)‖ ≤ R := norm_ballClip_le hR _
+      have h2 : ‖cmeR m n S hS A fh y‖ ≤ R :=
+        norm_cmeR_le_of_support_in_ball m n S hS A R hR fh hfhpdf hsupp y
+      linarith [norm_sub_le (ballClip R (cmeR m n S hS A (fhK K) y)) (cmeR m n S hS A fh y)]
+    · refine Filter.Eventually.of_forall fun y => ?_
+      have hpt := cme_tendsto_pointwise_R m n S hS A fh hfhpdf hfmom fhK hfhKpdf hw y
+      have hpt_norm : Tendsto
+          (fun K => ‖cmeR m n S hS A (fhK K) y - cmeR m n S hS A fh y‖) atTop (𝓝 0) :=
+        tendsto_iff_norm_sub_tendsto_zero.mp hpt
+      refine squeeze_zero (fun _ => norm_nonneg _) (fun K => ?_) hpt_norm
+      exact norm_ballClip_sub_le hR (cmeR m n S hS A (fhK K) y) (cmeR m n S hS A fh y)
+        (norm_cmeR_le_of_support_in_ball m n S hS A R hR fh hfhpdf hsupp y)
+  simpa using hlim
+
+/-- **Full-vector `L²(P)` convergence of the radially clipped CME (arbitrary rectangular `A`)**:
+if `fh` is supported in `closedBall 0 R` and `fhK` converges to `fh` in weighted `L¹` (with no
+injectivity assumption on `A` and no compact-support assumption on `fhK`), then
+`E‖ballClip R (ĥ^{(K)}(Y)) − ĥ(Y)‖² → 0`. -/
+public theorem clipped_cme_L2_R (m n : ℕ) (S : Matrix (Fin m) (Fin m) ℝ) (hS : S.PosDef)
+    (A : Matrix (Fin m) (Fin n) ℝ) (R : ℝ) (hR : 0 ≤ R)
+    (fh : EuclideanSpace ℝ (Fin n) → ℝ) (hfhpdf : IsPdf fh)
+    (hsupp : ∀ h : EuclideanSpace ℝ (Fin n), R < ‖h‖ → fh h = 0)
+    (fhK : ℕ → EuclideanSpace ℝ (Fin n) → ℝ) (hfhKpdf : ∀ K, IsPdf (fhK K))
+    (hw :
+      ∀ ε > 0,
+        ∃ K₀ : ℕ,
+          ∀ K ≥ K₀,
+            ∫⁻ h : EuclideanSpace ℝ (Fin n), ENNReal.ofReal ((1 + ‖h‖) * |fh h - fhK K h|) ∂volume <
+              ENNReal.ofReal ε) :
+    Tendsto
+      (fun K => ∫ y, ‖ballClip R (cmeR m n S hS A (fhK K) y) - cmeR m n S hS A fh y‖ ^ 2
+        ∂(obsLaw m n S hS A fh))
+      atTop (𝓝 0) := by
+  have : IsProbabilityMeasure (obsLaw m n S hS A fh) :=
+    isProbabilityMeasure_obsLaw m n S hS A fh hfhpdf
+  have hfmom : Integrable (fun h : EuclideanSpace ℝ (Fin n) => ‖h‖ * fh h) volume := by
+    simpa only [pow_one] using integrable_norm_pow_of_support_in_ball R hR fh hfhpdf hsupp 1
+  have hcme_cont : Continuous (cmeR m n S hS A fh) :=
+    continuous_cmeR m n S hS A fh hfhpdf hfmom
+  have hclip_cont : Continuous (ballClip (n := n) R) := continuous_ballClip hR
+  have hlim :
+      Tendsto
+        (fun K => ∫ y, ‖ballClip R (cmeR m n S hS A (fhK K) y) - cmeR m n S hS A fh y‖ ^ 2
+          ∂(obsLaw m n S hS A fh))
+        atTop (𝓝 (∫ _y, (0 : ℝ) ∂(obsLaw m n S hS A fh))) := by
+    refine tendsto_integral_of_dominated_convergence (fun _ => (2 * R) ^ 2) ?_
+      (integrable_const ((2 * R) ^ 2)) ?_ ?_
+    · intro K
+      exact (((hclip_cont.measurable.comp
+        (measurable_cmeR_of_isPdf m n S hS A (fhK K) (hfhKpdf K))).sub
+        hcme_cont.measurable).norm.pow_const 2).aestronglyMeasurable
+    · intro K
+      refine Filter.Eventually.of_forall fun y => ?_
+      rw [Real.norm_of_nonneg (sq_nonneg _)]
+      have h1 : ‖ballClip R (cmeR m n S hS A (fhK K) y)‖ ≤ R := norm_ballClip_le hR _
+      have h2 : ‖cmeR m n S hS A fh y‖ ≤ R :=
+        norm_cmeR_le_of_support_in_ball m n S hS A R hR fh hfhpdf hsupp y
+      have hle : ‖ballClip R (cmeR m n S hS A (fhK K) y) - cmeR m n S hS A fh y‖ ≤ 2 * R := by
+        linarith [norm_sub_le (ballClip R (cmeR m n S hS A (fhK K) y)) (cmeR m n S hS A fh y)]
+      exact pow_le_pow_left₀ (norm_nonneg _) hle 2
+    · refine Filter.Eventually.of_forall fun y => ?_
+      have hpt := cme_tendsto_pointwise_R m n S hS A fh hfhpdf hfmom fhK hfhKpdf hw y
+      have hpt_sq : Tendsto
+          (fun K => ‖cmeR m n S hS A (fhK K) y - cmeR m n S hS A fh y‖ ^ 2) atTop (𝓝 0) := by
+        simpa using (tendsto_iff_norm_sub_tendsto_zero.mp hpt).pow 2
+      refine squeeze_zero (fun _ => sq_nonneg _) (fun K => ?_) hpt_sq
+      exact pow_le_pow_left₀ (norm_nonneg _)
+        (norm_ballClip_sub_le hR (cmeR m n S hS A (fhK K) y) (cmeR m n S hS A fh y)
+          (norm_cmeR_le_of_support_in_ball m n S hS A R hR fh hfhpdf hsupp y)) 2
+  simpa using hlim
+
+/-- **Asymptotic MSE optimality of the radially clipped CME (arbitrary rectangular `A`)**:
+if `fh` is supported in `closedBall 0 R` and `fhK` converges to `fh` in weighted `L¹` (with no
+injectivity assumption on `A` and no compact-support assumption on `fhK`), then the MSE of
+`ballClip R ∘ ĥ^{(K)}` converges to the optimal MMSE of `ĥ`. -/
+public theorem clipped_cme_mse_R (m n : ℕ) (S : Matrix (Fin m) (Fin m) ℝ) (hS : S.PosDef)
+    (A : Matrix (Fin m) (Fin n) ℝ) (R : ℝ) (hR : 0 ≤ R)
+    (fh : EuclideanSpace ℝ (Fin n) → ℝ) (hfhpdf : IsPdf fh)
+    (hsupp : ∀ h : EuclideanSpace ℝ (Fin n), R < ‖h‖ → fh h = 0)
+    (fhK : ℕ → EuclideanSpace ℝ (Fin n) → ℝ) (hfhKpdf : ∀ K, IsPdf (fhK K))
+    (hw :
+      ∀ ε > 0,
+        ∃ K₀ : ℕ,
+          ∀ K ≥ K₀,
+            ∫⁻ h : EuclideanSpace ℝ (Fin n), ENNReal.ofReal ((1 + ‖h‖) * |fh h - fhK K h|) ∂volume <
+              ENNReal.ofReal ε) :
+    Tendsto
+      (fun K => ∫ p, ‖ballClip R (cmeR m n S hS A (fhK K) p.2) - p.1‖ ^ 2
+        ∂(jointLaw m n S hS A fh))
+      atTop
+      (𝓝 (∫ p, ‖cmeR m n S hS A fh p.2 - p.1‖ ^ 2 ∂(jointLaw m n S hS A fh))) := by
+  have : IsProbabilityMeasure (obsLaw m n S hS A fh) :=
+    isProbabilityMeasure_obsLaw m n S hS A fh hfhpdf
+  have hfmom : Integrable (fun h : EuclideanSpace ℝ (Fin n) => ‖h‖ * fh h) volume := by
+    simpa only [pow_one] using integrable_norm_pow_of_support_in_ball R hR fh hfhpdf hsupp 1
+  have hfmom2 : Integrable (fun h : EuclideanSpace ℝ (Fin n) => ‖h‖ ^ 2 * fh h) volume :=
+    integrable_norm_pow_of_support_in_ball R hR fh hfhpdf hsupp 2
+  have hclip_cont : Continuous (ballClip (n := n) R) := continuous_ballClip hR
+  have heq :
+      (fun K => ∫ p, ‖ballClip R (cmeR m n S hS A (fhK K) p.2) - p.1‖ ^ 2
+        ∂(jointLaw m n S hS A fh)) =
+      fun K =>
+        (∫ y, ‖ballClip R (cmeR m n S hS A (fhK K) y) - cmeR m n S hS A fh y‖ ^ 2
+          ∂(obsLaw m n S hS A fh)) +
+        ∫ p, ‖cmeR m n S hS A fh p.2 - p.1‖ ^ 2 ∂(jointLaw m n S hS A fh) := by
+    funext K
+    have hg_meas : AEStronglyMeasurable
+        (fun y => ballClip R (cmeR m n S hS A (fhK K) y)) (obsLaw m n S hS A fh) :=
+      (hclip_cont.measurable.comp
+        (measurable_cmeR_of_isPdf m n S hS A (fhK K) (hfhKpdf K))).aestronglyMeasurable
+    have hg_L2 : Integrable
+        (fun y => ‖ballClip R (cmeR m n S hS A (fhK K) y)‖ ^ 2) (obsLaw m n S hS A fh) :=
+      (integrable_const (R ^ 2)).mono' (hg_meas.norm.pow 2)
+        (Filter.Eventually.of_forall fun y => by
+          rw [Real.norm_of_nonneg (sq_nonneg _)]
+          exact pow_le_pow_left₀ (norm_nonneg _) (norm_ballClip_le hR _) 2)
+    exact cme_excess_mse_R m n S hS A fh hfhpdf hfmom hfmom2
+      (fun y => ballClip R (cmeR m n S hS A (fhK K) y)) hg_meas hg_L2
+  rw [heq]
+  have hL2 := clipped_cme_L2_R m n S hS A R hR fh hfhpdf hsupp fhK hfhKpdf hw
+  simpa using hL2.add_const
+    (∫ p, ‖cmeR m n S hS A fh p.2 - p.1‖ ^ 2 ∂(jointLaw m n S hS A fh))
+
+end ClippedCME
