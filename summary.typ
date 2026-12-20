@@ -51,7 +51,7 @@
   #text(size: 9pt, fill: luma(100))[with assistance from Antigravity (Gemini)]
 ]
 
-Inline badges such as #lean("name") indicate that the item corresponds to a Lean declaration of that name in the formalization.
+Inline badges such as #lean("name") indicate that the item corresponds to a Lean declaration of that name in the formalization, whose source code can be found in this repository.
 
 = Definitions
 
@@ -69,7 +69,7 @@ Inline badges such as #lean("name") indicate that the item corresponds to a Lean
   $
   where $H in RR^n$ has prior PDF $f_H$, $N tilde cal(N)(0, S)$ is independent additive Gaussian noise, and $Y in RR^m$ is the observation.
 
-  Throughout, uppercase letters ($H, N, Y$) denote random vectors and lowercase letters ($h, n, y$) denote their Euclidean realizations. In the formalization, we work directly on Euclidean space via the induced joint PDF $f_H (h) thin g_(0, S)(y - A h)$ on $RR^n times RR^m$ (using @def:multivariateGaussianPDF), rather than constructing an explicit underlying probability space. The square case $m = n$ recovers the model used by `noiseDens`, `fyPDF`, and `cme`.
+  Throughout, uppercase letters ($H, N, Y$) denote random vectors and lowercase letters ($h, n, y$) denote their Euclidean realizations. In the formalization, we work directly on Euclidean space via the induced joint PDF $f_H (h) thin g_(0, S)(y - A h)$ on $RR^n times RR^m$ (using @def:multivariateGaussianPDF), rather than constructing an explicit underlying probability space. The square case $m = n$ recovers the model used by #lean("noiseDens"), #lean("fyPDF"), and #lean("cme").
 ] <def:obsModel>
 
 #definition[Observation PDF #lean("fyPDFR")][
@@ -99,20 +99,20 @@ Inline badges such as #lean("name") indicate that the item corresponds to a Lean
   Under the observation model of @def:obsModel, the _observable projection_ $Pi_A : RR^n -> RR^n$ is the orthogonal projection onto $(ker A)^perp subset.eq RR^n$. It isolates the component of $h in RR^n$ that is visible through the observation matrix $A$, since $A (Pi_A h) = A h$ and all components in $ker A$ are mapped to zero by $A$ (in particular, $Pi_A = I$ when $A$ is injective).
 ] <def:obsProj>
 
-#definition[Observation law #lean("obsLaw")][
-  Under the observation model of @def:obsModel, the _observation law_ $PP_Y$ is the measure on $RR^m$ that has PDF $f_Y$ (from @def:fyPDF) with respect to Lebesgue measure on $RR^m$. Equivalently,
+#definition[Observation expectation #lean("obsLaw")][
+  Under the observation model of @def:obsModel, for a function $phi : RR^m -> RR$, the expectation of $phi(Y)$ (using the observation PDF $f_Y$ from @def:fyPDF) is
   $
-    dif PP_Y (y) = f_Y (y) thin dif y.
+    EE[phi(Y)] = integral_(RR^m) phi(y) f_Y (y) thin dif y.
   $
-  We write $EE[phi(Y)] = integral_(RR^m) phi(y) thin dif PP_Y (y)$ for the expectation with respect to $PP_Y$.
+  In the Lean formalization, this is represented as integration against the corresponding measure #lean("obsLaw").
 ] <def:obsLaw>
 
-#definition[Joint law #lean("jointLaw")][
-  Under the observation model of @def:obsModel, the _joint law_ $PP_(H, Y)$ is the measure on $RR^n times RR^m$ with PDF $f_H (h) thin g_(0, S)(y - A h)$ (using @def:multivariateGaussianPDF) with respect to Lebesgue measure on $RR^n times RR^m$, i.e.,
+#definition[Joint expectation #lean("jointLaw")][
+  Under the observation model of @def:obsModel, for a function $phi : RR^n times RR^m -> RR$, the expectation of $phi(H, Y)$ (using @def:multivariateGaussianPDF) is
   $
-    dif PP_(H, Y)(h, y) = f_H (h) thin g_(0, S)(y - A h) thin dif h thin dif y.
+    EE[phi(H, Y)] = integral_(RR^n times RR^m) phi(h, y) f_H (h) thin g_(0, S)(y - A h) thin dif h thin dif y.
   $
-  We write $EE[phi(H, Y)] = integral_(RR^n times RR^m) phi(h, y) thin dif PP_(H, Y)(h, y)$ for the expectation with respect to $PP_(H, Y)$.
+  In the Lean formalization, this is represented as integration against the corresponding measure #lean("jointLaw").
 ] <def:jointLaw>
 
 #definition[Weighted $L^1$ convergence][
@@ -149,35 +149,35 @@ Inline badges such as #lean("name") indicate that the item corresponds to a Lean
 ] <thm:cme-uniform-balls-R>
 
 #theorem[Observable $L^1$ CME convergence #lean("cme_obs_L1_R")][
-  Under the hypotheses of @thm:cme-uniform-balls-R, let $Pi_A$ be the observable projection (@def:obsProj) and let $PP_Y$ be the observation law (@def:obsLaw). Then
+  Under the hypotheses of @thm:cme-uniform-balls-R, let $Pi_A$ be the observable projection (@def:obsProj). Then, with the expectation as in @def:obsLaw,
   $
     lim_(K -> oo) EE[norm(Pi_A (hat(h)^((K))(Y) - hat(h)(Y)))] = 0.
   $
 ] <thm:cme-obs-L1-R>
 
 #theorem[$L^1$ CME convergence (injective $A$) #lean("cme_L1_R_of_injective")][
-  Under the hypotheses of @thm:cme-uniform-balls-R, assume further that $A$ is injective $(ker A = {0})$, and let $PP_Y$ be the observation law (@def:obsLaw). Then
+  Under the hypotheses of @thm:cme-uniform-balls-R, assume further that $A$ is injective $(ker A = {0})$. Then, with the expectation as in @def:obsLaw,
   $
     lim_(K -> oo) EE[norm(hat(h)^((K))(Y) - hat(h)(Y))] = 0.
   $
 ] <thm:cme-L1-R-of-injective>
 
 #theorem[Observable $L^2$ CME convergence #lean("cme_obs_L2_R")][
-  Under the hypotheses of @thm:cme-uniform-balls-R, assume further that $f_H$ has finite second moment ($integral_(RR^n) norm(h)^2 f_H (h) thin dif h < oo$), and let $PP_Y$ be the observation law (@def:obsLaw). Then
+  Under the hypotheses of @thm:cme-uniform-balls-R, assume further that $f_H$ has finite second moment ($integral_(RR^n) norm(h)^2 f_H (h) thin dif h < oo$). Then, with the expectation as in @def:obsLaw,
   $
     lim_(K -> oo) EE[norm(A(hat(h)^((K))(Y) - hat(h)(Y)))^2] = 0.
   $
 ] <thm:cme-obs-L2-R>
 
 #theorem[$L^2$ CME convergence (injective $A$) #lean("cme_L2_R_of_injective")][
-  Under the hypotheses of @thm:cme-uniform-balls-R, assume further that $f_H$ has finite second moment ($integral_(RR^n) norm(h)^2 f_H (h) thin dif h < oo$) and that $A$ is injective $(ker A = {0})$, and let $PP_Y$ be the observation law (@def:obsLaw). Then
+  Under the hypotheses of @thm:cme-uniform-balls-R, assume further that $f_H$ has finite second moment ($integral_(RR^n) norm(h)^2 f_H (h) thin dif h < oo$) and that $A$ is injective $(ker A = {0})$. Then, with the expectation as in @def:obsLaw,
   $
     lim_(K -> oo) EE[norm(hat(h)^((K))(Y) - hat(h)(Y))^2] = 0.
   $
 ] <thm:cme-L2-R-of-injective>
 
 #theorem[Asymptotic MSE optimality (injective $A$) #lean("cme_mse_R_of_injective")][
-  Under the hypotheses of @thm:cme-uniform-balls-R, assume further that $f_H$ has finite second moment ($integral_(RR^n) norm(h)^2 f_H (h) thin dif h < oo$) and that $A$ is injective $(ker A = {0})$, and let $PP_(H, Y)$ be the joint law (@def:jointLaw). Then the #mse of $hat(h)^((K))$ converges to that of $hat(h)$:
+  Under the hypotheses of @thm:cme-uniform-balls-R, assume further that $f_H$ has finite second moment ($integral_(RR^n) norm(h)^2 f_H (h) thin dif h < oo$) and that $A$ is injective $(ker A = {0})$. Then, with the expectation as in @def:jointLaw, the #mse of $hat(h)^((K))$ converges to that of $hat(h)$:
   $
     lim_(K -> oo) EE[norm(hat(h)^((K))(Y) - H)^2] = EE[norm(hat(h)(Y) - H)^2].
   $
