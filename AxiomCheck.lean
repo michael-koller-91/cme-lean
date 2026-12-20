@@ -2,6 +2,7 @@ module
 
 import Main
 import ApproximationByGMM
+import Limitations
 
 /--
 info: 'cme_uniform_balls_inv' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -50,3 +51,15 @@ info: 'cme_mse_R_of_injective' depends on axioms: [propext, Classical.choice, Qu
 -/
 #guard_msgs in
 #print axioms cme_mse_R_of_injective
+
+/--
+info: 'no_uniform_gmm_approximation' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms no_uniform_gmm_approximation
+
+/--
+info: 'no_global_uniform_cme_convergence' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms no_global_uniform_cme_convergence

@@ -137,9 +137,13 @@ Inline badges such as #lean("name") indicate that the item corresponds to a Lean
 
 = New Results
 
+== Gaussian Mixture Models
+
 #theorem[Universal weighted $L^1$ approximation by GMMs #lean("gmm_density_weighted_L1")][
   Let $n in NN$, and let $f_H : RR^n -> RR$ be a measurable PDF with finite first moment ($integral_(RR^n) norm(h) f_H (h) thin dif h < oo$). Then there exists a sequence of #gmm PDFs $(f_H^((K)))_(K in NN)$ (@def:gmmPDF) that converges to $f_H$ in weighted $L^1$ (@def:weightedL1).
 ] <thm:gmm-density-weighted-L1>
+
+== Conditional Mean Estimator
 
 #theorem[Locally uniform CME convergence #lean("cme_uniform_balls_R")][
   Consider the observation model of @def:obsModel, and assume that the prior PDF $f_H$ has finite first moment ($integral_(RR^n) norm(h) f_H (h) thin dif h < oo$). Let $(f_H^((K)))_(K in NN)$ be a sequence of PDFs converging to $f_H$ in weighted $L^1$ (@def:weightedL1), and let $hat(h)$ and $hat(h)^((K))$ denote the #cme associated with $f_H$ and $f_H^((K))$, respectively (@def:cme). Then $hat(h)^((K))$ converges to $hat(h)$ locally uniformly: for every radius $r > 0$,
@@ -182,6 +186,18 @@ Inline badges such as #lean("name") indicate that the item corresponds to a Lean
     lim_(K -> oo) EE[norm(hat(h)^((K))(Y) - H)^2] = EE[norm(hat(h)(Y) - H)^2].
   $
 ] <thm:cme-mse-R-of-injective>
+
+= Limitations
+
+The following results show that stronger modes of convergence cannot replace those in @thm:gmm-density-weighted-L1 and @thm:cme-uniform-balls-R.
+
+#theorem[No uniform GMM approximation #lean("no_uniform_gmm_approximation")][
+  Weighted $L^1$ convergence in @thm:gmm-density-weighted-L1 cannot in general be strengthened to uniform convergence on $RR^n$. Specifically, for $n = 1$, there exists a measurable PDF $f_H : RR -> RR$ with finite first moment (namely, the indicator function $f_H = bold(1)_[0, 1]$, #lean("unitIntervalPDF")) such that no sequence of #gmm PDFs $(f_H^((K)))_(K in NN)$ (@def:gmmPDF) converges uniformly to $f_H$ on $RR$, even when the number of components, covariances, weights, and component means are allowed to vary arbitrarily with $K$.
+] <thm:no-uniform-gmm-approximation>
+
+#theorem[No global uniform CME convergence #lean("no_global_uniform_cme_convergence")][
+  Locally uniform convergence in @thm:cme-uniform-balls-R cannot in general be strengthened to global uniform convergence on $RR^m$. Specifically, consider the observation model of @def:obsModel with $m = n = 1$, $S = 1$, and $A = 1$, and let $f_H = cal(N)(0, 1)$ and $f_H^((K)) = cal(N)(0, 1 + 1 / (K + 1))$. Then $f_H$ and every $f_H^((K))$ are PDFs, $f_H$ has finite first moment, and $f_H^((K))$ converges to $f_H$ in weighted $L^1$ (@def:weightedL1), so all hypotheses of @thm:cme-uniform-balls-R hold. Yet the associated #cme functions satisfy $hat(h)(y) = y / 2$ and $hat(h)^((K))(y) = (v_K / (v_K + 1)) y$ with $v_K = 1 + 1 / (K + 1)$, so $hat(h)^((K))$ does not converge uniformly to $hat(h)$ on $RR$.
+] <thm:no-global-uniform-cme-convergence>
 
 #bibliography("refs.bib", style: "ieee")
 
