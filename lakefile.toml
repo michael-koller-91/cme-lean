@@ -1,6 +1,6 @@
 name = "CME Lean"
 version = "0.1.0"
-defaultTargets = ["Definitions", "Main", "AxiomCheck", "DefinitionsCheck", "ApproximationByGMM", "Limitations"]
+defaultTargets = ["Definitions", "Main", "AxiomCheck", "DefinitionsCheck", "ApproximationByGMM", "Limitations", "UniformApproxByGMM"]
 
 [[lean_lib]]
 name = "Definitions"
@@ -19,6 +19,9 @@ name = "ApproximationByGMM"
 
 [[lean_lib]]
 name = "Limitations"
+
+[[lean_lib]]
+name = "UniformApproxByGMM"
 
 [[require]]
 name = "mathlib"

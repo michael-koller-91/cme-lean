@@ -3,6 +3,7 @@ module
 import Main
 import ApproximationByGMM
 import Limitations
+import UniformApproxByGMM
 
 /--
 info: 'cme_uniform_balls_inv' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -63,3 +64,9 @@ info: 'no_global_uniform_cme_convergence' depends on axioms: [propext, Classical
 -/
 #guard_msgs in
 #print axioms no_global_uniform_cme_convergence
+
+/--
+info: 'gmm_density_uniform' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms gmm_density_uniform
