@@ -122,6 +122,16 @@ Inline badges such as #lean("name") indicate that the item corresponds to a Lean
   $
 ] <def:weightedL1>
 
+#definition[Radial clipping #lean("ballClip")][
+  For $R >= 0$, the radial projection (clipping) onto the closed Euclidean ball of radius $R$ centered at $0$ is defined for $x in RR^n$ by
+  $
+    op("clip")_R (x) = cases(
+      x & "if" norm(x) <= R,
+      (R / norm(x)) thin x & "if" norm(x) > R.
+    )
+  $
+] <def:ballClip>
+
 = Theorem 5(a) of @nguyen2020
 
 #gmm specialization of Theorem 5(a) of @nguyen2020 (with common covariance $sigma_K^2 C$ for any positive definite matrix $C$; choosing $C = I$ gives isotropic components belonging to both @def:gmmPDF and the mixture class of @nguyen2020).
@@ -211,6 +221,38 @@ Neither the injectivity assumption (@thm:no-L1-L2-of-ker-nonzero) nor the finite
 ] <thm:cme-mse-R-of-injective>
 
 Neither the injectivity assumption (@thm:no-L1-L2-of-ker-nonzero) nor the finite second moment assumption (@thm:finite-second-moment-necessary-for-L2) can be dropped.
+
+== Clipped Conditional Mean Estimator
+
+When $ker A != {0}$, full-vector $L^1$ and $L^2$ convergence fail in general (@thm:no-L1-L2-of-ker-nonzero). This regime arises in many underdetermined inverse problems—such as compressed sensing, image inpainting, and tomography—where signals naturally lie in a bounded domain (e.g., bounded pixel intensities or physical parameters). If the true prior $f_H$ is supported in a closed ball of radius $R$, radially clipping the approximating estimator via @def:ballClip restores full-vector convergence for *arbitrary* rectangular $A$ without requiring the approximating priors $f_H^((K))$ to be compactly supported (in particular, $f_H^((K))$ may be #gmm PDFs). Because compact support automatically implies finite first and second moments, no separate moment hypotheses on $f_H$ are needed.
+
+#theorem[Locally uniform clipped CME convergence #lean("clipped_cme_uniform_balls_R")][
+  Consider the observation model of @def:obsModel (with arbitrary rectangular $A in RR^(m times n)$), let $R >= 0$, and assume that the prior PDF $f_H$ is supported in the closed ball ${h in RR^n : norm(h) <= R}$ (i.e., $f_H (h) = 0$ for all $norm(h) > R$). Let $(f_H^((K)))_(K in NN)$ be a sequence of PDFs converging to $f_H$ in weighted $L^1$ (@def:weightedL1), and let $hat(h)$ and $hat(h)^((K))$ denote the associated #cme functions (@def:cme). Then for every radius $r > 0$,
+  $
+    lim_(K -> oo) sup_(norm(y) <= r) norm(hat(h)(y) - op("clip")_R (hat(h)^((K))(y))) = 0.
+  $
+] <thm:clipped-cme-uniform-balls-R>
+
+#theorem[Full-vector $L^1$ clipped CME convergence #lean("clipped_cme_L1_R")][
+  Under the hypotheses of @thm:clipped-cme-uniform-balls-R, with the expectation as in @def:obsLaw,
+  $
+    lim_(K -> oo) EE[norm(op("clip")_R (hat(h)^((K))(Y)) - hat(h)(Y))] = 0.
+  $
+] <thm:clipped-cme-L1-R>
+
+#theorem[Full-vector $L^2$ clipped CME convergence #lean("clipped_cme_L2_R")][
+  Under the hypotheses of @thm:clipped-cme-uniform-balls-R, with the expectation as in @def:obsLaw,
+  $
+    lim_(K -> oo) EE[norm(op("clip")_R (hat(h)^((K))(Y)) - hat(h)(Y))^2] = 0.
+  $
+] <thm:clipped-cme-L2-R>
+
+#theorem[Asymptotic MSE optimality of clipped CME #lean("clipped_cme_mse_R")][
+  Under the hypotheses of @thm:clipped-cme-uniform-balls-R, with the expectation as in @def:jointLaw,
+  $
+    lim_(K -> oo) EE[norm(op("clip")_R (hat(h)^((K))(Y)) - H)^2] = EE[norm(hat(h)(Y) - H)^2].
+  $
+] <thm:clipped-cme-mse-R>
 
 = Limitations
 
