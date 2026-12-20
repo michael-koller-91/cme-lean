@@ -70,3 +70,15 @@ info: 'gmm_density_uniform' depends on axioms: [propext, Classical.choice, Quot.
 -/
 #guard_msgs in
 #print axioms gmm_density_uniform
+
+/--
+info: 'no_uniform_gmm_approximation_continuous' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms no_uniform_gmm_approximation_continuous
+
+/--
+info: 'no_L1_L2_of_ker_nonzero' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms no_L1_L2_of_ker_nonzero

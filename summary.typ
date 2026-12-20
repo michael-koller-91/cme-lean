@@ -206,9 +206,21 @@ The following results show that stronger modes of convergence cannot replace tho
   Weighted $L^1$ convergence in @thm:gmm-density-weighted-L1 cannot in general be strengthened to uniform convergence on $RR^n$. Specifically, for $n = 1$, there exists a measurable PDF $f_H : RR -> RR$ with finite first moment (namely, the indicator function $f_H = bold(1)_[0, 1]$, #lean("unitIntervalPDF")) such that no sequence of #gmm PDFs $(f_H^((K)))_(K in NN)$ (@def:gmmPDF) converges uniformly to $f_H$ on $RR$, even when the number of components, covariances, weights, and component means are allowed to vary arbitrarily with $K$.
 ] <thm:no-uniform-gmm-approximation>
 
+#theorem[No uniform GMM approximation for continuous PDFs #lean("no_uniform_gmm_approximation_continuous")][
+  The vanishing-at-infinity assumption in @thm:gmm-density-uniform cannot be dropped. Specifically, for $n = 1$, there exists a continuous PDF $f_H : RR -> RR$ (#lean("spikePDF"), a sum of disjoint triangular spikes of height $2$ and half-width $2^(-(k+2))$ centered at $k + 1$ for $k in NN$) that does not vanish at infinity, and no sequence of #gmm PDFs $(f_H^((K)))_(K in NN)$ (@def:gmmPDF) converges uniformly to $f_H$ on $RR$, even when the number of components, covariances, weights, and component means vary arbitrarily with $K$.
+] <thm:no-uniform-gmm-approximation-continuous>
+
 #theorem[No global uniform CME convergence #lean("no_global_uniform_cme_convergence")][
   Locally uniform convergence in @thm:cme-uniform-balls-R cannot in general be strengthened to global uniform convergence on $RR^m$. Specifically, consider the observation model of @def:obsModel with $m = n = 1$, $S = 1$, and $A = 1$, and let $f_H = cal(N)(0, 1)$ and $f_H^((K)) = cal(N)(0, 1 + 1 / (K + 1))$. Then $f_H$ and every $f_H^((K))$ are PDFs, $f_H$ has finite first moment, and $f_H^((K))$ converges to $f_H$ in weighted $L^1$ (@def:weightedL1), so all hypotheses of @thm:cme-uniform-balls-R hold. Yet the associated #cme functions satisfy $hat(h)(y) = y / 2$ and $hat(h)^((K))(y) = (v_K / (v_K + 1)) y$ with $v_K = 1 + 1 / (K + 1)$, so $hat(h)^((K))$ does not converge uniformly to $hat(h)$ on $RR$.
 ] <thm:no-global-uniform-cme-convergence>
+
+#theorem[No full-vector $L^1$ or $L^2$ CME convergence when $ker A != {0}$ #lean("no_L1_L2_of_ker_nonzero")][
+  The injectivity condition $ker A = {0}$ in @thm:cme-L1-R-of-injective, @thm:cme-L2-R-of-injective, and @thm:cme-mse-R-of-injective cannot be dropped. Specifically, consider the observation model of @def:obsModel with $m = 1$, $n = 2$, $S = 1$, and $A = mat(1, 0)$ (#lean("projMatrixA"), which is not injective). There exist a PDF $f_H : RR^2 -> RR$ (#lean("kerLimitPrior")) with finite first and second moments and a sequence of PDFs $(f_H^((K)))_(K in NN)$ converging to $f_H$ in weighted $L^1$ (@def:weightedL1) such that the full-vector $L^1$ error diverges:
+  $
+    lim_(K -> oo) EE[norm(hat(h)^((K))(Y) - hat(h)(Y))] = oo,
+  $
+  where the expectation is as in @def:obsLaw. Consequently, neither $L^1$ nor $L^2$ convergence holds for the full vector.
+] <thm:no-L1-L2-of-ker-nonzero>
 
 #bibliography("refs.bib", style: "ieee")
 
