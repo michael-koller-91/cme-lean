@@ -2,7 +2,7 @@ module
 
 import Lean
 import all Main
-import all ApproximationByGMM
+import all WeightedL1ApproxByGMM
 
 open Lean
 
@@ -10,7 +10,7 @@ open Lean
 # Definitions Placement Check
 
 Ensures that no non-theorem declarations (`def`, `abbrev`, `structure`, `inductive`,
-`class`, `instance`, `opaque`, `axiom`) are defined in `Main` or `ApproximationByGMM`;
+`class`, `instance`, `opaque`, `axiom`) are defined in `Main` or `WeightedL1ApproxByGMM`;
 all such definitions belong in `Definitions.lean`.
 -/
 
@@ -30,7 +30,7 @@ private def isAuxDefName (n : Name) : Bool :=
 
 #eval show MetaM Unit from do
   let env ← getEnv
-  let mods : Array Name := #[`Main, `ApproximationByGMM]
+  let mods : Array Name := #[`Main, `WeightedL1ApproxByGMM]
   let mut offenders : Array (Name × Name × String) := #[]
   for modName in mods do
     let some idx := env.getModuleIdx? modName

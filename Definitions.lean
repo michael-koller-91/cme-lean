@@ -10,7 +10,7 @@ open scoped Matrix MatrixOrder ENNReal
 /-!
 # Shared Definitions
 
-All 27 definitions extracted from `Main.lean` (12) and `ApproximationByGMM.lean` (15).
+All 27 definitions extracted from `Main.lean` (12) and `WeightedL1ApproxByGMM.lean` (15).
 -/
 
 --
@@ -180,7 +180,7 @@ public noncomputable def jointLaw (m n : ℕ) (S : Matrix (Fin m) (Fin m) ℝ) (
     (fun p => ENNReal.ofReal (fh p.1 * noiseDensR m n S hS A p.2 p.1))
 
 --
--- Definitions from `ApproximationByGMM.lean`
+-- Definitions from `WeightedL1ApproxByGMM.lean`
 --
 
 /-- Weights of a finite mixture: nonnegative and summing to one. -/

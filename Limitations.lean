@@ -2,7 +2,7 @@ module
 
 public import Definitions
 public import Main
-public import ApproximationByGMM
+public import WeightedL1ApproxByGMM
 
 /-!
 # Counterexamples

@@ -124,7 +124,7 @@ Inline badges such as #lean("name") indicate that the item corresponds to a Lean
 
 = Theorem 5(a) of @nguyen2020
 
-We first formalize the #gmm specialization of Theorem 5(a) of @nguyen2020 (with common covariance $sigma_K^2 C$ for any positive definite matrix $C$; choosing $C = I$ gives isotropic components belonging to both @def:gmmPDF and the mixture class of @nguyen2020).
+#gmm specialization of Theorem 5(a) of @nguyen2020 (with common covariance $sigma_K^2 C$ for any positive definite matrix $C$; choosing $C = I$ gives isotropic components belonging to both @def:gmmPDF and the mixture class of @nguyen2020).
 
 #theorem[Universal uniform approximation of $C_0$ PDFs by GMMs #lean("gmm_density_uniform")][
   Let $n in NN$, and let $f_H : RR^n -> RR$ be a continuous PDF that vanishes at infinity (#lean("VanishesAtInfinity"), i.e., $lim_(norm(h) -> oo) f_H (h) = 0$). Then there exists a sequence of #gmm PDFs $(f_H^((K)))_(K in NN)$ (@def:gmmPDF) that converges uniformly to $f_H$ on $RR^n$:

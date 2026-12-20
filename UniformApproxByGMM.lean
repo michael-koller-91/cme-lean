@@ -2,7 +2,7 @@ module
 
 public import Definitions
 public import Main
-public import ApproximationByGMM
+public import WeightedL1ApproxByGMM
 
 /-!
 # Uniform approximation of `C₀` PDFs by finite Gaussian mixtures

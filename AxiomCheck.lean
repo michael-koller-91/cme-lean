@@ -1,7 +1,7 @@
 module
 
 import Main
-import ApproximationByGMM
+import WeightedL1ApproxByGMM
 import Limitations
 import UniformApproxByGMM
 
