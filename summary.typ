@@ -133,6 +133,8 @@ Inline badges such as #lean("name") indicate that the item corresponds to a Lean
   $
 ] <thm:gmm-density-uniform>
 
+The vanishing-at-infinity assumption cannot be dropped; see @thm:no-uniform-gmm-approximation-continuous.
+
 = Theorem 2 of @koller2022
 
 #theorem[Locally uniform CME convergence (square case) #lean("cme_uniform_balls_inv")][
@@ -154,6 +156,8 @@ Inline badges such as #lean("name") indicate that the item corresponds to a Lean
   Let $n in NN$, and let $f_H : RR^n -> RR$ be a measurable PDF with finite first moment ($integral_(RR^n) norm(h) f_H (h) thin dif h < oo$). Then there exists a sequence of #gmm PDFs $(f_H^((K)))_(K in NN)$ (@def:gmmPDF) that converges to $f_H$ in weighted $L^1$ (@def:weightedL1).
 ] <thm:gmm-density-weighted-L1>
 
+Weighted $L^1$ convergence cannot in general be strengthened to uniform convergence on $RR^n$ (see @thm:no-uniform-gmm-approximation), nor is it implied by plain $L^1$ convergence together with uniformly bounded first moments (see @thm:plain-L1-bounded-moments-not-weighted-L1).
+
 == Conditional Mean Estimator
 
 #theorem[Locally uniform CME convergence #lean("cme_uniform_balls_R")][
@@ -162,6 +166,8 @@ Inline badges such as #lean("name") indicate that the item corresponds to a Lean
     lim_(K -> oo) sup_(norm(y) <= r) norm(hat(h)(y) - hat(h)^((K))(y)) = 0.
   $
 ] <thm:cme-uniform-balls-R>
+
+Locally uniform convergence cannot in general be strengthened to global uniform convergence on $RR^m$; see @thm:no-global-uniform-cme-convergence.
 
 #theorem[Observable $L^1$ CME convergence #lean("cme_obs_L1_R")][
   Under the hypotheses of @thm:cme-uniform-balls-R, let $Pi_A$ be the observable projection (@def:obsProj). Then, with the expectation as in @def:obsLaw,
@@ -177,12 +183,16 @@ Inline badges such as #lean("name") indicate that the item corresponds to a Lean
   $
 ] <thm:cme-L1-R-of-injective>
 
+The injectivity assumption $ker A = {0}$ cannot be dropped; see @thm:no-L1-L2-of-ker-nonzero.
+
 #theorem[Observable $L^2$ CME convergence #lean("cme_obs_L2_R")][
   Under the hypotheses of @thm:cme-uniform-balls-R, assume further that $f_H$ has finite second moment ($integral_(RR^n) norm(h)^2 f_H (h) thin dif h < oo$). Then, with the expectation as in @def:obsLaw,
   $
     lim_(K -> oo) EE[norm(A(hat(h)^((K))(Y) - hat(h)(Y)))^2] = 0.
   $
 ] <thm:cme-obs-L2-R>
+
+The finite second moment assumption on $f_H$ cannot be dropped (see @thm:finite-second-moment-necessary-for-L2); note also that weighted $L^1$ convergence does not in general keep the second moments of $f_H^((K))$ bounded (see @thm:weighted-L1-not-bounded-second-moment).
 
 #theorem[$L^2$ CME convergence (injective $A$) #lean("cme_L2_R_of_injective")][
   Under the hypotheses of @thm:cme-uniform-balls-R, assume further that $f_H$ has finite second moment ($integral_(RR^n) norm(h)^2 f_H (h) thin dif h < oo$) and that $A$ is injective $(ker A = {0})$. Then, with the expectation as in @def:obsLaw,
@@ -191,6 +201,8 @@ Inline badges such as #lean("name") indicate that the item corresponds to a Lean
   $
 ] <thm:cme-L2-R-of-injective>
 
+Neither the injectivity assumption (@thm:no-L1-L2-of-ker-nonzero) nor the finite second moment assumption (@thm:finite-second-moment-necessary-for-L2) can be dropped.
+
 #theorem[Asymptotic MSE optimality (injective $A$) #lean("cme_mse_R_of_injective")][
   Under the hypotheses of @thm:cme-uniform-balls-R, assume further that $f_H$ has finite second moment ($integral_(RR^n) norm(h)^2 f_H (h) thin dif h < oo$) and that $A$ is injective $(ker A = {0})$. Then, with the expectation as in @def:jointLaw, the #mse of $hat(h)^((K))$ converges to that of $hat(h)$:
   $
@@ -198,17 +210,17 @@ Inline badges such as #lean("name") indicate that the item corresponds to a Lean
   $
 ] <thm:cme-mse-R-of-injective>
 
+Neither the injectivity assumption (@thm:no-L1-L2-of-ker-nonzero) nor the finite second moment assumption (@thm:finite-second-moment-necessary-for-L2) can be dropped.
+
 = Limitations
-
-The following results show that stronger modes of convergence cannot replace those in @thm:gmm-density-weighted-L1 and @thm:cme-uniform-balls-R.
-
-#theorem[No uniform GMM approximation #lean("no_uniform_gmm_approximation")][
-  Weighted $L^1$ convergence in @thm:gmm-density-weighted-L1 cannot in general be strengthened to uniform convergence on $RR^n$. Specifically, for $n = 1$, there exists a measurable PDF $f_H : RR -> RR$ with finite first moment (namely, the indicator function $f_H = bold(1)_[0, 1]$, #lean("unitIntervalPDF")) such that no sequence of #gmm PDFs $(f_H^((K)))_(K in NN)$ (@def:gmmPDF) converges uniformly to $f_H$ on $RR$, even when the number of components, covariances, weights, and component means are allowed to vary arbitrarily with $K$.
-] <thm:no-uniform-gmm-approximation>
 
 #theorem[No uniform GMM approximation for continuous PDFs #lean("no_uniform_gmm_approximation_continuous")][
   The vanishing-at-infinity assumption in @thm:gmm-density-uniform cannot be dropped. Specifically, for $n = 1$, there exists a continuous PDF $f_H : RR -> RR$ (#lean("spikePDF"), a sum of disjoint triangular spikes of height $2$ and half-width $2^(-(k+2))$ centered at $k + 1$ for $k in NN$) that does not vanish at infinity, and no sequence of #gmm PDFs $(f_H^((K)))_(K in NN)$ (@def:gmmPDF) converges uniformly to $f_H$ on $RR$, even when the number of components, covariances, weights, and component means vary arbitrarily with $K$.
 ] <thm:no-uniform-gmm-approximation-continuous>
+
+#theorem[No uniform GMM approximation #lean("no_uniform_gmm_approximation")][
+  Weighted $L^1$ convergence in @thm:gmm-density-weighted-L1 cannot in general be strengthened to uniform convergence on $RR^n$. Specifically, for $n = 1$, there exists a measurable PDF $f_H : RR -> RR$ with finite first moment (namely, the indicator function $f_H = bold(1)_[0, 1]$, #lean("unitIntervalPDF")) such that no sequence of #gmm PDFs $(f_H^((K)))_(K in NN)$ (@def:gmmPDF) converges uniformly to $f_H$ on $RR$, even when the number of components, covariances, weights, and component means are allowed to vary arbitrarily with $K$.
+] <thm:no-uniform-gmm-approximation>
 
 #theorem[No global uniform CME convergence #lean("no_global_uniform_cme_convergence")][
   Locally uniform convergence in @thm:cme-uniform-balls-R cannot in general be strengthened to global uniform convergence on $RR^m$. Specifically, consider the observation model of @def:obsModel with $m = n = 1$, $S = 1$, and $A = 1$, and let $f_H = cal(N)(0, 1)$ and $f_H^((K)) = cal(N)(0, 1 + 1 / (K + 1))$. Then $f_H$ and every $f_H^((K))$ are PDFs, $f_H$ has finite first moment, and $f_H^((K))$ converges to $f_H$ in weighted $L^1$ (@def:weightedL1), so all hypotheses of @thm:cme-uniform-balls-R hold. Yet the associated #cme functions satisfy $hat(h)(y) = y / 2$ and $hat(h)^((K))(y) = (v_K / (v_K + 1)) y$ with $v_K = 1 + 1 / (K + 1)$, so $hat(h)^((K))$ does not converge uniformly to $hat(h)$ on $RR$.
@@ -221,6 +233,36 @@ The following results show that stronger modes of convergence cannot replace tho
   $
   where the expectation is as in @def:obsLaw. Consequently, neither $L^1$ nor $L^2$ convergence holds for the full vector.
 ] <thm:no-L1-L2-of-ker-nonzero>
+
+#theorem[Finite second moment is necessary for $L^2$ CME convergence #lean("finite_second_moment_necessary_for_L2")][
+  The finite second moment assumption in @thm:cme-obs-L2-R, @thm:cme-L2-R-of-injective, and @thm:cme-mse-R-of-injective cannot be dropped. Specifically, consider the observation model of @def:obsModel with $m = n = 1$, $S = 1$, and $A = 1$, and let $f_H (h) = (1 + |h|)^(-3)$ (#lean("heavyTailPrior")). Then $f_H$ is a continuous PDF with finite first moment ($integral_(RR) |h| f_H (h) thin dif h < oo$) and infinite second moment ($integral_(RR) |h|^2 f_H (h) thin dif h = oo$), and its #cme $hat(h)$ satisfies
+  $
+    EE[norm(hat(h)(Y))^2] = oo,
+  $
+  with the expectation as in @def:obsLaw.
+] <thm:finite-second-moment-necessary-for-L2>
+
+#theorem[Plain $L^1$ convergence and bounded first moments do not imply weighted $L^1$ convergence #lean("plain_L1_bounded_moments_not_weighted_L1")][
+  Let $f_H = cal(N)(0, 1)$ and define for each $K in NN$ the mixture PDF
+  $
+    f_H^((K))(h) = (1 - 1 / (K + 1)) phi(h) + (1 / (K + 1)) phi(h - (K + 1))
+  $
+  (#lean("bumpShiftPrior")), where $phi$ is the standard normal density. Then $f_H$ and every $f_H^((K))$ are PDFs with finite first moments, $f_H^((K)) -> f_H$ in plain $L^1$ ($lim_(K -> oo) integral_(RR) |f_H (h) - f_H^((K))(h)| thin dif h = 0$), and the first moments $integral_(RR) |h| f_H^((K))(h) thin dif h$ are uniformly bounded in $K$. Yet $f_H^((K))$ does not converge to $f_H$ in weighted $L^1$ (@def:weightedL1):
+  $
+    integral_(RR) (1 + |h|) |f_H (h) - f_H^((K))(h)| thin dif h cancel(->) 0.
+  $
+] <thm:plain-L1-bounded-moments-not-weighted-L1>
+
+#theorem[Weighted $L^1$ convergence does not bound second moments #lean("weighted_L1_not_bounded_second_moment")][
+  Let $f_H = cal(N)(0, 1)$ and define for each $K in NN$ the mixture PDF
+  $
+    f_H^((K))(h) = (1 - 1 / (K + 1)) phi(h) + (1 / (K + 1)) phi(h - (K + 1)^(3 slash 4))
+  $
+  (#lean("bumpShift34Prior")), where $phi$ is the standard normal density. Then $f_H$ has finite first and second moments, every $f_H^((K))$ is a PDF with finite second moment, and $f_H^((K))$ converges to $f_H$ in weighted $L^1$ (@def:weightedL1). Yet the second moments of $f_H^((K))$ diverge:
+  $
+    lim_(K -> oo) integral_(RR) |h|^2 f_H^((K))(h) thin dif h = oo.
+  $
+] <thm:weighted-L1-not-bounded-second-moment>
 
 #bibliography("refs.bib", style: "ieee")
 

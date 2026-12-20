@@ -4,6 +4,7 @@ public import Definitions
 public import Main
 public import WeightedL1ApproxByGMM
 public import UniformApproxByGMM
+import Mathlib.Analysis.PSeries
 
 /-!
 # Counterexamples
@@ -2412,3 +2413,1253 @@ public theorem no_L1_L2_of_ker_nonzero :
           setLIntegral_le_lintegral _ _
 
 end KerNonzeroCounterexample
+
+/-! ### Counterexample 5: Finite second moment is necessary for `L²` CME convergence -/
+
+section FiniteSecondMomentNecessary
+
+/-- Helper: `∫⁻_{t > k₀} c * (1 + t)⁻¹ dt = ⊤` for any `c > 0` and `k₀ : ℕ`. -/
+private lemma lintegral_inv_one_add_eq_top (c : ℝ) (hc : 0 < c) (k0 : ℕ) :
+    ∫⁻ t in Set.Ioi (k0 : ℝ), ENNReal.ofReal (c * (1 + t)⁻¹) ∂volume = ⊤ := by
+  by_contra hne
+  have hfin : ∫⁻ t in Set.Ioi (k0 : ℝ), ENNReal.ofReal (c * (1 + t)⁻¹) ∂volume < ⊤ :=
+    lt_top_iff_ne_top.mpr hne
+  let s : ℕ → Set ℝ := fun j => Set.Ioc ((k0 + j : ℕ) : ℝ) ((k0 + j + 1 : ℕ) : ℝ)
+  have hs_meas : ∀ j, MeasurableSet (s j) := fun _ => measurableSet_Ioc
+  have hs_sub : ∀ j, s j ⊆ Set.Ioi (k0 : ℝ) := fun j t ht => by
+    have : (k0 : ℝ) ≤ ((k0 + j : ℕ) : ℝ) := by exact_mod_cast Nat.le_add_right k0 j
+    exact lt_of_le_of_lt this ht.1
+  have hs_disj : Pairwise (Function.onFun Disjoint s) := by
+    intro i j hij
+    rw [Function.onFun, Set.disjoint_left]
+    intro t hti htj
+    rcases lt_or_gt_of_ne hij with h | h
+    · have : ((k0 + i + 1 : ℕ) : ℝ) ≤ ((k0 + j : ℕ) : ℝ) := by exact_mod_cast (by omega : k0 + i + 1 ≤ k0 + j)
+      linarith [hti.2, htj.1]
+    · have : ((k0 + j + 1 : ℕ) : ℝ) ≤ ((k0 + i : ℕ) : ℝ) := by exact_mod_cast (by omega : k0 + j + 1 ≤ k0 + i)
+      linarith [htj.2, hti.1]
+  have htsum_le :
+      (∑' j : ℕ, ENNReal.ofReal (c / ((k0 + j + 2 : ℕ) : ℝ))) ≤
+        ∫⁻ t in Set.Ioi (k0 : ℝ), ENNReal.ofReal (c * (1 + t)⁻¹) ∂volume := by
+    calc (∑' j : ℕ, ENNReal.ofReal (c / ((k0 + j + 2 : ℕ) : ℝ)))
+        = ∑' j : ℕ, ENNReal.ofReal (c / ((k0 + j + 2 : ℕ) : ℝ)) * volume (s j) := by
+          refine tsum_congr fun j => ?_
+          have hvol : volume (s j) = 1 := by
+            rw [Real.volume_Ioc]
+            norm_num [Nat.cast_add]
+          rw [hvol, mul_one]
+      _ = ∑' j : ℕ, ∫⁻ _ in s j, ENNReal.ofReal (c / ((k0 + j + 2 : ℕ) : ℝ)) ∂volume := by
+          refine tsum_congr fun j => (setLIntegral_const _ _).symm
+      _ ≤ ∑' j : ℕ, ∫⁻ t in s j, ENNReal.ofReal (c * (1 + t)⁻¹) ∂volume := by
+          refine ENNReal.tsum_le_tsum fun j => ?_
+          refine setLIntegral_mono' (hs_meas j) fun t ht => ENNReal.ofReal_le_ofReal ?_
+          have hpos : 0 < 1 + t := by linarith [ht.1, Nat.cast_nonneg (α := ℝ) (k0 + j)]
+          have hle : 1 + t ≤ ((k0 + j + 2 : ℕ) : ℝ) := by
+            have := ht.2
+            push_cast at this ⊢
+            linarith
+          rw [div_eq_mul_inv]
+          exact mul_le_mul_of_nonneg_left (inv_anti₀ hpos hle) hc.le
+      _ = ∫⁻ t in ⋃ j, s j, ENNReal.ofReal (c * (1 + t)⁻¹) ∂volume :=
+          (lintegral_iUnion hs_meas hs_disj _).symm
+      _ ≤ ∫⁻ t in Set.Ioi (k0 : ℝ), ENNReal.ofReal (c * (1 + t)⁻¹) ∂volume :=
+          lintegral_mono_set (Set.iUnion_subset hs_sub)
+  have htsum_ne_top :
+      (∑' j : ℕ, ENNReal.ofReal (c / ((k0 + j + 2 : ℕ) : ℝ))) ≠ ⊤ :=
+    (lt_of_le_of_lt htsum_le hfin).ne
+  have hsumm_enn : Summable (fun j : ℕ => (ENNReal.ofReal (c / ((k0 + j + 2 : ℕ) : ℝ))).toReal) :=
+    ENNReal.summable_toReal htsum_ne_top
+  have hsumm_r : Summable (fun j : ℕ => c / ((k0 + j + 2 : ℕ) : ℝ)) := by
+    refine hsumm_enn.congr fun j => ?_
+    exact ENNReal.toReal_ofReal (by positivity)
+  have hsumm_inv : Summable (fun j : ℕ => (1 : ℝ) / ((j + (k0 + 2) : ℕ) : ℝ)) := by
+    have h := hsumm_r.mul_left c⁻¹
+    refine h.congr fun j => ?_
+    have hcj : c⁻¹ * (c / ((k0 + j + 2 : ℕ) : ℝ)) = (1 : ℝ) / ((j + (k0 + 2) : ℕ) : ℝ) := by
+      have hcast : ((k0 + j + 2 : ℕ) : ℝ) = ((j + (k0 + 2) : ℕ) : ℝ) := by
+        congr 1; omega
+      rw [hcast]
+      field_simp [hc.ne']
+    exact hcj
+  have hnot : ¬ Summable (fun n : ℕ => (1 : ℝ) / (n : ℝ)) :=
+    Real.not_summable_one_div_natCast
+  exact hnot ((summable_nat_add_iff (k0 + 2)).mp hsumm_inv)
+
+/-- 1D heavy-tailed density `(1 + |t|)⁻³` (has finite first moment, infinite second moment). -/
+@[expose]
+public noncomputable def heavyTail1 (t : ℝ) : ℝ :=
+  (1 + |t|) ^ (-3 : ℤ)
+
+private lemma heavyTail1_pos (t : ℝ) : 0 < heavyTail1 t := by
+  unfold heavyTail1
+  exact zpow_pos (by linarith [abs_nonneg t]) _
+
+private lemma heavyTail1_continuous : Continuous heavyTail1 := by
+  unfold heavyTail1
+  exact (continuous_const.add continuous_abs).zpow₀ (-3 : ℤ) fun t =>
+    Or.inl (by linarith [abs_nonneg t] : 1 + |t| ≠ 0)
+
+private lemma heavyTail1_even (t : ℝ) : heavyTail1 (-t) = heavyTail1 t := by
+  unfold heavyTail1; simp
+
+private lemma setIntegral_heavyTail1_Ioi (a : ℝ) (ha : 0 ≤ a) :
+    ∫ t in Set.Ioi a, heavyTail1 t ∂volume = (1 / 2 : ℝ) * (1 + a) ^ (-2 : ℤ) := by
+  have hcongr : Set.EqOn heavyTail1 (fun t : ℝ => (1 + t) ^ (-3 : ℝ)) (Set.Ioi a) := by
+    intro t ht
+    unfold heavyTail1
+    rw [abs_of_nonneg (by linarith [ht.out] : 0 ≤ t)]
+    norm_cast
+  rw [setIntegral_congr_fun measurableSet_Ioi hcongr]
+  have hderiv : ∀ t ∈ Set.Ici a,
+      HasDerivAt (fun u : ℝ => -(1 / 2 : ℝ) * (1 + u) ^ (-2 : ℝ))
+        ((1 + t) ^ (-3 : ℝ)) t := by
+    intro t ht
+    have hpos : 0 < 1 + t := by linarith [ht.out]
+    have hd1 : HasDerivAt (fun u : ℝ => 1 + u) 1 t := (hasDerivAt_id t).const_add 1
+    have hd2 : HasDerivAt (fun u : ℝ => (1 + u) ^ (-2 : ℝ))
+        ((-2 : ℝ) * (1 + t) ^ ((-2 : ℝ) - 1)) t := by
+      convert hd1.rpow_const (Or.inl hpos.ne') using 1; ring
+    convert hd2.const_mul (-(1 / 2 : ℝ)) using 1
+    norm_num; ring
+  have hlim : Tendsto (fun u : ℝ => -(1 / 2 : ℝ) * (1 + u) ^ (-2 : ℝ)) atTop (𝓝 0) := by
+    have h1 : Tendsto (fun u : ℝ => 1 + u) atTop atTop :=
+      tendsto_atTop_add_const_left atTop 1 tendsto_id
+    have h2 : Tendsto (fun u : ℝ => (1 + u) ^ (-2 : ℝ)) atTop (𝓝 0) :=
+      (tendsto_rpow_neg_atTop (by norm_num : (0 : ℝ) < 2)).comp h1
+    simpa using h2.const_mul (-(1 / 2 : ℝ))
+  have hint : IntegrableOn (fun t : ℝ => (1 + t) ^ (-3 : ℝ)) (Set.Ioi a) volume :=
+    integrableOn_one_add_rpow_Ioi a (-3) ha (by norm_num)
+  rw [integral_Ioi_of_hasDerivAt_of_tendsto' hderiv hint hlim]
+  norm_cast; ring
+
+private lemma integrable_heavyTail1 : Integrable heavyTail1 volume := by
+  have hpos : IntegrableOn heavyTail1 (Set.Ioi 0) volume := by
+    have hbase := integrableOn_one_add_rpow_Ioi 0 (-3) le_rfl (by norm_num)
+    exact IntegrableOn.congr_fun hbase (fun t ht => by
+      unfold heavyTail1
+      rw [abs_of_nonneg (le_of_lt ht.out)]
+      norm_cast) measurableSet_Ioi
+  have hneg : IntegrableOn heavyTail1 (Set.Iio 0) volume := by
+    have h := (Measure.measurePreserving_neg (volume : Measure ℝ))
+      |>.integrableOn_comp_preimage (s := Set.Ioi 0)
+        (MeasurableEquiv.neg ℝ).measurableEmbedding (f := heavyTail1)
+    have hpre : Neg.neg ⁻¹' Set.Ioi (0 : ℝ) = Set.Iio 0 := by ext t; simp
+    have h1 := h.mpr hpos
+    rw [hpre] at h1
+    exact h1.congr_fun (fun t _ => heavyTail1_even t) measurableSet_Iio
+  have hzero : IntegrableOn heavyTail1 ({0} : Set ℝ) volume :=
+    integrableOn_singleton (x := (0 : ℝ)) (hx := by simp)
+  have hcov : (Set.Iio (0 : ℝ) ∪ {0}) ∪ Set.Ioi 0 = Set.univ := by
+    ext t; simp
+  rw [← integrableOn_univ, ← hcov]
+  exact (hneg.union hzero).union hpos
+
+private lemma integral_heavyTail1 : ∫ t : ℝ, heavyTail1 t ∂volume = 1 := by
+  have hpos_eq : ∫ t in Set.Ioi (0 : ℝ), heavyTail1 t ∂volume = 1 / 2 := by
+    rw [setIntegral_heavyTail1_Ioi 0 le_rfl]; norm_num
+  have hneg_eq : ∫ t in Set.Iio (0 : ℝ), heavyTail1 t ∂volume = 1 / 2 := by
+    have h := (Measure.measurePreserving_neg (volume : Measure ℝ))
+      |>.setIntegral_preimage_emb (MeasurableEquiv.neg ℝ).measurableEmbedding
+        heavyTail1 (Set.Ioi 0)
+    have hpre : Neg.neg ⁻¹' Set.Ioi (0 : ℝ) = Set.Iio 0 := by ext t; simp
+    rw [hpre] at h
+    have heq : ∫ t in Set.Iio (0 : ℝ), heavyTail1 (-t) ∂volume =
+        ∫ t in Set.Iio (0 : ℝ), heavyTail1 t ∂volume := by
+      congr 1; funext t; exact heavyTail1_even t
+    rw [← heq, h, hpos_eq]
+  have hcov : Set.Iio (0 : ℝ) ∪ Set.Ici 0 = Set.univ := by
+    ext t; simp
+  have hsplit : ∫ t : ℝ, heavyTail1 t ∂volume =
+      (∫ t in Set.Iio (0 : ℝ), heavyTail1 t ∂volume) +
+      (∫ t in Set.Ici (0 : ℝ), heavyTail1 t ∂volume) := by
+    rw [← setIntegral_univ, ← hcov]
+    exact setIntegral_union (Set.disjoint_left.mpr fun t h1 h2 => not_lt_of_ge h2 h1)
+      measurableSet_Ici integrable_heavyTail1.integrableOn integrable_heavyTail1.integrableOn
+  have hIci : ∫ t in Set.Ici (0 : ℝ), heavyTail1 t ∂volume =
+      ∫ t in Set.Ioi (0 : ℝ), heavyTail1 t ∂volume :=
+    integral_Ici_eq_integral_Ioi
+  rw [hsplit, hIci, hneg_eq, hpos_eq]; norm_num
+
+private lemma integrable_abs_mul_heavyTail1 :
+    Integrable (fun t : ℝ => |t| * heavyTail1 t) volume := by
+  have hdom : Integrable (fun t : ℝ => (1 + |t|) ^ (-2 : ℤ)) volume := by
+    have hpos : IntegrableOn (fun t : ℝ => (1 + |t|) ^ (-2 : ℤ)) (Set.Ioi 0) volume := by
+      have hbase := integrableOn_one_add_rpow_Ioi 0 (-2) le_rfl (by norm_num)
+      exact IntegrableOn.congr_fun hbase (fun t ht => by
+        rw [abs_of_nonneg (le_of_lt ht.out)]; norm_cast) measurableSet_Ioi
+    have hneg : IntegrableOn (fun t : ℝ => (1 + |t|) ^ (-2 : ℤ)) (Set.Iio 0) volume := by
+      have h := (Measure.measurePreserving_neg (volume : Measure ℝ))
+        |>.integrableOn_comp_preimage (s := Set.Ioi 0)
+          (MeasurableEquiv.neg ℝ).measurableEmbedding (f := fun t : ℝ => (1 + |t|) ^ (-2 : ℤ))
+      have hpre : Neg.neg ⁻¹' Set.Ioi (0 : ℝ) = Set.Iio 0 := by ext t; simp
+      have h1 := h.mpr hpos
+      rw [hpre] at h1
+      exact h1.congr_fun (fun t _ => by simp) measurableSet_Iio
+    have hzero : IntegrableOn (fun t : ℝ => (1 + |t|) ^ (-2 : ℤ)) ({0} : Set ℝ) volume :=
+      integrableOn_singleton (x := (0 : ℝ)) (hx := by simp)
+    have hcov : (Set.Iio (0 : ℝ) ∪ {0}) ∪ Set.Ioi 0 = Set.univ := by
+      ext t; simp
+    rw [← integrableOn_univ, ← hcov]
+    exact (hneg.union hzero).union hpos
+  refine hdom.mono' ((continuous_abs.mul heavyTail1_continuous).aestronglyMeasurable)
+    (Filter.Eventually.of_forall fun t => ?_)
+  have hpos : 0 < 1 + |t| := by linarith [abs_nonneg t]
+  rw [Real.norm_of_nonneg (mul_nonneg (abs_nonneg t) (heavyTail1_pos t).le)]
+  unfold heavyTail1
+  calc |t| * (1 + |t|) ^ (-3 : ℤ)
+      ≤ (1 + |t|) * (1 + |t|) ^ (-3 : ℤ) :=
+        mul_le_mul_of_nonneg_right (by linarith) (zpow_pos hpos _).le
+    _ = (1 + |t|) ^ (-2 : ℤ) := by
+        rw [← zpow_one_add₀ hpos.ne']; norm_num
+
+/-- Heavy-tailed prior density on `EuclideanSpace ℝ (Fin 1)`: `h ↦ (1 + |h 0|)⁻³`. -/
+@[expose]
+public noncomputable def heavyTailPrior (h : EuclideanSpace ℝ (Fin 1)) : ℝ :=
+  heavyTail1 (h 0)
+
+public theorem isPdf_heavyTailPrior : IsPdf heavyTailPrior := by
+  refine ⟨fun h => (heavyTail1_pos (h 0)).le, ?_⟩
+  have hcomp : ∫ h : EuclideanSpace ℝ (Fin 1), heavyTailPrior h ∂volume =
+      ∫ t : ℝ, heavyTail1 t ∂volume :=
+    measurePreserving_equivFin1Real.integral_comp' (g := heavyTail1)
+  rw [hcomp, integral_heavyTail1]
+
+public theorem integrable_norm_mul_heavyTailPrior :
+    Integrable (fun h : EuclideanSpace ℝ (Fin 1) => ‖h‖ * heavyTailPrior h) volume := by
+  have heq : (fun h : EuclideanSpace ℝ (Fin 1) => ‖h‖ * heavyTailPrior h) =
+      (fun t : ℝ => |t| * heavyTail1 t) ∘ equivFin1Real := by
+    funext h
+    have hnorm : ‖h‖ = |h 0| := by
+      rw [EuclideanSpace.norm_eq]; simp [Real.sqrt_sq_eq_abs]
+    simp [heavyTailPrior, equivFin1Real, hnorm]
+  rw [heq]
+  exact measurePreserving_equivFin1Real.integrable_comp_of_integrable integrable_abs_mul_heavyTail1
+
+/-- **Counterexample 5 (`finite_second_moment_necessary_for_L2`)**:
+The heavy-tailed prior `f_H(h) = (1 + |h₀|)⁻³` on `ℝ` is a continuous PDF with finite first
+moment, yet has infinite second moment and its CME under `Y = H + N` (`N ~ N(0, 1)`) satisfies
+`E[‖ĥ(Y)‖²] = ∞`. -/
+public theorem finite_second_moment_necessary_for_L2 :
+    let fh := heavyTailPrior
+    let A : Matrix (Fin 1) (Fin 1) ℝ := 1
+    let S : Matrix (Fin 1) (Fin 1) ℝ := 1
+    let hS : S.PosDef := Matrix.PosDef.one
+    IsPdf fh ∧
+    Continuous fh ∧
+    Integrable (fun h : EuclideanSpace ℝ (Fin 1) => ‖h‖ * fh h) volume ∧
+    (∫⁻ h : EuclideanSpace ℝ (Fin 1), ENNReal.ofReal (‖h‖ ^ 2 * fh h) ∂volume = ⊤) ∧
+    (∫⁻ y : EuclideanSpace ℝ (Fin 1),
+      ENNReal.ofReal (‖cmeR 1 1 S hS A fh y‖ ^ 2) ∂(obsLaw 1 1 S hS A fh) = ⊤) := by
+  intro fh A S hS
+  have hpdf : IsPdf fh := isPdf_heavyTailPrior
+  have hcont : Continuous fh := heavyTail1_continuous.comp (EuclideanSpace.proj (𝕜 := ℝ) 0).continuous
+  have hfmom : Integrable (fun h : EuclideanSpace ℝ (Fin 1) => ‖h‖ * fh h) volume :=
+    integrable_norm_mul_heavyTailPrior
+  have hnoise : ∀ y h : EuclideanSpace ℝ (Fin 1), noiseDensR 1 1 S hS A y h = stdGauss1 (y 0 - h 0) := by
+    intro y h
+    rw [noiseDens1D_eq y h]
+    unfold stdGauss1
+    simp
+  -- Infinite second moment of `fh`
+  have hsmom_top :
+      ∫⁻ h : EuclideanSpace ℝ (Fin 1), ENNReal.ofReal (‖h‖ ^ 2 * fh h) ∂volume = ⊤ := by
+    have heq : (fun h : EuclideanSpace ℝ (Fin 1) => ENNReal.ofReal (‖h‖ ^ 2 * fh h)) =
+        fun h => ENNReal.ofReal ((equivFin1Real h) ^ 2 * heavyTail1 (equivFin1Real h)) := by
+      funext h
+      have hnorm : ‖h‖ = |h 0| := by
+        rw [EuclideanSpace.norm_eq]; simp [Real.sqrt_sq_eq_abs]
+      simp [fh, heavyTailPrior, equivFin1Real, hnorm]
+    rw [heq, measurePreserving_equivFin1Real.lintegral_comp_emb equivFin1Real.measurableEmbedding
+      (f := fun t : ℝ => ENNReal.ofReal (t ^ 2 * heavyTail1 t))]
+    refine top_unique ?_
+    rw [← lintegral_inv_one_add_eq_top (1 / 4) (by norm_num) 1]
+    push_cast
+    calc ∫⁻ t in Set.Ioi (1 : ℝ), ENNReal.ofReal ((1 / 4) * (1 + t)⁻¹) ∂volume
+        ≤ ∫⁻ t in Set.Ioi (1 : ℝ), ENNReal.ofReal (t ^ 2 * heavyTail1 t) ∂volume := by
+          refine setLIntegral_mono' measurableSet_Ioi fun t ht => ENNReal.ofReal_le_ofReal ?_
+          have ht1 : 1 < t := ht.out
+          have hpos : 0 < 1 + t := by linarith
+          have hht_eq : heavyTail1 t = (1 + t) ^ (-3 : ℤ) := by
+            unfold heavyTail1; rw [abs_of_pos (by linarith)]
+          rw [hht_eq]
+          have ht2 : (1 + t) ^ 2 / 4 ≤ t ^ 2 := by nlinarith
+          calc (1 / 4 : ℝ) * (1 + t)⁻¹
+              = (1 + t) ^ 2 / 4 * (1 + t) ^ (-3 : ℤ) := by
+                have hinv : (1 + t)⁻¹ = (1 + t) ^ (-1 : ℤ) := by rw [_root_.zpow_neg_one]
+                rw [hinv]
+                have hpow : (1 + t) ^ 2 * (1 + t) ^ (-3 : ℤ) = (1 + t) ^ (-1 : ℤ) := by
+                  rw [← zpow_natCast (1 + t) 2, ← zpow_add₀ hpos.ne']; norm_num
+                calc (1 / 4 : ℝ) * (1 + t) ^ (-1 : ℤ)
+                    = (1 / 4 : ℝ) * ((1 + t) ^ 2 * (1 + t) ^ (-3 : ℤ)) := by rw [hpow]
+                  _ = (1 + t) ^ 2 / 4 * (1 + t) ^ (-3 : ℤ) := by ring
+            _ ≤ t ^ 2 * (1 + t) ^ (-3 : ℤ) :=
+                mul_le_mul_of_nonneg_right ht2 (zpow_pos hpos _).le
+      _ ≤ ∫⁻ t : ℝ, ENNReal.ofReal (t ^ 2 * heavyTail1 t) ∂volume :=
+          setLIntegral_le_lintegral _ _
+  -- Formula for `fyPDFR` in 1D
+  have hfy_eq : ∀ y : EuclideanSpace ℝ (Fin 1),
+      fyPDFR 1 1 S hS A fh y = ∫ t : ℝ, stdGauss1 (y 0 - t) * heavyTail1 t ∂volume := by
+    intro y
+    unfold fyPDFR
+    have heq : (fun h : EuclideanSpace ℝ (Fin 1) => noiseDensR 1 1 S hS A y h * fh h) =
+        fun h => stdGauss1 (y 0 - equivFin1Real h) * heavyTail1 (equivFin1Real h) := by
+      funext h; rw [hnoise y h]; rfl
+    rw [heq]
+    exact measurePreserving_equivFin1Real.integral_comp' (g := fun t => stdGauss1 (y 0 - t) * heavyTail1 t)
+  have hint_fy : ∀ y : EuclideanSpace ℝ (Fin 1),
+      Integrable (fun t : ℝ => stdGauss1 (y 0 - t) * heavyTail1 t) volume := by
+    intro y
+    refine (integrable_heavyTail1.const_mul ((2 * Real.pi) ^ ((1 : ℝ) / 2))⁻¹).mono'
+      ((stdGauss1_continuous.comp (continuous_const.sub continuous_id)).mul heavyTail1_continuous).aestronglyMeasurable
+      (Filter.Eventually.of_forall fun t => ?_)
+    rw [Real.norm_of_nonneg (mul_nonneg (stdGauss1_pos _).le (heavyTail1_pos t).le)]
+    exact mul_le_mul_of_nonneg_right (stdGauss1_le_peak _) (heavyTail1_pos t).le
+  have hfy_pos : ∀ y : EuclideanSpace ℝ (Fin 1), 0 < fyPDFR 1 1 S hS A fh y := by
+    intro y
+    rw [hfy_eq y]
+    refine integral_pos_of_integrable_nonneg_nonzero
+      (f := fun t => stdGauss1 (y 0 - t) * heavyTail1 t)
+      ((stdGauss1_continuous.comp (continuous_const.sub continuous_id)).mul heavyTail1_continuous)
+      (hint_fy y)
+      (fun t => mul_nonneg (stdGauss1_pos _).le (heavyTail1_pos t).le)
+      (x := 0) (mul_pos (stdGauss1_pos _) (heavyTail1_pos _)).ne'
+  -- Lower bound `p(y) ≥ c₁ * (y + 2)⁻³` for `y ≥ 1`
+  let c1 : ℝ := stdGauss1 1
+  have hc1_pos : 0 < c1 := stdGauss1_pos 1
+  have hfy_lower : ∀ y : EuclideanSpace ℝ (Fin 1), 1 ≤ y 0 →
+      c1 * (y 0 + 2) ^ (-3 : ℤ) ≤ fyPDFR 1 1 S hS A fh y := by
+    intro y hy
+    rw [hfy_eq y]
+    have hvol : (volume.real (Set.Icc (y 0) (y 0 + 1))) = 1 := by
+      rw [Measure.real, Real.volume_Icc]; norm_num
+    calc c1 * (y 0 + 2) ^ (-3 : ℤ)
+        = ∫ _ in Set.Icc (y 0) (y 0 + 1), c1 * (y 0 + 2) ^ (-3 : ℤ) ∂volume := by
+          rw [setIntegral_const, smul_eq_mul, hvol, one_mul]
+      _ ≤ ∫ t in Set.Icc (y 0) (y 0 + 1), stdGauss1 (y 0 - t) * heavyTail1 t ∂volume := by
+          refine setIntegral_mono_on (integrableOn_const (by rw [Real.volume_Icc]; exact ENNReal.ofReal_ne_top))
+            (hint_fy y).integrableOn measurableSet_Icc fun t ht => ?_
+          have hphi : c1 ≤ stdGauss1 (y 0 - t) := by
+            unfold c1 stdGauss1
+            refine mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr ?_) (by positivity)
+            nlinarith [ht.1, ht.2]
+          have hht : (y 0 + 2) ^ (-3 : ℤ) ≤ heavyTail1 t := by
+            unfold heavyTail1
+            have ht0 : 0 ≤ t := by linarith [ht.1]
+            rw [abs_of_nonneg ht0]
+            have hle : 1 + t ≤ y 0 + 2 := by linarith [ht.2]
+            have hpos : 0 < 1 + t := by linarith
+            rw [_root_.zpow_neg, _root_.zpow_neg]
+            exact inv_anti₀ (pow_pos hpos 3) (pow_le_pow_left₀ hpos.le hle 3)
+          exact mul_le_mul hphi hht (zpow_pos (by linarith : (0 : ℝ) < y 0 + 2) _).le (stdGauss1_pos _).le
+      _ ≤ ∫ t : ℝ, stdGauss1 (y 0 - t) * heavyTail1 t ∂volume :=
+          setIntegral_le_integral (hint_fy y)
+            (Filter.Eventually.of_forall fun t => mul_nonneg (stdGauss1_pos _).le (heavyTail1_pos t).le)
+  -- Coordinate-0 formula for `cmeR`
+  have hcme0_eq : ∀ y : EuclideanSpace ℝ (Fin 1),
+      (cmeR 1 1 S hS A fh y) 0 =
+        (∫ t : ℝ, t * (stdGauss1 (y 0 - t) * heavyTail1 t) ∂volume) / fyPDFR 1 1 S hS A fh y := by
+    intro y
+    unfold cmeR
+    have hint_vec : Integrable
+        (fun h : EuclideanSpace ℝ (Fin 1) =>
+          ((noiseDensR 1 1 S hS A y h * fh h) / fyPDFR 1 1 S hS A fh y) • h) volume := by
+      have hmeas : AEStronglyMeasurable
+          (fun h : EuclideanSpace ℝ (Fin 1) =>
+            ((noiseDensR 1 1 S hS A y h * fh h) / fyPDFR 1 1 S hS A fh y) • h) volume := by
+        refine ((((stdGauss1_continuous.comp
+          ((continuous_const (y := y 0)).sub (EuclideanSpace.proj (𝕜 := ℝ) 0).continuous)).mul hcont).div_const
+          (fyPDFR 1 1 S hS A fh y)).smul continuous_id).aestronglyMeasurable.congr
+          (Filter.Eventually.of_forall fun h => by
+            change (stdGauss1 (y 0 - h 0) * fh h / fyPDFR 1 1 S hS A fh y) • h =
+              (noiseDensR 1 1 S hS A y h * fh h / fyPDFR 1 1 S hS A fh y) • h
+            rw [hnoise y h])
+      refine (hfmom.const_mul (((2 * Real.pi) ^ ((1 : ℝ) / 2))⁻¹ / fyPDFR 1 1 S hS A fh y)).mono'
+        hmeas (Filter.Eventually.of_forall fun h => ?_)
+      rw [hnoise y h, norm_smul, Real.norm_of_nonneg (show 0 ≤ stdGauss1 (y 0 - h 0) * fh h / fyPDFR 1 1 S hS A fh y from
+        div_nonneg (mul_nonneg (stdGauss1_pos _).le (heavyTail1_pos (h 0)).le) (hfy_pos y).le)]
+      calc (stdGauss1 (y 0 - h 0) * fh h) / fyPDFR 1 1 S hS A fh y * ‖h‖
+          ≤ (((2 * Real.pi) ^ ((1 : ℝ) / 2))⁻¹ * fh h) / fyPDFR 1 1 S hS A fh y * ‖h‖ := by
+            have hfh_nn : 0 ≤ fh h := (heavyTail1_pos (h 0)).le
+            have hfy_nn : 0 ≤ fyPDFR 1 1 S hS A fh y := (hfy_pos y).le
+            have hle := stdGauss1_le_peak (y 0 - h 0)
+            exact mul_le_mul_of_nonneg_right
+              (div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_right hle hfh_nn) hfy_nn)
+              (norm_nonneg h)
+        _ = (((2 * Real.pi) ^ ((1 : ℝ) / 2))⁻¹ / fyPDFR 1 1 S hS A fh y) * (‖h‖ * fh h) := by ring
+    have hproj := (EuclideanSpace.proj (𝕜 := ℝ) (0 : Fin 1)).integral_comp_comm hint_vec
+    change (EuclideanSpace.proj (𝕜 := ℝ) (0 : Fin 1))
+      (∫ h, ((noiseDensR 1 1 S hS A y h * fh h) / fyPDFR 1 1 S hS A fh y) • h ∂volume) = _
+    rw [← hproj]
+    have hsimp : (fun h : EuclideanSpace ℝ (Fin 1) =>
+        (EuclideanSpace.proj (𝕜 := ℝ) (0 : Fin 1))
+          (((noiseDensR 1 1 S hS A y h * fh h) / fyPDFR 1 1 S hS A fh y) • h)) =
+        fun h => equivFin1Real h * (stdGauss1 (y 0 - equivFin1Real h) * heavyTail1 (equivFin1Real h)) /
+          fyPDFR 1 1 S hS A fh y := by
+      funext h
+      change ((noiseDensR 1 1 S hS A y h * fh h) / fyPDFR 1 1 S hS A fh y) * h 0 = _
+      rw [hnoise y h]
+      change (stdGauss1 (y 0 - h 0) * heavyTail1 (h 0) / fyPDFR 1 1 S hS A fh y) * h 0 =
+        h 0 * (stdGauss1 (y 0 - h 0) * heavyTail1 (h 0)) / fyPDFR 1 1 S hS A fh y
+      ring
+    rw [hsimp, measurePreserving_equivFin1Real.integral_comp'
+      (g := fun t => t * (stdGauss1 (y 0 - t) * heavyTail1 t) / fyPDFR 1 1 S hS A fh y),
+      integral_div]
+  -- Lower bound `cmeR(y) 0 ≥ y 0 / 4` for all sufficiently large `y 0`
+  let M1 : ℝ := ∫ t : ℝ, |t| * heavyTail1 t ∂volume
+  have hM1_nonneg : 0 ≤ M1 := integral_nonneg fun t => mul_nonneg (abs_nonneg t) (heavyTail1_pos t).le
+  have htail_lim : Tendsto (fun u : ℝ => (2 + 4 * M1) * (u + 2) ^ 3 * Real.exp (-u)) atTop (𝓝 0) := by
+    have h1 : Tendsto (fun u : ℝ => (u + 2) ^ 3 * Real.exp (-(u + 2))) atTop (𝓝 0) :=
+      (Real.tendsto_pow_mul_exp_neg_atTop_nhds_zero 3).comp (tendsto_atTop_add_const_right atTop 2 tendsto_id)
+    have h2 : Tendsto (fun u : ℝ => (2 + 4 * M1) * Real.exp 2 * ((u + 2) ^ 3 * Real.exp (-(u + 2)))) atTop (𝓝 0) := by
+      simpa using h1.const_mul ((2 + 4 * M1) * Real.exp 2)
+    refine h2.congr fun u => ?_
+    have hexp : Real.exp 2 * Real.exp (-(u + 2)) = Real.exp (-u) := by
+      rw [← Real.exp_add]; congr 1; ring
+    calc (2 + 4 * M1) * Real.exp 2 * ((u + 2) ^ 3 * Real.exp (-(u + 2)))
+        = (2 + 4 * M1) * (u + 2) ^ 3 * (Real.exp 2 * Real.exp (-(u + 2))) := by ring
+      _ = (2 + 4 * M1) * (u + 2) ^ 3 * Real.exp (-u) := by rw [hexp]
+  have hev_y : ∀ᶠ u : ℝ in atTop, (2 + 4 * M1) * (u + 2) ^ 3 * Real.exp (-u) ≤ c1 := by
+    filter_upwards [htail_lim.eventually (ge_mem_nhds hc1_pos)] with u hu
+    exact hu
+  obtain ⟨R0, hR0⟩ := Filter.eventually_atTop.mp hev_y
+  let k0 : ℕ := max 8 (Nat.ceil R0)
+  have hk0_ge8 : (8 : ℝ) ≤ (k0 : ℝ) := by exact_mod_cast le_max_left 8 (Nat.ceil R0)
+  have hk0_geR0 : R0 ≤ (k0 : ℝ) := le_trans (Nat.le_ceil R0) (by exact_mod_cast le_max_right 8 (Nat.ceil R0))
+  have hcme_lower : ∀ y : EuclideanSpace ℝ (Fin 1), (k0 : ℝ) ≤ y 0 →
+      y 0 / 4 ≤ (cmeR 1 1 S hS A fh y) 0 := by
+    intro y hy
+    have hy1 : 1 ≤ y 0 := by linarith
+    have hy8 : 8 ≤ y 0 := by linarith
+    have hbound : (2 + 4 * M1) * (y 0 + 2) ^ 3 * Real.exp (-(y 0)) ≤ c1 :=
+      hR0 (y 0) (le_trans hk0_geR0 hy)
+    have hexp_cmp : Real.exp (-(y 0 ^ 2 / 8)) ≤ Real.exp (-(y 0)) :=
+      Real.exp_le_exp.mpr (by nlinarith)
+    have hpeak_le1 : ((2 * Real.pi) ^ ((1 : ℝ) / 2))⁻¹ ≤ 1 := by
+      have h1 : (1 : ℝ) ≤ 2 * Real.pi := by linarith [Real.two_le_pi]
+      have h2 : (1 : ℝ) ≤ (2 * Real.pi) ^ ((1 : ℝ) / 2) := Real.one_le_rpow h1 (by norm_num)
+      exact inv_le_one_of_one_le₀ h2
+    have hphi_tail : ∀ t : ℝ, t < y 0 / 2 → stdGauss1 (y 0 - t) ≤ Real.exp (-(y 0 ^ 2 / 8)) := by
+      intro t ht
+      unfold stdGauss1
+      calc ((2 * Real.pi) ^ ((1 : ℝ) / 2))⁻¹ * Real.exp (-((y 0 - t) ^ 2 / 2))
+          ≤ 1 * Real.exp (-(y 0 ^ 2 / 8)) := by
+            refine mul_le_mul hpeak_le1 (Real.exp_le_exp.mpr ?_) (Real.exp_pos _).le zero_le_one
+            nlinarith
+        _ = Real.exp (-(y 0 ^ 2 / 8)) := one_mul _
+    have hint_num : Integrable (fun t : ℝ => t * (stdGauss1 (y 0 - t) * heavyTail1 t)) volume := by
+      refine (integrable_abs_mul_heavyTail1.const_mul ((2 * Real.pi) ^ ((1 : ℝ) / 2))⁻¹).mono'
+        (continuous_id.mul ((stdGauss1_continuous.comp (continuous_const.sub continuous_id)).mul
+          heavyTail1_continuous)).aestronglyMeasurable
+        (Filter.Eventually.of_forall fun t => ?_)
+      rw [norm_mul, norm_mul, Real.norm_eq_abs,
+        Real.norm_of_nonneg (stdGauss1_pos _).le,
+        Real.norm_of_nonneg (heavyTail1_pos _).le]
+      calc |t| * (stdGauss1 (y 0 - t) * heavyTail1 t)
+          ≤ |t| * (((2 * Real.pi) ^ ((1 : ℝ) / 2))⁻¹ * heavyTail1 t) :=
+            mul_le_mul_of_nonneg_left
+              (mul_le_mul_of_nonneg_right (stdGauss1_le_peak _) (heavyTail1_pos t).le)
+              (abs_nonneg t)
+        _ = ((2 * Real.pi) ^ ((1 : ℝ) / 2))⁻¹ * (|t| * heavyTail1 t) := by ring
+    let S_low : Set ℝ := Set.Iio (y 0 / 2)
+    let S_hi : Set ℝ := Set.Ici (y 0 / 2)
+    have hcov : S_low ∪ S_hi = Set.univ := by ext t; simp [S_low, S_hi]
+    have hdisj : Disjoint S_low S_hi := Set.disjoint_left.mpr fun t h1 h2 => not_lt_of_ge h2 h1
+    have hlow_mass : ∫ t in S_low, stdGauss1 (y 0 - t) * heavyTail1 t ∂volume ≤ Real.exp (-(y 0 ^ 2 / 8)) := by
+      calc ∫ t in S_low, stdGauss1 (y 0 - t) * heavyTail1 t ∂volume
+          ≤ ∫ t in S_low, Real.exp (-(y 0 ^ 2 / 8)) * heavyTail1 t ∂volume := by
+            refine setIntegral_mono_on (hint_fy y).integrableOn
+              (integrable_heavyTail1.const_mul _).integrableOn measurableSet_Iio fun t ht =>
+              mul_le_mul_of_nonneg_right (hphi_tail t ht) (heavyTail1_pos t).le
+        _ ≤ ∫ t : ℝ, Real.exp (-(y 0 ^ 2 / 8)) * heavyTail1 t ∂volume :=
+            setIntegral_le_integral (integrable_heavyTail1.const_mul _)
+              (Filter.Eventually.of_forall fun t => mul_nonneg (Real.exp_pos _).le (heavyTail1_pos t).le)
+        _ = Real.exp (-(y 0 ^ 2 / 8)) * 1 := by rw [integral_const_mul, integral_heavyTail1]
+        _ = Real.exp (-(y 0 ^ 2 / 8)) := mul_one _
+    have hlow_num :
+        -(M1 * Real.exp (-(y 0 ^ 2 / 8))) ≤ ∫ t in S_low, t * (stdGauss1 (y 0 - t) * heavyTail1 t) ∂volume := by
+      have hint_abs : Integrable (fun t : ℝ => |t| * (stdGauss1 (y 0 - t) * heavyTail1 t)) volume := by
+        refine hint_num.norm.congr (Filter.Eventually.of_forall fun t => ?_)
+        change ‖t * (stdGauss1 (y 0 - t) * heavyTail1 t)‖ = |t| * (stdGauss1 (y 0 - t) * heavyTail1 t)
+        rw [Real.norm_eq_abs, abs_mul, abs_of_pos (mul_pos (stdGauss1_pos _) (heavyTail1_pos _))]
+      have habs_le : ∫ t in S_low, |t| * (stdGauss1 (y 0 - t) * heavyTail1 t) ∂volume ≤
+          M1 * Real.exp (-(y 0 ^ 2 / 8)) := by
+        calc ∫ t in S_low, |t| * (stdGauss1 (y 0 - t) * heavyTail1 t) ∂volume
+            ≤ ∫ t in S_low, Real.exp (-(y 0 ^ 2 / 8)) * (|t| * heavyTail1 t) ∂volume := by
+              refine setIntegral_mono_on hint_abs.integrableOn
+                (integrable_abs_mul_heavyTail1.const_mul _).integrableOn measurableSet_Iio fun t ht => ?_
+              have hle := hphi_tail t ht
+              calc |t| * (stdGauss1 (y 0 - t) * heavyTail1 t)
+                  = stdGauss1 (y 0 - t) * (|t| * heavyTail1 t) := by ring
+                _ ≤ Real.exp (-(y 0 ^ 2 / 8)) * (|t| * heavyTail1 t) :=
+                    mul_le_mul_of_nonneg_right hle (mul_nonneg (abs_nonneg t) (heavyTail1_pos t).le)
+          _ ≤ ∫ t : ℝ, Real.exp (-(y 0 ^ 2 / 8)) * (|t| * heavyTail1 t) ∂volume :=
+              setIntegral_le_integral (integrable_abs_mul_heavyTail1.const_mul _)
+                (Filter.Eventually.of_forall fun t =>
+                  mul_nonneg (Real.exp_pos _).le (mul_nonneg (abs_nonneg t) (heavyTail1_pos t).le))
+          _ = M1 * Real.exp (-(y 0 ^ 2 / 8)) := by rw [integral_const_mul]; dsimp [M1]; ring
+      have h1 : -(∫ t in S_low, |t| * (stdGauss1 (y 0 - t) * heavyTail1 t) ∂volume) ≤
+          ∫ t in S_low, t * (stdGauss1 (y 0 - t) * heavyTail1 t) ∂volume := by
+        rw [← integral_neg]
+        refine setIntegral_mono_on hint_abs.neg.integrableOn hint_num.integrableOn
+          measurableSet_Iio fun t _ => ?_
+        have hpos : 0 ≤ stdGauss1 (y 0 - t) * heavyTail1 t :=
+          mul_nonneg (stdGauss1_pos _).le (heavyTail1_pos t).le
+        have := neg_abs_le t
+        nlinarith
+      linarith
+    have hhi_num :
+        (y 0 / 2) * (fyPDFR 1 1 S hS A fh y - Real.exp (-(y 0 ^ 2 / 8))) ≤
+          ∫ t in S_hi, t * (stdGauss1 (y 0 - t) * heavyTail1 t) ∂volume := by
+      have hsplit_p : fyPDFR 1 1 S hS A fh y =
+          (∫ t in S_low, stdGauss1 (y 0 - t) * heavyTail1 t ∂volume) +
+          (∫ t in S_hi, stdGauss1 (y 0 - t) * heavyTail1 t ∂volume) := by
+        rw [hfy_eq y, ← setIntegral_univ, ← hcov,
+          setIntegral_union hdisj measurableSet_Ici (hint_fy y).integrableOn (hint_fy y).integrableOn]
+      have hhi_mass : fyPDFR 1 1 S hS A fh y - Real.exp (-(y 0 ^ 2 / 8)) ≤
+          ∫ t in S_hi, stdGauss1 (y 0 - t) * heavyTail1 t ∂volume := by linarith
+      calc (y 0 / 2) * (fyPDFR 1 1 S hS A fh y - Real.exp (-(y 0 ^ 2 / 8)))
+          ≤ (y 0 / 2) * ∫ t in S_hi, stdGauss1 (y 0 - t) * heavyTail1 t ∂volume :=
+            mul_le_mul_of_nonneg_left hhi_mass (by linarith)
+        _ = ∫ t in S_hi, (y 0 / 2) * (stdGauss1 (y 0 - t) * heavyTail1 t) ∂volume :=
+            (integral_const_mul _ _).symm
+        _ ≤ ∫ t in S_hi, t * (stdGauss1 (y 0 - t) * heavyTail1 t) ∂volume := by
+            refine setIntegral_mono_on ((hint_fy y).const_mul _).integrableOn hint_num.integrableOn
+              measurableSet_Ici fun t ht =>
+              mul_le_mul_of_nonneg_right ht (mul_nonneg (stdGauss1_pos _).le (heavyTail1_pos t).le)
+    have hsplit_num : ∫ t : ℝ, t * (stdGauss1 (y 0 - t) * heavyTail1 t) ∂volume =
+        (∫ t in S_low, t * (stdGauss1 (y 0 - t) * heavyTail1 t) ∂volume) +
+        (∫ t in S_hi, t * (stdGauss1 (y 0 - t) * heavyTail1 t) ∂volume) := by
+      rw [← setIntegral_univ, ← hcov,
+        setIntegral_union hdisj measurableSet_Ici hint_num.integrableOn hint_num.integrableOn]
+    have hnum_ge : (y 0 / 4) * fyPDFR 1 1 S hS A fh y ≤
+        ∫ t : ℝ, t * (stdGauss1 (y 0 - t) * heavyTail1 t) ∂volume := by
+      have hp_lo := hfy_lower y hy1
+      have hpos3 : 0 < (y 0 + 2) ^ 3 := by positivity
+      have herr_le : (y 0 / 2 + M1) * Real.exp (-(y 0 ^ 2 / 8)) ≤ (y 0 / 4) * fyPDFR 1 1 S hS A fh y := by
+        have hstep1 : (y 0 / 2 + M1) ≤ (y 0 / 4) * (2 + 4 * M1) := by nlinarith
+        have hstep2 : (2 + 4 * M1) * Real.exp (-(y 0 ^ 2 / 8)) ≤ c1 * (y 0 + 2) ^ (-3 : ℤ) := by
+          have : (2 + 4 * M1) * Real.exp (-(y 0 ^ 2 / 8)) * (y 0 + 2) ^ 3 ≤ c1 := by
+            calc (2 + 4 * M1) * Real.exp (-(y 0 ^ 2 / 8)) * (y 0 + 2) ^ 3
+                = (2 + 4 * M1) * (y 0 + 2) ^ 3 * Real.exp (-(y 0 ^ 2 / 8)) := by ring
+              _ ≤ (2 + 4 * M1) * (y 0 + 2) ^ 3 * Real.exp (-(y 0)) := by gcongr
+              _ ≤ c1 := hbound
+          rw [_root_.zpow_neg, show (y 0 + 2) ^ (3 : ℤ) = (y 0 + 2) ^ 3 by norm_cast,
+            ← div_eq_mul_inv, le_div_iff₀ hpos3]
+          exact this
+        calc (y 0 / 2 + M1) * Real.exp (-(y 0 ^ 2 / 8))
+            ≤ (y 0 / 4) * (2 + 4 * M1) * Real.exp (-(y 0 ^ 2 / 8)) :=
+              mul_le_mul_of_nonneg_right hstep1 (Real.exp_pos _).le
+          _ = (y 0 / 4) * ((2 + 4 * M1) * Real.exp (-(y 0 ^ 2 / 8))) := by ring
+          _ ≤ (y 0 / 4) * (c1 * (y 0 + 2) ^ (-3 : ℤ)) :=
+              mul_le_mul_of_nonneg_left hstep2 (by linarith)
+          _ ≤ (y 0 / 4) * fyPDFR 1 1 S hS A fh y :=
+              mul_le_mul_of_nonneg_left hp_lo (by linarith)
+      linarith
+    rw [hcme0_eq y, le_div_iff₀ (hfy_pos y)]
+    exact hnum_ge
+  -- Conclude `∫⁻ ‖ĥ(y)‖² ∂obsLaw = ⊤`
+  have hp_meas : AEMeasurable (fun y : EuclideanSpace ℝ (Fin 1) =>
+      ENNReal.ofReal (fyPDFR 1 1 S hS A fh y)) volume := by
+    have hcont_fy : Continuous (fyPDFR 1 1 S hS A fh) := by
+      have heq : fyPDFR 1 1 S hS A fh =
+          fun y => ∫ t : ℝ, stdGauss1 (y 0 - t) * heavyTail1 t ∂volume := funext hfy_eq
+      rw [heq]
+      refine continuous_of_dominated
+        (bound := fun t => ((2 * Real.pi) ^ ((1 : ℝ) / 2))⁻¹ * heavyTail1 t)
+        (fun y => ((stdGauss1_continuous.comp (continuous_const.sub continuous_id)).mul
+          heavyTail1_continuous).aestronglyMeasurable)
+        (fun y => Filter.Eventually.of_forall fun t => ?_)
+        (integrable_heavyTail1.const_mul _)
+        (Filter.Eventually.of_forall fun t =>
+          (stdGauss1_continuous.comp ((EuclideanSpace.proj (𝕜 := ℝ) 0).continuous.sub continuous_const)).mul
+            continuous_const)
+      rw [Real.norm_of_nonneg (mul_nonneg (stdGauss1_pos _).le (heavyTail1_pos t).le)]
+      exact mul_le_mul_of_nonneg_right (stdGauss1_le_peak _) (heavyTail1_pos t).le
+    exact (ENNReal.continuous_ofReal.comp hcont_fy).measurable.aemeasurable
+  have hcme_meas : Measurable (cmeR 1 1 S hS A fh) := by
+    unfold cmeR
+    have hfy_m : Measurable (fyPDFR 1 1 S hS A fh) := by
+      have heq : fyPDFR 1 1 S hS A fh =
+          fun y => ∫ t : ℝ, stdGauss1 (y 0 - t) * heavyTail1 t ∂volume := funext hfy_eq
+      rw [heq]
+      have hj : Measurable (fun p : EuclideanSpace ℝ (Fin 1) × ℝ =>
+          stdGauss1 (p.1 0 - p.2) * heavyTail1 p.2) :=
+        (stdGauss1_continuous.comp
+          (((EuclideanSpace.proj (𝕜 := ℝ) 0).continuous.comp continuous_fst).sub continuous_snd)).measurable.mul
+          (heavyTail1_continuous.measurable.comp measurable_snd)
+      exact hj.stronglyMeasurable.integral_prod_right.measurable
+    have hj : Measurable (fun p : EuclideanSpace ℝ (Fin 1) × EuclideanSpace ℝ (Fin 1) =>
+        ((noiseDensR 1 1 S hS A p.1 p.2 * fh p.2) / fyPDFR 1 1 S hS A fh p.1) • p.2) := by
+      simp_rw [hnoise]
+      exact (((stdGauss1_continuous.comp
+        (((EuclideanSpace.proj (𝕜 := ℝ) 0).continuous.comp continuous_fst).sub
+          ((EuclideanSpace.proj (𝕜 := ℝ) 0).continuous.comp continuous_snd))).measurable.mul
+        (hcont.measurable.comp measurable_snd)).div (hfy_m.comp measurable_fst)).smul measurable_snd
+    exact hj.stronglyMeasurable.integral_prod_right.measurable
+  refine ⟨hpdf, hcont, hfmom, hsmom_top, ?_⟩
+  unfold obsLaw
+  have hwd := lintegral_withDensity_eq_lintegral_mul₀
+    (μ := (volume : Measure (EuclideanSpace ℝ (Fin 1))))
+    hp_meas
+    (g := fun y : EuclideanSpace ℝ (Fin 1) => ENNReal.ofReal (‖cmeR 1 1 S hS A fh y‖ ^ 2))
+    (ENNReal.continuous_ofReal.measurable.comp (hcme_meas.norm.pow_const 2)).aemeasurable
+  rw [hwd]
+  refine top_unique ?_
+  rw [← lintegral_inv_one_add_eq_top (c1 / 512) (by positivity) k0]
+  have hsub :
+      ∫⁻ t in Set.Ioi (k0 : ℝ), ENNReal.ofReal ((c1 / 512) * (1 + t)⁻¹) ∂volume ≤
+        ∫⁻ y in {y : EuclideanSpace ℝ (Fin 1) | (k0 : ℝ) < y 0},
+          ENNReal.ofReal (fyPDFR 1 1 S hS A fh y) *
+            ENNReal.ofReal (‖cmeR 1 1 S hS A fh y‖ ^ 2) ∂volume := by
+    have hpre : {y : EuclideanSpace ℝ (Fin 1) | (k0 : ℝ) < y 0} =
+        equivFin1Real ⁻¹' Set.Ioi (k0 : ℝ) := by ext y; simp [equivFin1Real]
+    rw [hpre]
+    have heq_l :
+        ∫⁻ t in Set.Ioi (k0 : ℝ), ENNReal.ofReal ((c1 / 512) * (1 + t)⁻¹) ∂volume =
+          ∫⁻ y in equivFin1Real ⁻¹' Set.Ioi (k0 : ℝ),
+            ENNReal.ofReal ((c1 / 512) * (1 + y 0)⁻¹) ∂volume :=
+      (measurePreserving_equivFin1Real.setLIntegral_comp_preimage_emb
+        equivFin1Real.measurableEmbedding
+        (fun t => ENNReal.ofReal ((c1 / 512) * (1 + t)⁻¹)) (Set.Ioi (k0 : ℝ))).symm
+    rw [heq_l]
+    refine setLIntegral_mono' (measurableSet_Ioi.preimage equivFin1Real.measurable) fun y hy => ?_
+    have hyk : (k0 : ℝ) ≤ y 0 := le_of_lt hy
+    have hy1 : 1 ≤ y 0 := by linarith
+    have hp_lo := hfy_lower y hy1
+    have hc_lo := hcme_lower y hyk
+    have hnorm_eq : ‖cmeR 1 1 S hS A fh y‖ = |(cmeR 1 1 S hS A fh y) 0| := by
+      rw [EuclideanSpace.norm_eq]; simp [Real.sqrt_sq_eq_abs]
+    have hsq_lo : y 0 ^ 2 / 16 ≤ ‖cmeR 1 1 S hS A fh y‖ ^ 2 := by
+      rw [hnorm_eq, sq_abs]
+      have hy0_nonneg : 0 ≤ y 0 / 4 := by linarith
+      nlinarith
+    rw [← ENNReal.ofReal_mul (hfy_pos y).le]
+    apply ENNReal.ofReal_le_ofReal
+    have hpos1 : 0 < 1 + y 0 := by linarith
+    have hle1 : y 0 + 2 ≤ 2 * (1 + y 0) := by linarith
+    have hp_lo' : (c1 / 8) * (1 + y 0) ^ (-3 : ℤ) ≤ fyPDFR 1 1 S hS A fh y := by
+      calc (c1 / 8) * (1 + y 0) ^ (-3 : ℤ)
+          = c1 * (2 * (1 + y 0)) ^ (-3 : ℤ) := by
+            rw [_root_.zpow_neg, _root_.zpow_neg, mul_zpow]; norm_num; ring
+        _ ≤ c1 * (y 0 + 2) ^ (-3 : ℤ) := by
+            refine mul_le_mul_of_nonneg_left ?_ hc1_pos.le
+            rw [_root_.zpow_neg, _root_.zpow_neg]
+            exact inv_anti₀ (pow_pos (by linarith) 3) (pow_le_pow_left₀ (by linarith) hle1 3)
+        _ ≤ fyPDFR 1 1 S hS A fh y := hp_lo
+    have hsq_lo' : (1 + y 0) ^ 2 / 64 ≤ ‖cmeR 1 1 S hS A fh y‖ ^ 2 := by
+      have : (1 + y 0) ^ 2 / 4 ≤ y 0 ^ 2 := by nlinarith
+      linarith
+    calc (c1 / 512) * (1 + y 0)⁻¹
+        = ((c1 / 8) * (1 + y 0) ^ (-3 : ℤ)) * ((1 + y 0) ^ 2 / 64) := by
+          have hinv : (1 + y 0)⁻¹ = (1 + y 0) ^ (-1 : ℤ) := by rw [_root_.zpow_neg_one]
+          rw [hinv]
+          have hpow : (1 + y 0) ^ (-3 : ℤ) * (1 + y 0) ^ 2 = (1 + y 0) ^ (-1 : ℤ) := by
+            rw [← zpow_natCast (1 + y 0) 2, ← zpow_add₀ hpos1.ne']; norm_num
+          calc (c1 / 512) * (1 + y 0) ^ (-1 : ℤ)
+              = (c1 / 512) * ((1 + y 0) ^ (-3 : ℤ) * (1 + y 0) ^ 2) := by rw [hpow]
+            _ = ((c1 / 8) * (1 + y 0) ^ (-3 : ℤ)) * ((1 + y 0) ^ 2 / 64) := by ring
+      _ ≤ fyPDFR 1 1 S hS A fh y * ‖cmeR 1 1 S hS A fh y‖ ^ 2 :=
+          mul_le_mul hp_lo' hsq_lo' (by positivity) (hfy_pos y).le
+  exact hsub.trans (setLIntegral_le_lintegral _ _)
+
+end FiniteSecondMomentNecessary
+
+/-! ### Counterexample 6: Plain `L¹` + bounded first moments ⇏ weighted `L¹` -/
+
+section PlainL1NotWeightedL1
+
+/-- Shifted Gaussian bump mixture `f_K(h) = (1 - 1/(K+1)) φ(h₀) + (1/(K+1)) φ(h₀ - (K+1))`. -/
+@[expose]
+public noncomputable def bumpShiftPrior (K : ℕ) (h : EuclideanSpace ℝ (Fin 1)) : ℝ :=
+  (1 - 1 / ((K : ℝ) + 1)) * stdGauss1 (h 0) +
+    (1 / ((K : ℝ) + 1)) * stdGauss1 (h 0 - ((K : ℝ) + 1))
+
+private lemma bumpShiftPrior_nonneg (K : ℕ) (h : EuclideanSpace ℝ (Fin 1)) :
+    0 ≤ bumpShiftPrior K h := by
+  unfold bumpShiftPrior
+  have hw : 0 ≤ 1 - 1 / ((K : ℝ) + 1) := by
+    have : 1 / ((K : ℝ) + 1) ≤ 1 := by
+      rw [div_le_one (by positivity)]; linarith [Nat.cast_nonneg (α := ℝ) K]
+    linarith
+  exact add_nonneg (mul_nonneg hw (stdGauss1_pos _).le)
+    (mul_nonneg (by positivity) (stdGauss1_pos _).le)
+
+private lemma bumpShiftPrior_continuous (K : ℕ) : Continuous (bumpShiftPrior K) := by
+  unfold bumpShiftPrior
+  exact (continuous_const.mul (stdGauss1_continuous.comp (EuclideanSpace.proj (𝕜 := ℝ) 0).continuous)).add
+    (continuous_const.mul (stdGauss1_continuous.comp
+      ((EuclideanSpace.proj (𝕜 := ℝ) 0).continuous.sub continuous_const)))
+
+private lemma isPdf_bumpShiftPrior (K : ℕ) : IsPdf (bumpShiftPrior K) := by
+  refine ⟨bumpShiftPrior_nonneg K, ?_⟩
+  have hcomp : ∫ h : EuclideanSpace ℝ (Fin 1), bumpShiftPrior K h ∂volume =
+      ∫ t : ℝ, (1 - 1 / ((K : ℝ) + 1)) * stdGauss1 t +
+        (1 / ((K : ℝ) + 1)) * stdGauss1 (t - ((K : ℝ) + 1)) ∂volume :=
+    measurePreserving_equivFin1Real.integral_comp'
+      (g := fun t => (1 - 1 / ((K : ℝ) + 1)) * stdGauss1 t +
+        (1 / ((K : ℝ) + 1)) * stdGauss1 (t - ((K : ℝ) + 1)))
+  rw [hcomp]
+  have hadd := integral_add
+    (integrable_stdGauss1.const_mul (1 - 1 / ((K : ℝ) + 1)))
+    ((integrable_stdGauss1_sub ((K : ℝ) + 1)).const_mul (1 / ((K : ℝ) + 1)))
+  rw [hadd, integral_const_mul, integral_const_mul, integral_stdGauss1, integral_stdGauss1_sub]
+  ring
+
+private lemma integrable_norm_mul_bumpShiftPrior (K : ℕ) :
+    Integrable (fun h : EuclideanSpace ℝ (Fin 1) => ‖h‖ * bumpShiftPrior K h) volume := by
+  have heq : (fun h : EuclideanSpace ℝ (Fin 1) => ‖h‖ * bumpShiftPrior K h) =
+      (fun t : ℝ => |t| * ((1 - 1 / ((K : ℝ) + 1)) * stdGauss1 t +
+        (1 / ((K : ℝ) + 1)) * stdGauss1 (t - ((K : ℝ) + 1)))) ∘ equivFin1Real := by
+    funext h
+    have hnorm : ‖h‖ = |h 0| := by
+      rw [EuclideanSpace.norm_eq]; simp [Real.sqrt_sq_eq_abs]
+    simp [bumpShiftPrior, equivFin1Real, hnorm]
+  rw [heq]
+  refine measurePreserving_equivFin1Real.integrable_comp_of_integrable ?_
+  have h1 : Integrable (fun t : ℝ => (1 - 1 / ((K : ℝ) + 1)) * (|t| * stdGauss1 t)) volume :=
+    integrable_abs_mul_stdGauss1.const_mul _
+  have h2 : Integrable (fun t : ℝ => (1 / ((K : ℝ) + 1)) * (|t| * stdGauss1 (t - ((K : ℝ) + 1)))) volume :=
+    (integrable_abs_mul_stdGauss1_sub ((K : ℝ) + 1) (by positivity)).const_mul _
+  refine (h1.add h2).congr (Filter.Eventually.of_forall fun t => ?_)
+  dsimp only [Pi.add_apply]; ring
+
+/-- **Counterexample 6 (`plain_L1_bounded_moments_not_weighted_L1`)**:
+With `f_H = N(0, 1)` and `f_K = (1 - 1/(K+1)) N(0, 1) + (1/(K+1)) N(K+1, 1)` on `ℝ`:
+all are continuous PDFs with finite first moments, `∫ |f_H - f_K| → 0`, and `∫ ‖h‖ f_K` is
+uniformly bounded, yet weighted `L¹` error `∫ (1 + ‖h‖) |f_H - f_K|` does not tend to `0`. -/
+public theorem plain_L1_bounded_moments_not_weighted_L1 :
+    let fh := gauss1D 1 zero_lt_one
+    let fhK := bumpShiftPrior
+    IsPdf fh ∧
+    (∀ K, IsPdf (fhK K)) ∧
+    Integrable (fun h : EuclideanSpace ℝ (Fin 1) => ‖h‖ * fh h) volume ∧
+    (∀ K, Integrable (fun h : EuclideanSpace ℝ (Fin 1) => ‖h‖ * fhK K h) volume) ∧
+    Tendsto (fun K => ∫ h : EuclideanSpace ℝ (Fin 1), |fh h - fhK K h| ∂volume) atTop (𝓝 0) ∧
+    (∃ B : ℝ, ∀ K, ∫ h : EuclideanSpace ℝ (Fin 1), ‖h‖ * fhK K h ∂volume ≤ B) ∧
+    ¬ Tendsto (fun K => ∫ h : EuclideanSpace ℝ (Fin 1), (1 + ‖h‖) * |fh h - fhK K h| ∂volume)
+      atTop (𝓝 0) := by
+  intro fh fhK
+  have hfh_eq : ∀ h : EuclideanSpace ℝ (Fin 1), fh h = stdGauss1 (h 0) := fun h => by
+    change gauss1D 1 zero_lt_one h = stdGauss1 (h 0)
+    rw [stdGauss1_eq_gauss1D]
+    congr 1; apply WithLp.ofLp_injective 2; ext i; have : i = 0 := Subsingleton.elim i 0; subst this; rfl
+  have hpdf : IsPdf fh := isPdf_gauss1D 1 zero_lt_one
+  have hpdfK : ∀ K, IsPdf (fhK K) := isPdf_bumpShiftPrior
+  have hfmom : Integrable (fun h : EuclideanSpace ℝ (Fin 1) => ‖h‖ * fh h) volume :=
+    integrable_norm_mul_gauss1D 1 zero_lt_one
+  have hfmomK : ∀ K, Integrable (fun h : EuclideanSpace ℝ (Fin 1) => ‖h‖ * fhK K h) volume :=
+    integrable_norm_mul_bumpShiftPrior
+  -- Plain L¹ convergence: `∫ |fh - fhK K| ≤ 2 / (K + 1) → 0`
+  have hL1_tend : Tendsto (fun K => ∫ h : EuclideanSpace ℝ (Fin 1), |fh h - fhK K h| ∂volume)
+      atTop (𝓝 0) := by
+    refine squeeze_zero (fun K => integral_nonneg fun _ => abs_nonneg _)
+      (g := fun K : ℕ => 2 / ((K : ℝ) + 1)) ?_ ?_
+    · intro K
+      have hdiff_eq : (fun h : EuclideanSpace ℝ (Fin 1) => |fh h - fhK K h|) =
+          fun h => (1 / ((K : ℝ) + 1)) * |stdGauss1 (equivFin1Real h) - stdGauss1 (equivFin1Real h - ((K : ℝ) + 1))| := by
+        funext h
+        rw [hfh_eq h]
+        unfold fhK bumpShiftPrior
+        have hlin : stdGauss1 (h 0) -
+            ((1 - 1 / ((K : ℝ) + 1)) * stdGauss1 (h 0) +
+              (1 / ((K : ℝ) + 1)) * stdGauss1 (h 0 - ((K : ℝ) + 1))) =
+            (1 / ((K : ℝ) + 1)) * (stdGauss1 (h 0) - stdGauss1 (h 0 - ((K : ℝ) + 1))) := by ring
+        change |stdGauss1 (h 0) - _| = _
+        rw [hlin, abs_mul, abs_of_pos (by positivity : (0 : ℝ) < 1 / ((K : ℝ) + 1))]
+        rfl
+      rw [hdiff_eq, measurePreserving_equivFin1Real.integral_comp'
+        (g := fun t => (1 / ((K : ℝ) + 1)) * |stdGauss1 t - stdGauss1 (t - ((K : ℝ) + 1))|)]
+      have hint_d : Integrable (fun t : ℝ =>
+          (1 / ((K : ℝ) + 1)) * |stdGauss1 t - stdGauss1 (t - ((K : ℝ) + 1))|) volume :=
+        ((integrable_stdGauss1.sub (integrable_stdGauss1_sub ((K : ℝ) + 1))).norm).const_mul _
+      have hint_u : Integrable (fun t : ℝ =>
+          (1 / ((K : ℝ) + 1)) * (stdGauss1 t + stdGauss1 (t - ((K : ℝ) + 1)))) volume :=
+        (integrable_stdGauss1.add (integrable_stdGauss1_sub ((K : ℝ) + 1))).const_mul _
+      calc ∫ t : ℝ, (1 / ((K : ℝ) + 1)) * |stdGauss1 t - stdGauss1 (t - ((K : ℝ) + 1))| ∂volume
+          ≤ ∫ t : ℝ, (1 / ((K : ℝ) + 1)) * (stdGauss1 t + stdGauss1 (t - ((K : ℝ) + 1))) ∂volume := by
+            refine integral_mono hint_d hint_u fun t => mul_le_mul_of_nonneg_left ?_ (by positivity)
+            exact (abs_sub _ _).trans (by
+              rw [abs_of_pos (stdGauss1_pos _), abs_of_pos (stdGauss1_pos _)])
+        _ = (1 / ((K : ℝ) + 1)) *
+              ∫ t : ℝ, stdGauss1 t + stdGauss1 (t - ((K : ℝ) + 1)) ∂volume :=
+            integral_const_mul _ _
+        _ = 2 / ((K : ℝ) + 1) := by
+            have hadd := integral_add integrable_stdGauss1 (integrable_stdGauss1_sub ((K : ℝ) + 1))
+            rw [hadd, integral_stdGauss1, integral_stdGauss1_sub]
+            ring
+    · have h : Tendsto (fun K : ℕ => (2 : ℝ) * (1 / ((K : ℝ) + 1))) atTop (𝓝 (2 * 0)) :=
+        tendsto_one_div_add_atTop_nhds_zero_nat.const_mul 2
+      simpa [div_eq_mul_inv] using h
+  -- Uniformly bounded first moments
+  have hbdd : ∃ B : ℝ, ∀ K, ∫ h : EuclideanSpace ℝ (Fin 1), ‖h‖ * fhK K h ∂volume ≤ B := by
+    let m1 : ℝ := ∫ t : ℝ, |t| * stdGauss1 t ∂volume
+    have hm1_nonneg : 0 ≤ m1 := integral_nonneg fun t => mul_nonneg (abs_nonneg t) (stdGauss1_pos t).le
+    refine ⟨2 * m1 + 1, fun K => ?_⟩
+    have hcomp : ∫ h : EuclideanSpace ℝ (Fin 1), ‖h‖ * fhK K h ∂volume =
+        ∫ t : ℝ, (1 - 1 / ((K : ℝ) + 1)) * (|t| * stdGauss1 t) +
+          (1 / ((K : ℝ) + 1)) * (|t| * stdGauss1 (t - ((K : ℝ) + 1))) ∂volume := by
+      have heq : (fun h : EuclideanSpace ℝ (Fin 1) => ‖h‖ * fhK K h) =
+          (fun t : ℝ => (1 - 1 / ((K : ℝ) + 1)) * (|t| * stdGauss1 t) +
+            (1 / ((K : ℝ) + 1)) * (|t| * stdGauss1 (t - ((K : ℝ) + 1)))) ∘ equivFin1Real := by
+        funext h
+        have hnorm : ‖h‖ = |h 0| := by
+          rw [EuclideanSpace.norm_eq]; simp [Real.sqrt_sq_eq_abs]
+        simp [fhK, bumpShiftPrior, equivFin1Real, hnorm]; ring
+      rw [heq]
+      exact measurePreserving_equivFin1Real.integral_comp'
+        (g := fun t => (1 - 1 / ((K : ℝ) + 1)) * (|t| * stdGauss1 t) +
+          (1 / ((K : ℝ) + 1)) * (|t| * stdGauss1 (t - ((K : ℝ) + 1))))
+    rw [hcomp]
+    have hadd := integral_add
+      (integrable_abs_mul_stdGauss1.const_mul (1 - 1 / ((K : ℝ) + 1)))
+      ((integrable_abs_mul_stdGauss1_sub ((K : ℝ) + 1) (by positivity)).const_mul (1 / ((K : ℝ) + 1)))
+    rw [hadd, integral_const_mul, integral_const_mul]
+    have hshift_le : ∫ t : ℝ, |t| * stdGauss1 (t - ((K : ℝ) + 1)) ∂volume ≤ m1 + ((K : ℝ) + 1) := by
+      have hdom : Integrable (fun t : ℝ => (|t - ((K : ℝ) + 1)| + ((K : ℝ) + 1)) * stdGauss1 (t - ((K : ℝ) + 1))) volume := by
+        have h1 : Integrable (fun t : ℝ => |t - ((K : ℝ) + 1)| * stdGauss1 (t - ((K : ℝ) + 1))) volume :=
+          (MeasureTheory.measurePreserving_sub_right (volume : Measure ℝ) ((K : ℝ) + 1))
+            |>.integrable_comp_of_integrable integrable_abs_mul_stdGauss1
+        have h2 : Integrable (fun t : ℝ => ((K : ℝ) + 1) * stdGauss1 (t - ((K : ℝ) + 1))) volume :=
+          (integrable_stdGauss1_sub ((K : ℝ) + 1)).const_mul _
+        exact (h1.add h2).congr (Filter.Eventually.of_forall fun t => by dsimp only [Pi.add_apply]; ring)
+      calc ∫ t : ℝ, |t| * stdGauss1 (t - ((K : ℝ) + 1)) ∂volume
+          ≤ ∫ t : ℝ, (|t - ((K : ℝ) + 1)| + ((K : ℝ) + 1)) * stdGauss1 (t - ((K : ℝ) + 1)) ∂volume := by
+            refine integral_mono (integrable_abs_mul_stdGauss1_sub ((K : ℝ) + 1) (by positivity)) hdom
+              fun t => mul_le_mul_of_nonneg_right ?_ (stdGauss1_pos _).le
+            have := abs_add_le (t - ((K : ℝ) + 1)) ((K : ℝ) + 1)
+            simpa [abs_of_pos (by positivity : (0 : ℝ) < (K : ℝ) + 1)] using this
+        _ = (∫ t : ℝ, |t - ((K : ℝ) + 1)| * stdGauss1 (t - ((K : ℝ) + 1)) ∂volume) +
+              ((K : ℝ) + 1) * ∫ t : ℝ, stdGauss1 (t - ((K : ℝ) + 1)) ∂volume := by
+            have h1 : Integrable (fun t : ℝ => |t - ((K : ℝ) + 1)| * stdGauss1 (t - ((K : ℝ) + 1))) volume :=
+              (MeasureTheory.measurePreserving_sub_right (volume : Measure ℝ) ((K : ℝ) + 1))
+                |>.integrable_comp_of_integrable integrable_abs_mul_stdGauss1
+            have h2 : Integrable (fun t : ℝ => ((K : ℝ) + 1) * stdGauss1 (t - ((K : ℝ) + 1))) volume :=
+              (integrable_stdGauss1_sub ((K : ℝ) + 1)).const_mul _
+            have hsimp : (fun t : ℝ => (|t - ((K : ℝ) + 1)| + ((K : ℝ) + 1)) * stdGauss1 (t - ((K : ℝ) + 1))) =
+                fun t => |t - ((K : ℝ) + 1)| * stdGauss1 (t - ((K : ℝ) + 1)) +
+                  ((K : ℝ) + 1) * stdGauss1 (t - ((K : ℝ) + 1)) := by funext t; ring
+            rw [hsimp]
+            have ha := integral_add h1 h2
+            rw [ha, integral_const_mul]
+        _ = m1 + ((K : ℝ) + 1) := by
+            rw [integral_sub_right_eq_self (fun t => |t| * stdGauss1 t) ((K : ℝ) + 1),
+              integral_stdGauss1_sub, mul_one]
+    have hK_pos : (0 : ℝ) < (K : ℝ) + 1 := by positivity
+    have hinv_le1 : 1 / ((K : ℝ) + 1) ≤ 1 := by
+      rw [div_le_one hK_pos]; linarith [Nat.cast_nonneg (α := ℝ) K]
+    have h1_term : (1 - 1 / ((K : ℝ) + 1)) * m1 ≤ m1 := by
+      have : 0 ≤ (1 / ((K : ℝ) + 1)) * m1 := mul_nonneg (by positivity) hm1_nonneg
+      linarith
+    have h2_term : (1 / ((K : ℝ) + 1)) * ∫ t : ℝ, |t| * stdGauss1 (t - ((K : ℝ) + 1)) ∂volume ≤ m1 + 1 := by
+      calc (1 / ((K : ℝ) + 1)) * ∫ t : ℝ, |t| * stdGauss1 (t - ((K : ℝ) + 1)) ∂volume
+          ≤ (1 / ((K : ℝ) + 1)) * (m1 + ((K : ℝ) + 1)) :=
+            mul_le_mul_of_nonneg_left hshift_le (by positivity)
+        _ = (1 / ((K : ℝ) + 1)) * m1 + 1 := by field_simp [hK_pos.ne']
+        _ ≤ m1 + 1 := by nlinarith
+    linarith
+  -- Weighted L¹ does NOT tend to 0
+  have hnot_wL1 : ¬ Tendsto (fun K => ∫ h : EuclideanSpace ℝ (Fin 1), (1 + ‖h‖) * |fh h - fhK K h| ∂volume)
+      atTop (𝓝 0) := by
+    intro htend
+    let c0 : ℝ := stdGauss1 1 - stdGauss1 2
+    have hc0_pos : 0 < c0 := by
+      unfold c0 stdGauss1
+      have hpos_p : (0 : ℝ) < ((2 * Real.pi) ^ ((1 : ℝ) / 2))⁻¹ := by positivity
+      have hlt : Real.exp (-(2 ^ 2 / 2)) < Real.exp (-(1 ^ 2 / 2)) :=
+        Real.exp_lt_exp.mpr (by norm_num)
+      linarith [mul_lt_mul_of_pos_left hlt hpos_p]
+    have hev := htend.eventually (gt_mem_nhds hc0_pos)
+    obtain ⟨K0, hK0⟩ := Filter.eventually_atTop.mp hev
+    let K : ℕ := max 1 K0
+    have hK_ge1 : (1 : ℝ) ≤ (K : ℝ) := by exact_mod_cast le_max_left 1 K0
+    have hK_lt : ∫ h : EuclideanSpace ℝ (Fin 1), (1 + ‖h‖) * |fh h - fhK K h| ∂volume < c0 :=
+      hK0 K (le_max_right 1 K0)
+    have hlower : c0 ≤ ∫ h : EuclideanSpace ℝ (Fin 1), (1 + ‖h‖) * |fh h - fhK K h| ∂volume := by
+      have heq : (fun h : EuclideanSpace ℝ (Fin 1) => (1 + ‖h‖) * |fh h - fhK K h|) =
+          fun h => (1 + |equivFin1Real h|) *
+            ((1 / ((K : ℝ) + 1)) * |stdGauss1 (equivFin1Real h) - stdGauss1 (equivFin1Real h - ((K : ℝ) + 1))|) := by
+        funext h
+        rw [hfh_eq h]
+        have hnorm : ‖h‖ = |h 0| := by
+          rw [EuclideanSpace.norm_eq]; simp [Real.sqrt_sq_eq_abs]
+        unfold fhK bumpShiftPrior
+        have hlin : stdGauss1 (h 0) -
+            ((1 - 1 / ((K : ℝ) + 1)) * stdGauss1 (h 0) +
+              (1 / ((K : ℝ) + 1)) * stdGauss1 (h 0 - ((K : ℝ) + 1))) =
+            (1 / ((K : ℝ) + 1)) * (stdGauss1 (h 0) - stdGauss1 (h 0 - ((K : ℝ) + 1))) := by ring
+        change (1 + ‖h‖) * |stdGauss1 (h 0) - _| = _
+        rw [hnorm, hlin, abs_mul, abs_of_pos (by positivity : (0 : ℝ) < 1 / ((K : ℝ) + 1))]
+        rfl
+      rw [heq, measurePreserving_equivFin1Real.integral_comp'
+        (g := fun t => (1 + |t|) * ((1 / ((K : ℝ) + 1)) * |stdGauss1 t - stdGauss1 (t - ((K : ℝ) + 1))|))]
+      have hint_w : Integrable (fun t : ℝ =>
+          (1 + |t|) * ((1 / ((K : ℝ) + 1)) * |stdGauss1 t - stdGauss1 (t - ((K : ℝ) + 1))|)) volume := by
+        have hdom1 : Integrable (fun t : ℝ => (1 + |t|) * stdGauss1 t) volume :=
+          (integrable_stdGauss1.add integrable_abs_mul_stdGauss1).congr
+            (Filter.Eventually.of_forall fun t => by dsimp only [Pi.add_apply]; ring)
+        have hdom2 : Integrable (fun t : ℝ => (1 + |t|) * stdGauss1 (t - ((K : ℝ) + 1))) volume :=
+          ((integrable_stdGauss1_sub ((K : ℝ) + 1)).add
+            (integrable_abs_mul_stdGauss1_sub ((K : ℝ) + 1) (by positivity))).congr
+            (Filter.Eventually.of_forall fun t => by dsimp only [Pi.add_apply]; ring)
+        refine ((hdom1.add hdom2).const_mul (1 / ((K : ℝ) + 1))).mono'
+          (((continuous_const.add continuous_abs).mul
+            (continuous_const.mul (stdGauss1_continuous.sub
+              (stdGauss1_continuous.comp (continuous_id.sub continuous_const))).abs)).aestronglyMeasurable)
+          (Filter.Eventually.of_forall fun t => ?_)
+        rw [Real.norm_of_nonneg (mul_nonneg (by linarith [abs_nonneg t]) (mul_nonneg (by positivity) (abs_nonneg _)))]
+        have htri : |stdGauss1 t - stdGauss1 (t - ((K : ℝ) + 1))| ≤ stdGauss1 t + stdGauss1 (t - ((K : ℝ) + 1)) :=
+          (abs_sub _ _).trans (by rw [abs_of_pos (stdGauss1_pos _), abs_of_pos (stdGauss1_pos _)])
+        calc (1 + |t|) * ((1 / ((K : ℝ) + 1)) * |stdGauss1 t - stdGauss1 (t - ((K : ℝ) + 1))|)
+            ≤ (1 + |t|) * ((1 / ((K : ℝ) + 1)) * (stdGauss1 t + stdGauss1 (t - ((K : ℝ) + 1)))) :=
+              mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left htri (by positivity))
+                (by linarith [abs_nonneg t])
+          _ = (1 / ((K : ℝ) + 1)) * ((1 + |t|) * stdGauss1 t + (1 + |t|) * stdGauss1 (t - ((K : ℝ) + 1))) := by
+              ring
+      have hvol : volume.real (Set.Icc ((K : ℝ) + 1) ((K : ℝ) + 2)) = 1 := by
+        rw [Measure.real, Real.volume_Icc]; norm_num
+      calc c0 = ∫ _ in Set.Icc ((K : ℝ) + 1) ((K : ℝ) + 2), c0 ∂volume := by
+            rw [setIntegral_const, smul_eq_mul, hvol, one_mul]
+        _ ≤ ∫ t in Set.Icc ((K : ℝ) + 1) ((K : ℝ) + 2),
+              (1 + |t|) * ((1 / ((K : ℝ) + 1)) * |stdGauss1 t - stdGauss1 (t - ((K : ℝ) + 1))|) ∂volume := by
+            refine setIntegral_mono_on
+              (integrableOn_const (by rw [Real.volume_Icc]; exact ENNReal.ofReal_ne_top))
+              hint_w.integrableOn measurableSet_Icc fun t ht => ?_
+            have ht0 : 0 ≤ t := by linarith [ht.1]
+            have hw_ge1 : (1 : ℝ) ≤ (1 + |t|) * (1 / ((K : ℝ) + 1)) := by
+              rw [abs_of_nonneg ht0]
+              have hK_pos : (0 : ℝ) < (K : ℝ) + 1 := by positivity
+              rw [mul_one_div, one_le_div hK_pos]
+              linarith [ht.1]
+            have hp_bump : stdGauss1 1 ≤ stdGauss1 (t - ((K : ℝ) + 1)) := by
+              unfold stdGauss1
+              refine mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr ?_) (by positivity)
+              nlinarith [ht.1, ht.2]
+            have hp_base : stdGauss1 t ≤ stdGauss1 2 := by
+              unfold stdGauss1
+              refine mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr ?_) (by positivity)
+              nlinarith [ht.1]
+            have habs_ge : c0 ≤ |stdGauss1 t - stdGauss1 (t - ((K : ℝ) + 1))| := by
+              have : stdGauss1 (t - ((K : ℝ) + 1)) - stdGauss1 t ≤ |stdGauss1 t - stdGauss1 (t - ((K : ℝ) + 1))| := by
+                rw [abs_sub_comm]; exact le_abs_self _
+              linarith
+            calc c0 = 1 * c0 := (one_mul _).symm
+              _ ≤ ((1 + |t|) * (1 / ((K : ℝ) + 1))) * |stdGauss1 t - stdGauss1 (t - ((K : ℝ) + 1))| :=
+                  mul_le_mul hw_ge1 habs_ge hc0_pos.le (by linarith)
+              _ = (1 + |t|) * ((1 / ((K : ℝ) + 1)) * |stdGauss1 t - stdGauss1 (t - ((K : ℝ) + 1))|) := by
+                  ring
+        _ ≤ ∫ t : ℝ, (1 + |t|) * ((1 / ((K : ℝ) + 1)) * |stdGauss1 t - stdGauss1 (t - ((K : ℝ) + 1))|) ∂volume :=
+            setIntegral_le_integral hint_w
+              (Filter.Eventually.of_forall fun t =>
+                mul_nonneg (by linarith [abs_nonneg t]) (mul_nonneg (by positivity) (abs_nonneg _)))
+    linarith
+  exact ⟨hpdf, hpdfK, hfmom, hfmomK, hL1_tend, hbdd, hnot_wL1⟩
+
+end PlainL1NotWeightedL1
+
+/-! ### Counterexample 7: Weighted `L¹` convergence does not bound second moments -/
+
+section WeightedL1NotBoundedSecondMoment
+
+@[expose]
+public noncomputable def shift34 (K : ℕ) : ℝ :=
+  ((K : ℝ) + 1) ^ ((3 : ℝ) / 4)
+
+/-- Mixture `f_K(h) = (1 - 1/(K+1)) φ(h₀) + (1/(K+1)) φ(h₀ - (K+1)^{3/4})`. -/
+@[expose]
+public noncomputable def bumpShift34Prior (K : ℕ) (h : EuclideanSpace ℝ (Fin 1)) : ℝ :=
+  (1 - 1 / ((K : ℝ) + 1)) * stdGauss1 (h 0) +
+    (1 / ((K : ℝ) + 1)) * stdGauss1 (h 0 - shift34 K)
+
+private lemma bumpShift34Prior_nonneg (K : ℕ) (h : EuclideanSpace ℝ (Fin 1)) :
+    0 ≤ bumpShift34Prior K h := by
+  unfold bumpShift34Prior
+  have hw : 0 ≤ 1 - 1 / ((K : ℝ) + 1) := by
+    have : 1 / ((K : ℝ) + 1) ≤ 1 := by
+      rw [div_le_one (by positivity)]; linarith [Nat.cast_nonneg (α := ℝ) K]
+    linarith
+  exact add_nonneg (mul_nonneg hw (stdGauss1_pos _).le)
+    (mul_nonneg (by positivity) (stdGauss1_pos _).le)
+
+private lemma isPdf_bumpShift34Prior (K : ℕ) : IsPdf (bumpShift34Prior K) := by
+  refine ⟨bumpShift34Prior_nonneg K, ?_⟩
+  have hcomp : ∫ h : EuclideanSpace ℝ (Fin 1), bumpShift34Prior K h ∂volume =
+      ∫ t : ℝ, (1 - 1 / ((K : ℝ) + 1)) * stdGauss1 t +
+        (1 / ((K : ℝ) + 1)) * stdGauss1 (t - shift34 K) ∂volume :=
+    measurePreserving_equivFin1Real.integral_comp'
+      (g := fun t => (1 - 1 / ((K : ℝ) + 1)) * stdGauss1 t +
+        (1 / ((K : ℝ) + 1)) * stdGauss1 (t - shift34 K))
+  rw [hcomp]
+  have hadd := integral_add
+    (integrable_stdGauss1.const_mul (1 - 1 / ((K : ℝ) + 1)))
+    ((integrable_stdGauss1_sub (shift34 K)).const_mul (1 / ((K : ℝ) + 1)))
+  rw [hadd, integral_const_mul, integral_const_mul, integral_stdGauss1, integral_stdGauss1_sub]
+  ring
+
+private lemma integrable_sq_mul_stdGauss1_sub (a : ℝ) :
+    Integrable (fun t : ℝ => t ^ 2 * stdGauss1 (t - a)) volume := by
+  have h1 : Integrable (fun t : ℝ => (t - a) ^ 2 * stdGauss1 (t - a)) volume :=
+    (MeasureTheory.measurePreserving_sub_right (volume : Measure ℝ) a)
+      |>.integrable_comp_of_integrable integrable_sq_mul_stdGauss1
+  have h2 : Integrable (fun t : ℝ => a ^ 2 * stdGauss1 (t - a)) volume :=
+    (integrable_stdGauss1_sub a).const_mul _
+  refine ((h1.add h2).const_mul 2).mono'
+    ((continuous_pow 2).mul (stdGauss1_continuous.comp (continuous_id.sub continuous_const))).aestronglyMeasurable
+    (Filter.Eventually.of_forall fun t => ?_)
+  rw [Real.norm_of_nonneg (mul_nonneg (sq_nonneg t) (stdGauss1_pos _).le)]
+  have hsq : t ^ 2 ≤ 2 * ((t - a) ^ 2 + a ^ 2) := by nlinarith [sq_nonneg ((t - a) - a)]
+  dsimp only [Pi.add_apply]
+  calc t ^ 2 * stdGauss1 (t - a)
+      ≤ 2 * ((t - a) ^ 2 + a ^ 2) * stdGauss1 (t - a) :=
+        mul_le_mul_of_nonneg_right hsq (stdGauss1_pos _).le
+    _ = 2 * ((t - a) ^ 2 * stdGauss1 (t - a) + a ^ 2 * stdGauss1 (t - a)) := by ring
+
+private lemma integrable_sq_mul_bumpShift34Prior (K : ℕ) :
+    Integrable (fun h : EuclideanSpace ℝ (Fin 1) => ‖h‖ ^ 2 * bumpShift34Prior K h) volume := by
+  have heq : (fun h : EuclideanSpace ℝ (Fin 1) => ‖h‖ ^ 2 * bumpShift34Prior K h) =
+      (fun t : ℝ => (1 - 1 / ((K : ℝ) + 1)) * (t ^ 2 * stdGauss1 t) +
+        (1 / ((K : ℝ) + 1)) * (t ^ 2 * stdGauss1 (t - shift34 K))) ∘ equivFin1Real := by
+    funext h
+    have hnorm : ‖h‖ = |h 0| := by
+      rw [EuclideanSpace.norm_eq]; simp [Real.sqrt_sq_eq_abs]
+    simp [bumpShift34Prior, equivFin1Real, hnorm]; ring
+  rw [heq]
+  exact measurePreserving_equivFin1Real.integrable_comp_of_integrable
+    ((integrable_sq_mul_stdGauss1.const_mul _).add
+      ((integrable_sq_mul_stdGauss1_sub (shift34 K)).const_mul _))
+
+/-- **Counterexample 7 (`weighted_L1_not_bounded_second_moment`)**:
+With `f_H = N(0, 1)` and `f_K = (1 - 1/(K+1)) N(0, 1) + (1/(K+1)) N((K+1)^{3/4}, 1)` on `ℝ`:
+`f_H` has finite first and second moments, each `f_K` is a PDF with finite second moment,
+and the weighted `L¹` error `∫ (1 + ‖h‖) |f_H - f_K|` tends to `0`, yet the second moments
+`∫ ‖h‖² f_K` diverge to `+∞`. -/
+public theorem weighted_L1_not_bounded_second_moment :
+    let fh := gauss1D 1 zero_lt_one
+    let fhK := bumpShift34Prior
+    IsPdf fh ∧
+    (∀ K, IsPdf (fhK K)) ∧
+    Integrable (fun h : EuclideanSpace ℝ (Fin 1) => ‖h‖ * fh h) volume ∧
+    Integrable (fun h : EuclideanSpace ℝ (Fin 1) => ‖h‖ ^ 2 * fh h) volume ∧
+    (∀ K, Integrable (fun h : EuclideanSpace ℝ (Fin 1) => ‖h‖ ^ 2 * fhK K h) volume) ∧
+    Tendsto (fun K => ∫ h : EuclideanSpace ℝ (Fin 1), (1 + ‖h‖) * |fh h - fhK K h| ∂volume)
+      atTop (𝓝 0) ∧
+    Tendsto (fun K => ∫ h : EuclideanSpace ℝ (Fin 1), ‖h‖ ^ 2 * fhK K h ∂volume)
+      atTop atTop := by
+  intro fh fhK
+  have hfh_eq : ∀ h : EuclideanSpace ℝ (Fin 1), fh h = stdGauss1 (h 0) := fun h => by
+    change gauss1D 1 zero_lt_one h = stdGauss1 (h 0)
+    rw [stdGauss1_eq_gauss1D]
+    congr 1; apply WithLp.ofLp_injective 2; ext i; have : i = 0 := Subsingleton.elim i 0; subst this; rfl
+  have hpdf : IsPdf fh := isPdf_gauss1D 1 zero_lt_one
+  have hpdfK : ∀ K, IsPdf (fhK K) := isPdf_bumpShift34Prior
+  have hfmom : Integrable (fun h : EuclideanSpace ℝ (Fin 1) => ‖h‖ * fh h) volume :=
+    integrable_norm_mul_gauss1D 1 zero_lt_one
+  have hsmom : Integrable (fun h : EuclideanSpace ℝ (Fin 1) => ‖h‖ ^ 2 * fh h) volume := by
+    have heq : (fun h : EuclideanSpace ℝ (Fin 1) => ‖h‖ ^ 2 * fh h) =
+        (fun t : ℝ => t ^ 2 * stdGauss1 t) ∘ equivFin1Real := by
+      funext h
+      have hnorm : ‖h‖ = |h 0| := by
+        rw [EuclideanSpace.norm_eq]; simp [Real.sqrt_sq_eq_abs]
+      simp [hfh_eq h, equivFin1Real, hnorm]
+    rw [heq]
+    exact measurePreserving_equivFin1Real.integrable_comp_of_integrable integrable_sq_mul_stdGauss1
+  have hsmomK : ∀ K, Integrable (fun h : EuclideanSpace ℝ (Fin 1) => ‖h‖ ^ 2 * fhK K h) volume :=
+    integrable_sq_mul_bumpShift34Prior
+  -- Weighted L¹ convergence: `≤ (2 + 2 m₁) / (K + 1) + (K + 1)^{-1/4} → 0`
+  let m1 : ℝ := ∫ t : ℝ, |t| * stdGauss1 t ∂volume
+  have hwL1_tend : Tendsto (fun K => ∫ h : EuclideanSpace ℝ (Fin 1), (1 + ‖h‖) * |fh h - fhK K h| ∂volume)
+      atTop (𝓝 0) := by
+    refine squeeze_zero (fun K => integral_nonneg fun x => mul_nonneg (by linarith [norm_nonneg x]) (abs_nonneg _))
+      (g := fun K : ℕ => (2 + 2 * m1) / ((K : ℝ) + 1) + ((K : ℝ) + 1) ^ (-(1 : ℝ) / 4)) ?_ ?_
+    · intro K
+      have hK_pos : (0 : ℝ) < (K : ℝ) + 1 := by positivity
+      have hz_nonneg : 0 ≤ shift34 K := Real.rpow_nonneg hK_pos.le _
+      have heq : (fun h : EuclideanSpace ℝ (Fin 1) => (1 + ‖h‖) * |fh h - fhK K h|) =
+          fun h => (1 + |equivFin1Real h|) *
+            ((1 / ((K : ℝ) + 1)) * |stdGauss1 (equivFin1Real h) - stdGauss1 (equivFin1Real h - shift34 K)|) := by
+        funext h
+        rw [hfh_eq h]
+        have hnorm : ‖h‖ = |h 0| := by
+          rw [EuclideanSpace.norm_eq]; simp [Real.sqrt_sq_eq_abs]
+        unfold fhK bumpShift34Prior
+        have hlin : stdGauss1 (h 0) -
+            ((1 - 1 / ((K : ℝ) + 1)) * stdGauss1 (h 0) +
+              (1 / ((K : ℝ) + 1)) * stdGauss1 (h 0 - shift34 K)) =
+            (1 / ((K : ℝ) + 1)) * (stdGauss1 (h 0) - stdGauss1 (h 0 - shift34 K)) := by ring
+        change (1 + ‖h‖) * |stdGauss1 (h 0) - _| = _
+        rw [hnorm, hlin, abs_mul, abs_of_pos (by positivity : (0 : ℝ) < 1 / ((K : ℝ) + 1))]
+        rfl
+      rw [heq, measurePreserving_equivFin1Real.integral_comp'
+        (g := fun t => (1 + |t|) * ((1 / ((K : ℝ) + 1)) * |stdGauss1 t - stdGauss1 (t - shift34 K)|))]
+      have hdom1 : Integrable (fun t : ℝ => (1 + |t|) * stdGauss1 t) volume :=
+        (integrable_stdGauss1.add integrable_abs_mul_stdGauss1).congr
+          (Filter.Eventually.of_forall fun t => by dsimp only [Pi.add_apply]; ring)
+      have hdom2 : Integrable (fun t : ℝ => (1 + |t|) * stdGauss1 (t - shift34 K)) volume :=
+        ((integrable_stdGauss1_sub (shift34 K)).add
+          (integrable_abs_mul_stdGauss1_sub (shift34 K) hz_nonneg)).congr
+          (Filter.Eventually.of_forall fun t => by dsimp only [Pi.add_apply]; ring)
+      have hint_w : Integrable (fun t : ℝ =>
+          (1 + |t|) * ((1 / ((K : ℝ) + 1)) * |stdGauss1 t - stdGauss1 (t - shift34 K)|)) volume := by
+        refine ((hdom1.add hdom2).const_mul (1 / ((K : ℝ) + 1))).mono'
+          (((continuous_const.add continuous_abs).mul
+            (continuous_const.mul (stdGauss1_continuous.sub
+              (stdGauss1_continuous.comp (continuous_id.sub continuous_const))).abs)).aestronglyMeasurable)
+          (Filter.Eventually.of_forall fun t => ?_)
+        rw [Real.norm_of_nonneg (mul_nonneg (by linarith [abs_nonneg t]) (mul_nonneg (by positivity) (abs_nonneg _)))]
+        have htri : |stdGauss1 t - stdGauss1 (t - shift34 K)| ≤ stdGauss1 t + stdGauss1 (t - shift34 K) :=
+          (abs_sub _ _).trans (by rw [abs_of_pos (stdGauss1_pos _), abs_of_pos (stdGauss1_pos _)])
+        calc (1 + |t|) * ((1 / ((K : ℝ) + 1)) * |stdGauss1 t - stdGauss1 (t - shift34 K)|)
+            ≤ (1 + |t|) * ((1 / ((K : ℝ) + 1)) * (stdGauss1 t + stdGauss1 (t - shift34 K))) :=
+              mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left htri (by positivity))
+                (by linarith [abs_nonneg t])
+          _ = (1 / ((K : ℝ) + 1)) * ((1 + |t|) * stdGauss1 t + (1 + |t|) * stdGauss1 (t - shift34 K)) := by
+              ring
+      have hshift_le : ∫ t : ℝ, |t| * stdGauss1 (t - shift34 K) ∂volume ≤ m1 + shift34 K := by
+        have h1 : Integrable (fun t : ℝ => |t - shift34 K| * stdGauss1 (t - shift34 K)) volume :=
+          (MeasureTheory.measurePreserving_sub_right (volume : Measure ℝ) (shift34 K))
+            |>.integrable_comp_of_integrable integrable_abs_mul_stdGauss1
+        have h2 : Integrable (fun t : ℝ => shift34 K * stdGauss1 (t - shift34 K)) volume :=
+          (integrable_stdGauss1_sub (shift34 K)).const_mul _
+        have hdom : Integrable (fun t : ℝ => |t - shift34 K| * stdGauss1 (t - shift34 K) +
+            shift34 K * stdGauss1 (t - shift34 K)) volume := h1.add h2
+        calc ∫ t : ℝ, |t| * stdGauss1 (t - shift34 K) ∂volume
+            ≤ ∫ t : ℝ, |t - shift34 K| * stdGauss1 (t - shift34 K) +
+                shift34 K * stdGauss1 (t - shift34 K) ∂volume := by
+              refine integral_mono (integrable_abs_mul_stdGauss1_sub (shift34 K) hz_nonneg) hdom
+                fun t => ?_
+              have htri := abs_add_le (t - shift34 K) (shift34 K)
+              rw [sub_add_cancel, abs_of_nonneg hz_nonneg] at htri
+              calc |t| * stdGauss1 (t - shift34 K)
+                  ≤ (|t - shift34 K| + shift34 K) * stdGauss1 (t - shift34 K) :=
+                    mul_le_mul_of_nonneg_right htri (stdGauss1_pos _).le
+                _ = |t - shift34 K| * stdGauss1 (t - shift34 K) +
+                      shift34 K * stdGauss1 (t - shift34 K) := by ring
+          _ = m1 + shift34 K := by
+              have ha := integral_add h1 h2
+              rw [ha, integral_const_mul,
+                integral_sub_right_eq_self (fun t => |t| * stdGauss1 t) (shift34 K),
+                integral_stdGauss1_sub, mul_one]
+      calc ∫ t : ℝ, (1 + |t|) * ((1 / ((K : ℝ) + 1)) * |stdGauss1 t - stdGauss1 (t - shift34 K)|) ∂volume
+          ≤ ∫ t : ℝ, (1 / ((K : ℝ) + 1)) * ((1 + |t|) * stdGauss1 t +
+              (1 + |t|) * stdGauss1 (t - shift34 K)) ∂volume := by
+            refine integral_mono hint_w ((hdom1.add hdom2).const_mul _) fun t => ?_
+            have htri : |stdGauss1 t - stdGauss1 (t - shift34 K)| ≤ stdGauss1 t + stdGauss1 (t - shift34 K) :=
+              (abs_sub _ _).trans (by rw [abs_of_pos (stdGauss1_pos _), abs_of_pos (stdGauss1_pos _)])
+            calc (1 + |t|) * ((1 / ((K : ℝ) + 1)) * |stdGauss1 t - stdGauss1 (t - shift34 K)|)
+                ≤ (1 + |t|) * ((1 / ((K : ℝ) + 1)) * (stdGauss1 t + stdGauss1 (t - shift34 K))) :=
+                  mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left htri (by positivity))
+                    (by linarith [abs_nonneg t])
+              _ = (1 / ((K : ℝ) + 1)) * ((1 + |t|) * stdGauss1 t +
+                    (1 + |t|) * stdGauss1 (t - shift34 K)) := by ring
+        _ = (1 / ((K : ℝ) + 1)) * ((∫ t : ℝ, (1 + |t|) * stdGauss1 t ∂volume) +
+              (∫ t : ℝ, (1 + |t|) * stdGauss1 (t - shift34 K) ∂volume)) := by
+            rw [integral_const_mul]
+            have ha := integral_add hdom1 hdom2
+            rw [ha]
+        _ ≤ (1 / ((K : ℝ) + 1)) * ((1 + m1) + (1 + m1 + shift34 K)) := by
+            refine mul_le_mul_of_nonneg_left (add_le_add ?_ ?_) (by positivity)
+            · have hsimp : (fun t : ℝ => (1 + |t|) * stdGauss1 t) =
+                  fun t => stdGauss1 t + |t| * stdGauss1 t := by funext t; ring
+              rw [hsimp]
+              have ha := integral_add integrable_stdGauss1 integrable_abs_mul_stdGauss1
+              rw [ha, integral_stdGauss1]
+            · have hsimp : (fun t : ℝ => (1 + |t|) * stdGauss1 (t - shift34 K)) =
+                  fun t => stdGauss1 (t - shift34 K) + |t| * stdGauss1 (t - shift34 K) := by funext t; ring
+              rw [hsimp]
+              have ha := integral_add (integrable_stdGauss1_sub (shift34 K))
+                (integrable_abs_mul_stdGauss1_sub (shift34 K) hz_nonneg)
+              rw [ha, integral_stdGauss1_sub]
+              linarith
+        _ = (2 + 2 * m1) / ((K : ℝ) + 1) + ((K : ℝ) + 1) ^ (-(1 : ℝ) / 4) := by
+            unfold shift34
+            have hpow : (1 / ((K : ℝ) + 1)) * ((K : ℝ) + 1) ^ ((3 : ℝ) / 4) =
+                ((K : ℝ) + 1) ^ (-(1 : ℝ) / 4) := by
+              rw [one_div, ← Real.rpow_neg_one ((K : ℝ) + 1), ← Real.rpow_add hK_pos]
+              congr 1; norm_num
+            calc (1 / ((K : ℝ) + 1)) * ((1 + m1) + (1 + m1 + ((K : ℝ) + 1) ^ ((3 : ℝ) / 4)))
+                = (2 + 2 * m1) / ((K : ℝ) + 1) +
+                    (1 / ((K : ℝ) + 1)) * ((K : ℝ) + 1) ^ ((3 : ℝ) / 4) := by ring
+              _ = (2 + 2 * m1) / ((K : ℝ) + 1) + ((K : ℝ) + 1) ^ (-(1 : ℝ) / 4) := by rw [hpow]
+    · have h1 : Tendsto (fun K : ℕ => (2 + 2 * m1) / ((K : ℝ) + 1)) atTop (𝓝 0) := by
+        simpa [div_eq_mul_inv, mul_comm] using (tendsto_one_div_add_atTop_nhds_zero_nat).const_mul (2 + 2 * m1)
+      have h2 : Tendsto (fun K : ℕ => ((K : ℝ) + 1) ^ (-(1 : ℝ) / 4)) atTop (𝓝 0) := by
+        have hbase : Tendsto (fun K : ℕ => (K : ℝ) + 1) atTop atTop :=
+          (tendsto_atTop_add_const_right atTop 1 tendsto_id).comp tendsto_natCast_atTop_atTop
+        have h := (tendsto_rpow_neg_atTop (by norm_num : (0 : ℝ) < (1 : ℝ) / 4)).comp hbase
+        refine h.congr fun K => ?_
+        change ((K : ℝ) + 1) ^ (-((1 : ℝ) / 4)) = ((K : ℝ) + 1) ^ (-(1 : ℝ) / 4)
+        ring_nf
+      simpa using h1.add h2
+  -- Second moments diverge: `≥ stdGauss1 1 * (K + 1)^{1/2} → +∞`
+  have hsmom_top : Tendsto (fun K => ∫ h : EuclideanSpace ℝ (Fin 1), ‖h‖ ^ 2 * fhK K h ∂volume)
+      atTop atTop := by
+    have hlow_lim : Tendsto (fun K : ℕ => stdGauss1 1 * ((K : ℝ) + 1) ^ ((1 : ℝ) / 2)) atTop atTop := by
+      have hbase : Tendsto (fun K : ℕ => (K : ℝ) + 1) atTop atTop :=
+        (tendsto_atTop_add_const_right atTop 1 tendsto_id).comp tendsto_natCast_atTop_atTop
+      exact ((tendsto_rpow_atTop (by norm_num : (0 : ℝ) < (1 : ℝ) / 2)).comp hbase).const_mul_atTop
+        (stdGauss1_pos 1)
+    refine tendsto_atTop_mono (fun K => ?_) hlow_lim
+    have hK_pos : (0 : ℝ) < (K : ℝ) + 1 := by positivity
+    have hz_nonneg : 0 ≤ shift34 K := Real.rpow_nonneg hK_pos.le _
+    have hcomp : ∫ h : EuclideanSpace ℝ (Fin 1), ‖h‖ ^ 2 * fhK K h ∂volume =
+        ∫ t : ℝ, (1 - 1 / ((K : ℝ) + 1)) * (t ^ 2 * stdGauss1 t) +
+          (1 / ((K : ℝ) + 1)) * (t ^ 2 * stdGauss1 (t - shift34 K)) ∂volume := by
+      have heq : (fun h : EuclideanSpace ℝ (Fin 1) => ‖h‖ ^ 2 * fhK K h) =
+          (fun t : ℝ => (1 - 1 / ((K : ℝ) + 1)) * (t ^ 2 * stdGauss1 t) +
+            (1 / ((K : ℝ) + 1)) * (t ^ 2 * stdGauss1 (t - shift34 K))) ∘ equivFin1Real := by
+        funext h
+        have hnorm : ‖h‖ = |h 0| := by
+          rw [EuclideanSpace.norm_eq]; simp [Real.sqrt_sq_eq_abs]
+        simp [fhK, bumpShift34Prior, equivFin1Real, hnorm]; ring
+      rw [heq]
+      exact measurePreserving_equivFin1Real.integral_comp'
+        (g := fun t => (1 - 1 / ((K : ℝ) + 1)) * (t ^ 2 * stdGauss1 t) +
+          (1 / ((K : ℝ) + 1)) * (t ^ 2 * stdGauss1 (t - shift34 K)))
+    rw [hcomp]
+    have hadd := integral_add
+      (integrable_sq_mul_stdGauss1.const_mul (1 - 1 / ((K : ℝ) + 1)))
+      ((integrable_sq_mul_stdGauss1_sub (shift34 K)).const_mul (1 / ((K : ℝ) + 1)))
+    rw [hadd, integral_const_mul, integral_const_mul]
+    have h1_nonneg : 0 ≤ (1 - 1 / ((K : ℝ) + 1)) * ∫ t : ℝ, t ^ 2 * stdGauss1 t ∂volume := by
+      have hw : 0 ≤ 1 - 1 / ((K : ℝ) + 1) := by
+        have : 1 / ((K : ℝ) + 1) ≤ 1 := by
+          rw [div_le_one hK_pos]; linarith [Nat.cast_nonneg (α := ℝ) K]
+        linarith
+      exact mul_nonneg hw (integral_nonneg fun t => mul_nonneg (sq_nonneg t) (stdGauss1_pos t).le)
+    have hvol : volume.real (Set.Icc (shift34 K) (shift34 K + 1)) = 1 := by
+      rw [Measure.real, Real.volume_Icc]; norm_num
+    have h2_ge : stdGauss1 1 * (shift34 K) ^ 2 ≤
+        ∫ t : ℝ, t ^ 2 * stdGauss1 (t - shift34 K) ∂volume := by
+      calc stdGauss1 1 * (shift34 K) ^ 2
+          = ∫ _ in Set.Icc (shift34 K) (shift34 K + 1), stdGauss1 1 * (shift34 K) ^ 2 ∂volume := by
+            rw [setIntegral_const, smul_eq_mul, hvol, one_mul]
+        _ ≤ ∫ t in Set.Icc (shift34 K) (shift34 K + 1), t ^ 2 * stdGauss1 (t - shift34 K) ∂volume := by
+            refine setIntegral_mono_on
+              (integrableOn_const (by rw [Real.volume_Icc]; exact ENNReal.ofReal_ne_top))
+              (integrable_sq_mul_stdGauss1_sub (shift34 K)).integrableOn measurableSet_Icc fun t ht => ?_
+            have hphi : stdGauss1 1 ≤ stdGauss1 (t - shift34 K) := by
+              unfold stdGauss1
+              refine mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr ?_) (by positivity)
+              nlinarith [ht.1, ht.2]
+            have hsq : (shift34 K) ^ 2 ≤ t ^ 2 := by nlinarith [ht.1, hz_nonneg]
+            calc stdGauss1 1 * (shift34 K) ^ 2
+                = (shift34 K) ^ 2 * stdGauss1 1 := by ring
+              _ ≤ t ^ 2 * stdGauss1 (t - shift34 K) :=
+                  mul_le_mul hsq hphi (stdGauss1_pos 1).le (sq_nonneg t)
+        _ ≤ ∫ t : ℝ, t ^ 2 * stdGauss1 (t - shift34 K) ∂volume :=
+            setIntegral_le_integral (integrable_sq_mul_stdGauss1_sub (shift34 K))
+              (Filter.Eventually.of_forall fun t => mul_nonneg (sq_nonneg t) (stdGauss1_pos _).le)
+    have hpow : (1 / ((K : ℝ) + 1)) * (shift34 K) ^ 2 = ((K : ℝ) + 1) ^ ((1 : ℝ) / 2) := by
+      unfold shift34
+      rw [← Real.rpow_natCast _ 2, ← Real.rpow_mul hK_pos.le,
+        one_div, ← Real.rpow_neg_one ((K : ℝ) + 1), ← Real.rpow_add hK_pos]
+      congr 1; norm_num
+    calc stdGauss1 1 * ((K : ℝ) + 1) ^ ((1 : ℝ) / 2)
+        = (1 / ((K : ℝ) + 1)) * (stdGauss1 1 * (shift34 K) ^ 2) := by rw [← hpow]; ring
+      _ ≤ (1 / ((K : ℝ) + 1)) * ∫ t : ℝ, t ^ 2 * stdGauss1 (t - shift34 K) ∂volume :=
+          mul_le_mul_of_nonneg_left h2_ge (by positivity)
+      _ ≤ (1 - 1 / ((K : ℝ) + 1)) * (∫ t : ℝ, t ^ 2 * stdGauss1 t ∂volume) +
+            (1 / ((K : ℝ) + 1)) * ∫ t : ℝ, t ^ 2 * stdGauss1 (t - shift34 K) ∂volume := by
+          linarith
+  exact ⟨hpdf, hpdfK, hfmom, hsmom, hsmomK, hwL1_tend, hsmom_top⟩
+
+end WeightedL1NotBoundedSecondMoment

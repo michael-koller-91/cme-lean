@@ -82,3 +82,21 @@ info: 'no_L1_L2_of_ker_nonzero' depends on axioms: [propext, Classical.choice, Q
 -/
 #guard_msgs in
 #print axioms no_L1_L2_of_ker_nonzero
+
+/--
+info: 'finite_second_moment_necessary_for_L2' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms finite_second_moment_necessary_for_L2
+
+/--
+info: 'plain_L1_bounded_moments_not_weighted_L1' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms plain_L1_bounded_moments_not_weighted_L1
+
+/--
+info: 'weighted_L1_not_bounded_second_moment' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms weighted_L1_not_bounded_second_moment
