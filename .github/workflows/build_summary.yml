@@ -6,12 +6,14 @@ on:
       - main
     paths:
       - "summary.typ"
+      - "WeightedL1ApproxByGMM.typ"
       - "refs.bib"
       - "Makefile"
       - ".github/workflows/build_summary.yml"
   pull_request:
     paths:
       - "summary.typ"
+      - "WeightedL1ApproxByGMM.typ"
       - "refs.bib"
       - "Makefile"
       - ".github/workflows/build_summary.yml"
@@ -38,11 +40,16 @@ jobs:
         with:
           name: summary-pdf
           path: summary.pdf
-      - name: Stage PDF for GitHub Pages
+      - uses: actions/upload-artifact@v4
+        with:
+          name: weighted-l1-approx-by-gmm-pdf
+          path: WeightedL1ApproxByGMM.pdf
+      - name: Stage PDFs for GitHub Pages
         if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
         run: |
           mkdir -p _site
           cp summary.pdf _site/summary.pdf
+          cp WeightedL1ApproxByGMM.pdf _site/WeightedL1ApproxByGMM.pdf
       - uses: actions/upload-pages-artifact@v3
         if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
         with:
