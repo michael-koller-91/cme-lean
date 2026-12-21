@@ -1,0 +1,194 @@
+#import "@preview/theorion:0.6.1": *
+#show: show-theorion
+
+#set page(
+  paper: "a4",
+  margin: 2cm,
+  header: align(
+    right + horizon,
+    context document.title,
+  ),
+  numbering: "1",
+  columns: 1,
+)
+#set heading(numbering: "1.")
+#set math.equation(numbering: "(1)")
+
+#set text(lang: "en")
+#set par(justify: true)
+
+#show title: set text(size: 17pt)
+#show title: set align(center)
+
+#let lean(name) = box(
+  fill: luma(240),
+  inset: (x: 4pt, y: 1pt),
+  radius: 3pt,
+  baseline: 0pt,
+  text(size: 0.78em, font: "DejaVu Sans Mono", name),
+)
+
+#let make-acronym(short, long) = {
+  let uses = counter("acronym-" + short)
+  context {
+    if uses.get().first() == 0 {
+      uses.step()
+      [#long (#short)]
+    } else {
+      [#short]
+    }
+  }
+}
+
+#let gmm = make-acronym("GMM", "Gaussian Mixture Model")
+
+#title[Universal Weighted $L^1$ Approximation by GMMs]
+#set document(title: "Universal Weighted L¹ Approximation by GMMs", author: "Michael Koller")
+#align(center)[
+  Michael Koller
+  #text(size: 9pt, fill: luma(100))[with assistance from Antigravity (Gemini)]
+]
+
+This note outlines a proof of the weighted $L^1$ universal approximation theorem for #gmm PDFs (formalized as #lean("gmm_density_weighted_L1") in `WeightedL1ApproxByGMM.lean`).
+
+= Setup and Notation
+
+Throughout, let $n in NN$ and let $norm(dot)$ denote the Euclidean norm on $RR^n$.
+
+- *Weighted $L^1$ norm:* For a measurable function $g : RR^n -> RR$, write
+  $
+    norm(g)_(L^1_w) := integral_(RR^n) (1 + norm(x)) thin |g(x)| thin dif x,
+  $
+  and say that $g in L^1_w (RR^n)$ if $norm(g)_(L^1_w) < oo$.
+
+- *Weighted translation modulus:* For $g in L^1_w (RR^n)$ and $u in RR^n$, define
+  $
+    G_g (u) := integral_(RR^n) (1 + norm(x)) thin |g(x - u) - g(x)| thin dif x.
+  $
+
+- *Half-open box:* For $R > 0$, define $Q_R := [-R, R)^n subset.eq RR^n$.
+
+- *Gaussian PDF and mollifier:* For $mu in RR^n$ and a positive definite matrix $Sigma in RR^(n times n)$, let $g_(mu, Sigma)$ denote the multivariate Gaussian PDF with mean $mu$ and covariance $Sigma$. Given a fixed positive definite matrix $C in RR^(n times n)$ and bandwidth $sigma > 0$, let
+  $
+    psi_sigma (x) := g_(0, sigma^2 C)(x) = sigma^(-n) g_(0, C)(x slash sigma)
+  $
+  be the corresponding scaled Gaussian mollifier. Note that $psi_sigma$ is a PDF with finite first moment (i.e., $psi_sigma in L^1_w (RR^n)$), and for any $x_0 in RR^n$ the shifted mollifier satisfies $psi_sigma (x - x_0) = g_(x_0, sigma^2 C)(x)$.
+
+- *GMM PDF:* A finite #gmm PDF with common positive definite covariance $Sigma in RR^(n times n)$ is a function of the form
+  $
+    f_("GMM")(x) = sum_(i=1)^M w_i thin g_(mu_i, Sigma)(x),
+  $
+  where $M in NN$, $mu_1, dots, mu_M in RR^n$, $w_i >= 0$ for all $i$, and $sum_(i=1)^M w_i = 1$.
+
+= Lemmas
+
+#lemma[Weighted $L^1$ continuity of translation][
+  Let $g in L^1_w (RR^n)$. Then:
+  + *(Continuity at zero)* $lim_(u -> 0) G_g (u) = 0$.
+  + *(Global linear growth)* For every $u in RR^n$,
+    $
+      G_g (u) <= (2 + norm(u)) thin norm(g)_(L^1_w).
+    $
+] <lem:weighted-translation-continuity>
+
+#proof[
+  _To be filled in._
+]
+
+#lemma[Truncation to a bounded box][
+  Let $f : RR^n -> RR$ be a measurable PDF with finite first moment (so $f in L^1_w (RR^n)$). For every $R > 0$ large enough that $Z_R := integral_(Q_R) f(h) thin dif h > 0$, define the normalized truncation
+  $
+    f_R (h) := (f(h) thin bold(1)_(Q_R)(h)) / Z_R.
+  $
+  Then $f_R$ is a measurable PDF supported in $Q_R$ (hence $f_R in L^1_w (RR^n)$), and
+  $
+    lim_(R -> oo) norm(f_R - f)_(L^1_w) = 0.
+  $
+] <lem:truncation>
+
+#proof[
+  _To be filled in._
+]
+
+#lemma[Gaussian smoothing][
+  Let $C in RR^(n times n)$ be positive definite, and let $g : RR^n -> RR$ be a measurable PDF with $g in L^1_w (RR^n)$ (in particular, $g = f_R$ from @lem:truncation). For each $sigma > 0$, define the Gaussian-smoothed density
+  $
+    g_sigma (x) := (psi_sigma * g)(x) = integral_(RR^n) psi_sigma (u) thin g(x - u) thin dif u.
+  $
+  Then $g_sigma$ is a measurable PDF with $g_sigma in L^1_w (RR^n)$, and
+  $
+    lim_(sigma -> 0^+) norm(g_sigma - g)_(L^1_w) = 0.
+  $
+] <lem:gaussian-smoothing>
+
+#proof[
+  _To be filled in._ (Intended proof uses Tonelli's theorem and @lem:weighted-translation-continuity applied to $g$.)
+]
+
+#lemma[Lattice quantization of a smoothed compactly supported PDF][
+  Let $C in RR^(n times n)$ be positive definite, let $R > 0$, let $sigma > 0$, and let $g : RR^n -> RR$ be a measurable PDF supported in $Q_R = [-R, R)^n$. For each integer $N >= 1$, set $delta_N := R slash N$ and partition $Q_R$ into the $(2 N)^n$ disjoint half-open cells
+  $
+    Q_(N, k) := product_(i=1)^n [k_i delta_N, thin (k_i + 1) delta_N), #h(1.5em) k in {-N, dots, N - 1}^n,
+  $
+  with anchor points $x_(N, k) := delta_N k$ and weights $W_(N, k) := integral_(Q_(N, k)) g(t) thin dif t$. Define
+  $
+    tilde(g)_(sigma, N)(x) := sum_(k in {-N, dots, N - 1}^n) W_(N, k) thin psi_sigma (x - x_(N, k)) = sum_(k in {-N, dots, N - 1}^n) W_(N, k) thin g_(x_(N, k), thin sigma^2 C)(x).
+  $
+  Then $tilde(g)_(sigma, N)$ is a #gmm PDF with common covariance $sigma^2 C$, and
+  $
+    lim_(N -> oo) norm(tilde(g)_(sigma, N) - g_sigma)_(L^1_w) = 0,
+  $
+  where $g_sigma = psi_sigma * g$ as in @lem:gaussian-smoothing.
+] <lem:lattice-quantization>
+
+#proof[
+  _To be filled in._ (Intended proof uses Tonelli's theorem, the change of variables $z = x - t$, the bound $1 + norm(t) <= 1 + sqrt(n) R$ on $Q_R$, and @lem:weighted-translation-continuity applied to the fixed mollifier $psi_sigma$.)
+]
+
+= Main Theorem
+
+#theorem[Universal weighted $L^1$ approximation by GMMs #lean("gmm_density_weighted_L1")][
+  Let $n in NN$, let $C in RR^(n times n)$ be a positive definite matrix, and let $f : RR^n -> RR$ be a measurable PDF with finite first moment ($integral_(RR^n) norm(h) f(h) thin dif h < oo$). Then there exists a sequence of #gmm PDFs $(f^((K)))_(K in NN)$, each with common covariance $sigma_K^2 C$ for some $sigma_K > 0$, that converges to $f$ in weighted $L^1$:
+  $
+    lim_(K -> oo) norm(f - f^((K)))_(L^1_w) = lim_(K -> oo) integral_(RR^n) (1 + norm(h)) thin |f(h) - f^((K))(h)| thin dif h = 0.
+  $
+] <thm:gmm-density-weighted-L1>
+
+#proof[
+  Since $f$ is a PDF with finite first moment, we have
+  $
+    norm(f)_(L^1_w) = integral_(RR^n) f(h) thin dif h + integral_(RR^n) norm(h) f(h) thin dif h = 1 + integral_(RR^n) norm(h) f(h) thin dif h < oo,
+  $
+  so $f in L^1_w (RR^n)$.
+
+  Fix an arbitrary $epsilon > 0$. We construct a #gmm PDF $tilde(f)$ with common covariance $sigma^2 C$ (for some $sigma > 0$) satisfying $norm(tilde(f) - f)_(L^1_w) < epsilon$ in three sequential steps:
+
+  + By @lem:truncation, $lim_(R -> oo) norm(f_R - f)_(L^1_w) = 0$. Choose and fix $R > 0$ large enough that $integral_(Q_R) f(h) thin dif h > 0$ and
+    $
+      norm(f_R - f)_(L^1_w) < epsilon / 3.
+    $
+    The truncated density $f_R$ is a measurable PDF supported in $Q_R$, and in particular $f_R in L^1_w (RR^n)$.
+
+  + Applying @lem:gaussian-smoothing to $g = f_R$, we have $lim_(sigma -> 0^+) norm(f_(R, sigma) - f_R)_(L^1_w) = 0$, where $f_(R, sigma) := psi_sigma * f_R$. Choose and fix $sigma > 0$ small enough that
+    $
+      norm(f_(R, sigma) - f_R)_(L^1_w) < epsilon / 3.
+    $
+
+  + Applying @lem:lattice-quantization to $g = f_R$ with the fixed parameters $R > 0$ and $sigma > 0$, we have $lim_(N -> oo) norm(tilde(f)_(R, sigma, N) - f_(R, sigma))_(L^1_w) = 0$. Choose and fix an integer $N >= 1$ large enough that
+    $
+      norm(tilde(f)_(R, sigma, N) - f_(R, sigma))_(L^1_w) < epsilon / 3.
+    $
+
+  Setting $tilde(f) := tilde(f)_(R, sigma, N)$, we know from @lem:lattice-quantization that $tilde(f)$ is a finite #gmm PDF with common covariance $sigma^2 C$. By the triangle inequality for $norm(dot)_(L^1_w)$,
+  $
+    norm(tilde(f) - f)_(L^1_w)
+      &<= norm(tilde(f) - f_(R, sigma))_(L^1_w) + norm(f_(R, sigma) - f_R)_(L^1_w) + norm(f_R - f)_(L^1_w) \
+      &< epsilon / 3 + epsilon / 3 + epsilon / 3 = epsilon.
+  $
+
+  Finally, for each $K in NN$, applying this construction with $epsilon_K := 1 / (K + 1) > 0$ yields a #gmm PDF $f^((K))$ with common covariance $sigma_K^2 C$ (for some $sigma_K > 0$) satisfying
+  $
+    0 <= norm(f - f^((K)))_(L^1_w) < 1 / (K + 1).
+  $
+  Letting $K -> oo$ gives $lim_(K -> oo) norm(f - f^((K)))_(L^1_w) = 0$.
+]
