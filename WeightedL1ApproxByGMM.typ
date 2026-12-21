@@ -147,7 +147,34 @@ Throughout, let $n in NN$ and let $norm(dot)$ denote the Euclidean norm on $RR^n
 ] <lem:truncation>
 
 #proof[
-  _To be filled in._
+  Since $f$ is a PDF with finite first moment, the nonnegative function $h |-> (1 + norm(h)) f(h)$ belongs to $L^1 (RR^n)$. Moreover, as $R -> oo$, the indicators $bold(1)_(Q_R^c)(h)$ converge pointwise to $0$ (every $h in RR^n$ lies in $Q_R$ once $R > max_i |h_i|$) and satisfy $0 <= bold(1)_(Q_R^c)(h) (1 + norm(h)) f(h) <= (1 + norm(h)) f(h)$. By the dominated convergence theorem,
+  $
+    lim_(R -> oo) integral_(Q_R^c) (1 + norm(h)) f(h) thin dif h = 0.
+  $
+  Since $f >= 0$ and $integral_(RR^n) f(h) thin dif h = 1$, we have $Z_R in [0, 1]$ and
+  $
+    0 <= 1 - Z_R = integral_(Q_R^c) f(h) thin dif h <= integral_(Q_R^c) (1 + norm(h)) f(h) thin dif h -> 0 #h(1.5em) (R -> oo).
+  $
+  Hence $lim_(R -> oo) Z_R = 1$, and in particular $Z_R > 0$ for all sufficiently large $R$.
+
+  For every such $R$, the function $f_R = (f thin bold(1)_(Q_R)) / Z_R$ is measurable, nonnegative, vanishes outside $Q_R$, and satisfies
+  $
+    integral_(RR^n) f_R (h) thin dif h = 1 / Z_R integral_(Q_R) f(h) thin dif h = Z_R / Z_R = 1,
+  $
+  so $f_R$ is a measurable PDF supported in $Q_R$. Because every $h in Q_R = [-R, R)^n$ satisfies $norm(h) <= sqrt(n) R$, we have
+  $
+    norm(f_R)_(L^1_w) = integral_(Q_R) (1 + norm(h)) f_R (h) thin dif h <= (1 + sqrt(n) R) integral_(Q_R) f_R (h) thin dif h = 1 + sqrt(n) R < oo,
+  $
+  so $f_R in L^1_w (RR^n)$.
+
+  Finally, splitting the domain of integration into $Q_R$ and $Q_R^c$ and noting that $1 / Z_R - 1 = (1 - Z_R) / Z_R >= 0$ (since $0 < Z_R <= 1$), we obtain
+  $
+    norm(f_R - f)_(L^1_w)
+      &= integral_(Q_R) (1 + norm(h)) abs(f(h) / Z_R - f(h)) thin dif h + integral_(Q_R^c) (1 + norm(h)) abs(0 - f(h)) thin dif h \
+      &= (1 - Z_R) / Z_R integral_(Q_R) (1 + norm(h)) f(h) thin dif h + integral_(Q_R^c) (1 + norm(h)) f(h) thin dif h \
+      &<= (1 - Z_R) / Z_R thin norm(f)_(L^1_w) + integral_(Q_R^c) (1 + norm(h)) f(h) thin dif h.
+  $
+  As $R -> oo$, both terms on the right-hand side converge to $0$ (the first because $Z_R -> 1$ and $norm(f)_(L^1_w) < oo$, the second by dominated convergence above). Therefore $lim_(R -> oo) norm(f_R - f)_(L^1_w) = 0$.
 ]
 
 #lemma[Gaussian smoothing][
