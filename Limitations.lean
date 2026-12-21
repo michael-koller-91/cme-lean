@@ -3830,3 +3830,223 @@ public theorem weighted_L1_not_bounded_second_moment :
   exact ⟨hpdf, hpdfK, hfmom, hsmom, hsmomK, hwL1_tend, hsmom_top⟩
 
 end WeightedL1NotBoundedSecondMoment
+
+/-! ### Counterexample 8: Invertibility of `A` is necessary for locally uniform CME convergence -/
+
+section NotInvertibleCounterexample
+
+/-- When `A = 0` and `f` is a PDF, the CME is constant and equals the prior mean `∫ f(h) • h`. -/
+private lemma cme_zero_matrix (f : EuclideanSpace ℝ (Fin 1) → ℝ) (hf : IsPdf f)
+    (y : EuclideanSpace ℝ (Fin 1)) :
+    cme 1 (1 : Matrix (Fin 1) (Fin 1) ℝ) Matrix.PosDef.one (0 : Matrix (Fin 1) (Fin 1) ℝ) f y =
+      ∫ h : EuclideanSpace ℝ (Fin 1), f h • h ∂volume := by
+  let g : ℝ := multivariateGaussianPDF 1 (0 : Fin 1 → ℝ) (1 : Matrix (Fin 1) (Fin 1) ℝ)
+    Matrix.PosDef.one y
+  have hg_pos : 0 < g := by
+    dsimp [g]
+    rw [multivariateGaussianPDF_eq]
+    refine mul_pos (inv_pos.mpr ?_) (Real.exp_pos _)
+    exact mul_pos (Real.rpow_pos_of_pos (by positivity : (0 : ℝ) < 2 * Real.pi) _)
+      (Real.sqrt_pos.mpr (Matrix.PosDef.one (n := Fin 1) (R := ℝ)).det_pos)
+  have hnoise : ∀ h : EuclideanSpace ℝ (Fin 1),
+      noiseDens 1 (1 : Matrix (Fin 1) (Fin 1) ℝ) Matrix.PosDef.one
+        (0 : Matrix (Fin 1) (Fin 1) ℝ) y h = g := by
+    intro h
+    dsimp [noiseDens, g]
+    congr 1
+    apply WithLp.ofLp_injective 2
+    simp
+  have hfy : fyPDF 1 (1 : Matrix (Fin 1) (Fin 1) ℝ) Matrix.PosDef.one
+      (0 : Matrix (Fin 1) (Fin 1) ℝ) f y = g := by
+    unfold fyPDF
+    simp_rw [hnoise, integral_const_mul, hf.2, mul_one]
+  unfold cme
+  rw [hfy]
+  refine integral_congr_ae (Filter.Eventually.of_forall fun h => ?_)
+  dsimp only
+  rw [hnoise h, mul_div_cancel_left₀ _ hg_pos.ne']
+
+/-- **Counterexample to locally uniform CME convergence when `A` is not invertible**:
+for `n = 1`, `S = 1`, and `A = 0` (singular), with true prior `fh(h) = φ(h₀)` and approximating
+priors `fhK K = bumpShiftPrior K = (1 - 1/(K+1)) φ(h₀) + (1/(K+1)) φ(h₀ - (K+1))`, all
+remaining hypotheses of `cme_uniform_balls_inv` hold (`IsPdf`, `Continuous`, and global uniform
+convergence `|fh x - fhK K x| < ε`). Yet the CME equals the constant prior mean, so
+`cme ... fh y = 0` and `cme ... (fhK K) y = 1` for every `K` and every `y`. Hence for every
+radius `r > 0`, the supremum over `Metric.closedBall 0 r` is at least `1` and does not tend to
+`0`. -/
+public theorem no_local_uniform_cme_of_not_invertible :
+    ∃ (A : Matrix (Fin 1) (Fin 1) ℝ)
+      (fh : EuclideanSpace ℝ (Fin 1) → ℝ) (fhK : ℕ → EuclideanSpace ℝ (Fin 1) → ℝ),
+      ¬ IsUnit A.det ∧
+      IsPdf fh ∧
+      Continuous fh ∧
+      (∀ K, IsPdf (fhK K)) ∧
+      (∀ K, Continuous (fhK K)) ∧
+      (∀ ε > 0, ∃ K₀ : ℕ, ∀ K ≥ K₀, ∀ x, |fh x - fhK K x| < ε) ∧
+      ∀ r : ℝ, 0 < r →
+        ¬ Tendsto
+          (fun K =>
+            ⨆ y ∈ Metric.closedBall (0 : EuclideanSpace ℝ (Fin 1)) r,
+              ENNReal.ofReal
+                ‖cme 1 (1 : Matrix (Fin 1) (Fin 1) ℝ) Matrix.PosDef.one A fh y -
+                  cme 1 (1 : Matrix (Fin 1) (Fin 1) ℝ) Matrix.PosDef.one A (fhK K) y‖)
+          atTop (nhds 0) := by
+  let fh : EuclideanSpace ℝ (Fin 1) → ℝ := fun h => stdGauss1 (h 0)
+  let fhK : ℕ → EuclideanSpace ℝ (Fin 1) → ℝ := bumpShiftPrior
+  have hfh_pdf : IsPdf fh := by
+    refine ⟨fun h => (stdGauss1_pos (h 0)).le, ?_⟩
+    have hcomp : ∫ h : EuclideanSpace ℝ (Fin 1), fh h ∂volume =
+        ∫ t : ℝ, stdGauss1 t ∂volume :=
+      measurePreserving_equivFin1Real.integral_comp' (g := stdGauss1)
+    rw [hcomp, integral_stdGauss1]
+  have hfh_cont : Continuous fh :=
+    stdGauss1_continuous.comp (EuclideanSpace.proj (𝕜 := ℝ) 0).continuous
+  have hfhK_pdf : ∀ K, IsPdf (fhK K) := isPdf_bumpShiftPrior
+  have hfhK_cont : ∀ K, Continuous (fhK K) := bumpShiftPrior_continuous
+  refine ⟨0, fh, fhK, by simp, hfh_pdf, hfh_cont, hfhK_pdf, hfhK_cont, ?_, ?_⟩
+  · -- Global uniform convergence: `|fh x - fhK K x| ≤ peak / (K + 1) < ε`.
+    intro ε hε
+    let peak : ℝ := ((2 * Real.pi) ^ ((1 : ℝ) / 2))⁻¹
+    have hpeak_pos : 0 < peak := by
+      dsimp [peak]
+      positivity
+    obtain ⟨K₀, hK₀⟩ := exists_nat_gt (peak / ε)
+    refine ⟨K₀, fun K hK x => ?_⟩
+    have hdiff : fh x - fhK K x =
+        (1 / ((K : ℝ) + 1)) * (stdGauss1 (x 0) - stdGauss1 (x 0 - ((K : ℝ) + 1))) := by
+      dsimp [fh, fhK, bumpShiftPrior]
+      ring
+    have habs : |stdGauss1 (x 0) - stdGauss1 (x 0 - ((K : ℝ) + 1))| ≤ peak := by
+      have h1 := stdGauss1_pos (x 0)
+      have h2 := stdGauss1_pos (x 0 - ((K : ℝ) + 1))
+      have h3 : stdGauss1 (x 0) ≤ peak := stdGauss1_le_peak (x 0)
+      have h4 : stdGauss1 (x 0 - ((K : ℝ) + 1)) ≤ peak :=
+        stdGauss1_le_peak (x 0 - ((K : ℝ) + 1))
+      rw [abs_le]
+      constructor <;> linarith
+    have hbd : |fh x - fhK K x| ≤ peak / ((K : ℝ) + 1) := by
+      rw [hdiff, abs_mul, abs_of_pos (by positivity : (0 : ℝ) < 1 / ((K : ℝ) + 1))]
+      calc (1 / ((K : ℝ) + 1)) * |stdGauss1 (x 0) - stdGauss1 (x 0 - ((K : ℝ) + 1))|
+          ≤ (1 / ((K : ℝ) + 1)) * peak := mul_le_mul_of_nonneg_left habs (by positivity)
+        _ = peak / ((K : ℝ) + 1) := by ring
+    have hlt : peak / ((K : ℝ) + 1) < ε := by
+      have hK_real : peak / ε < (K : ℝ) + 1 := by
+        have : (K₀ : ℝ) ≤ (K : ℝ) := by exact_mod_cast hK
+        linarith
+      rw [div_lt_iff₀ (by positivity : (0 : ℝ) < (K : ℝ) + 1)]
+      have := (div_lt_iff₀ hε).mp hK_real
+      linarith
+    exact lt_of_le_of_lt hbd hlt
+  · -- Not even pointwise convergent at `y = 0`: `cme fh 0 = 0` while `(cme (fhK K) 0) 0 = 1`.
+    intro r hr htend
+    have hproj_fh : (cme 1 (1 : Matrix (Fin 1) (Fin 1) ℝ) Matrix.PosDef.one 0 fh 0) 0 = 0 := by
+      rw [cme_zero_matrix fh hfh_pdf 0]
+      have hint_fh : Integrable (fun h : EuclideanSpace ℝ (Fin 1) => fh h • h) volume := by
+        have hnm : Integrable (fun h : EuclideanSpace ℝ (Fin 1) => ‖h‖ * fh h) volume := by
+          have heq : (fun h : EuclideanSpace ℝ (Fin 1) => ‖h‖ * fh h) =
+              fun h => |equivFin1Real h| * stdGauss1 (equivFin1Real h) := by
+            funext h
+            have hnorm : ‖h‖ = |h 0| := by
+              rw [EuclideanSpace.norm_eq]; simp [Real.sqrt_sq_eq_abs]
+            simp [fh, equivFin1Real, hnorm]
+          rw [heq]
+          exact measurePreserving_equivFin1Real.integrable_comp_emb
+            equivFin1Real.measurableEmbedding |>.mpr integrable_abs_mul_stdGauss1
+        refine hnm.mono' (hfh_cont.smul continuous_id).aestronglyMeasurable
+          (Filter.Eventually.of_forall fun h => ?_)
+        rw [norm_smul, Real.norm_of_nonneg (hfh_pdf.1 h), mul_comm]
+      have hcomm :
+          (∫ h : EuclideanSpace ℝ (Fin 1), fh h • h ∂volume) 0 =
+            ∫ h : EuclideanSpace ℝ (Fin 1), (fh h • h) 0 ∂volume :=
+        ((EuclideanSpace.proj (𝕜 := ℝ) (0 : Fin 1)).integral_comp_comm hint_fh).symm
+      rw [hcomm]
+      have hcomp : ∫ h : EuclideanSpace ℝ (Fin 1), (fh h • h) 0 ∂volume =
+          ∫ t : ℝ, t * stdGauss1 t ∂volume := by
+        have heq : (fun h : EuclideanSpace ℝ (Fin 1) => (fh h • h) 0) =
+            fun h => equivFin1Real h * stdGauss1 (equivFin1Real h) := by
+          funext h; simp [fh, equivFin1Real, mul_comm]
+        rw [heq]
+        exact measurePreserving_equivFin1Real.integral_comp' (g := fun t => t * stdGauss1 t)
+      rw [hcomp, integral_mul_stdGauss1_eq_zero]
+    have hproj_fhK : ∀ K,
+        (cme 1 (1 : Matrix (Fin 1) (Fin 1) ℝ) Matrix.PosDef.one 0 (fhK K) 0) 0 = 1 := by
+      intro K
+      rw [cme_zero_matrix (fhK K) (hfhK_pdf K) 0]
+      have hint_K : Integrable (fun h : EuclideanSpace ℝ (Fin 1) => fhK K h • h) volume := by
+        refine (integrable_norm_mul_bumpShiftPrior K).mono'
+          ((hfhK_cont K).smul continuous_id).aestronglyMeasurable
+          (Filter.Eventually.of_forall fun h => ?_)
+        rw [norm_smul, Real.norm_of_nonneg ((hfhK_pdf K).1 h), mul_comm]
+      have hcomm :
+          (∫ h : EuclideanSpace ℝ (Fin 1), fhK K h • h ∂volume) 0 =
+            ∫ h : EuclideanSpace ℝ (Fin 1), (fhK K h • h) 0 ∂volume :=
+        ((EuclideanSpace.proj (𝕜 := ℝ) (0 : Fin 1)).integral_comp_comm hint_K).symm
+      rw [hcomm]
+      have hcomp : ∫ h : EuclideanSpace ℝ (Fin 1), (fhK K h • h) 0 ∂volume =
+          ∫ t : ℝ, (1 - 1 / ((K : ℝ) + 1)) * (t * stdGauss1 t) +
+            (1 / ((K : ℝ) + 1)) * (t * stdGauss1 (t - ((K : ℝ) + 1))) ∂volume := by
+        have heq : (fun h : EuclideanSpace ℝ (Fin 1) => (fhK K h • h) 0) =
+            fun h => (1 - 1 / ((K : ℝ) + 1)) * (equivFin1Real h * stdGauss1 (equivFin1Real h)) +
+              (1 / ((K : ℝ) + 1)) *
+                (equivFin1Real h * stdGauss1 (equivFin1Real h - ((K : ℝ) + 1))) := by
+          funext h; simp [fhK, bumpShiftPrior, equivFin1Real]; ring
+        rw [heq]
+        exact measurePreserving_equivFin1Real.integral_comp'
+          (g := fun t => (1 - 1 / ((K : ℝ) + 1)) * (t * stdGauss1 t) +
+            (1 / ((K : ℝ) + 1)) * (t * stdGauss1 (t - ((K : ℝ) + 1))))
+      rw [hcomp]
+      have h1 : Integrable (fun t : ℝ => t * stdGauss1 t) volume :=
+        integrable_abs_mul_stdGauss1.mono'
+          (continuous_id.mul stdGauss1_continuous).aestronglyMeasurable
+          (Filter.Eventually.of_forall fun t => by
+            rw [Real.norm_eq_abs, abs_mul, abs_of_pos (stdGauss1_pos t)])
+      have h2 : Integrable (fun t : ℝ => t * stdGauss1 (t - ((K : ℝ) + 1))) volume :=
+        (integrable_abs_mul_stdGauss1_sub ((K : ℝ) + 1) (by positivity)).mono'
+          ((continuous_id.mul (stdGauss1_continuous.comp (continuous_id.sub continuous_const))).aestronglyMeasurable)
+          (Filter.Eventually.of_forall fun t => by
+            rw [Real.norm_eq_abs, abs_mul, abs_of_pos (stdGauss1_pos _)])
+      rw [integral_add (h1.const_mul _) (h2.const_mul _),
+        integral_const_mul, integral_const_mul,
+        integral_mul_stdGauss1_eq_zero, integral_mul_stdGauss1_shift]
+      field_simp
+      ring
+    have hge : ∀ K,
+        (1 : ℝ≥0∞) ≤
+          ⨆ y ∈ Metric.closedBall (0 : EuclideanSpace ℝ (Fin 1)) r,
+            ENNReal.ofReal
+              ‖cme 1 (1 : Matrix (Fin 1) (Fin 1) ℝ) Matrix.PosDef.one 0 fh y -
+                cme 1 (1 : Matrix (Fin 1) (Fin 1) ℝ) Matrix.PosDef.one 0 (fhK K) y‖ := by
+      intro K
+      have h0_mem : (0 : EuclideanSpace ℝ (Fin 1)) ∈ Metric.closedBall 0 r :=
+        Metric.mem_closedBall_self hr.le
+      have hnorm_ge :
+          (1 : ℝ) ≤
+            ‖cme 1 (1 : Matrix (Fin 1) (Fin 1) ℝ) Matrix.PosDef.one 0 fh 0 -
+              cme 1 (1 : Matrix (Fin 1) (Fin 1) ℝ) Matrix.PosDef.one 0 (fhK K) 0‖ := by
+        have hcoord := PiLp.norm_apply_le
+          (cme 1 (1 : Matrix (Fin 1) (Fin 1) ℝ) Matrix.PosDef.one 0 fh 0 -
+            cme 1 (1 : Matrix (Fin 1) (Fin 1) ℝ) Matrix.PosDef.one 0 (fhK K) 0) 0
+        have hval :
+            (cme 1 (1 : Matrix (Fin 1) (Fin 1) ℝ) Matrix.PosDef.one 0 fh 0 -
+              cme 1 (1 : Matrix (Fin 1) (Fin 1) ℝ) Matrix.PosDef.one 0 (fhK K) 0) 0 = -1 := by
+          simp [hproj_fh, hproj_fhK K]
+        rw [hval] at hcoord
+        simpa using hcoord
+      calc (1 : ℝ≥0∞)
+          = ENNReal.ofReal 1 := by simp
+        _ ≤ ENNReal.ofReal
+              ‖cme 1 (1 : Matrix (Fin 1) (Fin 1) ℝ) Matrix.PosDef.one 0 fh 0 -
+                cme 1 (1 : Matrix (Fin 1) (Fin 1) ℝ) Matrix.PosDef.one 0 (fhK K) 0‖ :=
+            ENNReal.ofReal_le_ofReal hnorm_ge
+        _ ≤ ⨆ y ∈ Metric.closedBall (0 : EuclideanSpace ℝ (Fin 1)) r,
+              ENNReal.ofReal
+                ‖cme 1 (1 : Matrix (Fin 1) (Fin 1) ℝ) Matrix.PosDef.one 0 fh y -
+                  cme 1 (1 : Matrix (Fin 1) (Fin 1) ℝ) Matrix.PosDef.one 0 (fhK K) y‖ :=
+            le_biSup (f := fun y => ENNReal.ofReal
+              ‖cme 1 (1 : Matrix (Fin 1) (Fin 1) ℝ) Matrix.PosDef.one 0 fh y -
+                cme 1 (1 : Matrix (Fin 1) (Fin 1) ℝ) Matrix.PosDef.one 0 (fhK K) y‖) h0_mem
+    have hle : (1 : ℝ≥0∞) ≤ 0 :=
+      ge_of_tendsto htend (Filter.Eventually.of_forall hge)
+    simp at hle
+
+end NotInvertibleCounterexample
