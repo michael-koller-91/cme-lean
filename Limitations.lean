@@ -4050,3 +4050,1051 @@ public theorem no_local_uniform_cme_of_not_invertible :
     simp at hle
 
 end NotInvertibleCounterexample
+
+/-! ### Counterexamples 9 & 10: Limitations of the clipped CME -/
+
+section ClippedCMELimitations
+
+/-- Indicator PDF of the unit-length interval `[a, a + 1]` on `EuclideanSpace ℝ (Fin 1)`. -/
+@[expose]
+public noncomputable def shiftIntervalPDF (a : ℝ) : EuclideanSpace ℝ (Fin 1) → ℝ :=
+  Set.indicator {x : EuclideanSpace ℝ (Fin 1) | a ≤ x 0 ∧ x 0 ≤ a + 1} (fun _ => (1 : ℝ))
+
+private lemma measurableSet_shiftIntervalSet (a : ℝ) :
+    MeasurableSet {x : EuclideanSpace ℝ (Fin 1) | a ≤ x 0 ∧ x 0 ≤ a + 1} := by
+  have hcont : Continuous (fun x : EuclideanSpace ℝ (Fin 1) => x 0) :=
+    (EuclideanSpace.proj (𝕜 := ℝ) (0 : Fin 1)).continuous
+  exact (isClosed_le continuous_const hcont).measurableSet.inter
+    (isClosed_le hcont continuous_const).measurableSet
+
+private lemma measurable_shiftIntervalPDF (a : ℝ) : Measurable (shiftIntervalPDF a) :=
+  measurable_const.indicator (measurableSet_shiftIntervalSet a)
+
+private lemma shiftIntervalPDF_nonneg (a : ℝ) (x : EuclideanSpace ℝ (Fin 1)) :
+    0 ≤ shiftIntervalPDF a x :=
+  Set.indicator_nonneg (fun _ _ => zero_le_one) x
+
+private lemma shiftIntervalPDF_le_one (a : ℝ) (x : EuclideanSpace ℝ (Fin 1)) :
+    shiftIntervalPDF a x ≤ 1 := by
+  unfold shiftIntervalPDF
+  by_cases hx : x ∈ {x : EuclideanSpace ℝ (Fin 1) | a ≤ x 0 ∧ x 0 ≤ a + 1}
+  · simp [Set.indicator_of_mem hx]
+  · simp [Set.indicator_of_notMem hx]
+
+private lemma isPdf_shiftIntervalPDF (a : ℝ) : IsPdf (shiftIntervalPDF a) := by
+  refine ⟨shiftIntervalPDF_nonneg a, ?_⟩
+  unfold shiftIntervalPDF
+  change ∫ x : EuclideanSpace ℝ (Fin 1),
+    Set.indicator {x : EuclideanSpace ℝ (Fin 1) | a ≤ x 0 ∧ x 0 ≤ a + 1} 1 x ∂volume = 1
+  rw [integral_indicator_one (measurableSet_shiftIntervalSet a)]
+  have hpre :
+      {x : EuclideanSpace ℝ (Fin 1) | a ≤ x 0 ∧ x 0 ≤ a + 1} =
+        equivFin1Real ⁻¹' Set.Icc a (a + 1) := by
+    ext x; simp [equivFin1Real, Set.mem_Icc]
+  rw [hpre]
+  have hvol :
+      volume (equivFin1Real ⁻¹' Set.Icc a (a + 1)) = volume (Set.Icc a (a + 1)) :=
+    measurePreserving_equivFin1Real.measure_preimage measurableSet_Icc.nullMeasurableSet
+  rw [Measure.real, hvol, Real.volume_Icc]
+  norm_num
+
+private lemma integrable_norm_mul_shiftIntervalPDF (a : ℝ) :
+    Integrable (fun h : EuclideanSpace ℝ (Fin 1) => ‖h‖ * shiftIntervalPDF a h) volume := by
+  have hint := (integrable_of_isPdf (isPdf_shiftIntervalPDF a)).const_mul (max |a| |a + 1|)
+  have hmeas : AEStronglyMeasurable
+      (fun h : EuclideanSpace ℝ (Fin 1) => ‖h‖ * shiftIntervalPDF a h) volume :=
+    (continuous_norm.measurable.mul (measurable_shiftIntervalPDF a)).aestronglyMeasurable
+  refine hint.mono' hmeas (Filter.Eventually.of_forall fun h => ?_)
+  by_cases hh : h ∈ {x : EuclideanSpace ℝ (Fin 1) | a ≤ x 0 ∧ x 0 ≤ a + 1}
+  · have hval : shiftIntervalPDF a h = 1 := Set.indicator_of_mem hh _
+    have hnorm_eq : ‖h‖ = |h 0| := by
+      rw [EuclideanSpace.norm_eq]; simp [Real.sqrt_sq_eq_abs]
+    have hle : |h 0| ≤ max |a| |a + 1| := by
+      rw [abs_le]
+      constructor
+      · linarith [hh.1, neg_abs_le a, le_max_left |a| |a + 1|]
+      · linarith [hh.2, le_abs_self (a + 1), le_max_right |a| |a + 1|]
+    rw [hval, mul_one, Real.norm_of_nonneg (norm_nonneg h), hnorm_eq, mul_one]
+    exact hle
+  · have hval : shiftIntervalPDF a h = 0 := Set.indicator_of_notMem hh _
+    simp [hval]
+
+private lemma integral_coord_mul_shiftIntervalPDF (a : ℝ) :
+    ∫ h : EuclideanSpace ℝ (Fin 1), shiftIntervalPDF a h * h 0 ∂volume = a + 1 / 2 := by
+  have hcomp : ∫ h : EuclideanSpace ℝ (Fin 1), shiftIntervalPDF a h * h 0 ∂volume =
+      ∫ t : ℝ, Set.indicator (Set.Icc a (a + 1)) (fun t => t) t ∂volume := by
+    have heq : (fun h : EuclideanSpace ℝ (Fin 1) => shiftIntervalPDF a h * h 0) =
+        fun h => Set.indicator (Set.Icc a (a + 1)) (fun t => t) (equivFin1Real h) := by
+      funext h
+      by_cases hh : a ≤ h 0 ∧ h 0 ≤ a + 1
+      · simp [shiftIntervalPDF, equivFin1Real, Set.mem_Icc, hh]
+      · simp [shiftIntervalPDF, equivFin1Real, Set.mem_Icc, hh]
+    rw [heq]
+    exact measurePreserving_equivFin1Real.integral_comp'
+      (g := Set.indicator (Set.Icc a (a + 1)) (fun t => t))
+  rw [hcomp, integral_indicator measurableSet_Icc, MeasureTheory.integral_Icc_eq_integral_Ioc,
+    ← intervalIntegral.integral_of_le (by linarith : a ≤ a + 1)]
+  have hderiv : ∀ t ∈ Set.uIcc a (a + 1),
+      HasDerivAt (fun x : ℝ => x ^ 2 / 2) t t := by
+    intro t _
+    convert (hasDerivAt_pow 2 t).div_const 2 using 1
+    ring
+  rw [intervalIntegral.integral_eq_sub_of_hasDerivAt hderiv (continuous_id.intervalIntegrable _ _)]
+  ring
+
+private lemma ballClip1_coord_eq_one {x : EuclideanSpace ℝ (Fin 1)} (hx : 1 ≤ x 0) :
+    (ballClip 1 x) 0 = 1 := by
+  have hnorm : ‖x‖ = x 0 := by
+    rw [EuclideanSpace.norm_eq]
+    simp [Real.sqrt_sq_eq_abs, abs_of_nonneg (by linarith : 0 ≤ x 0)]
+  unfold ballClip
+  by_cases hle : ‖x‖ ≤ 1
+  · simp [hle]
+    linarith
+  · rw [hnorm] at hle
+    simp [hnorm, hle]
+    have hpos : x 0 ≠ 0 := by linarith
+    field_simp
+
+/-- Mixture PDF `(1 - w) * 1_{[-1, 0]} + w * 1_{[c, c + 1]}` on `EuclideanSpace ℝ (Fin 1)`. -/
+@[expose]
+public noncomputable def mixShiftPDF (w c : ℝ) (h : EuclideanSpace ℝ (Fin 1)) : ℝ :=
+  (1 - w) * shiftIntervalPDF (-1) h + w * shiftIntervalPDF c h
+
+private lemma isPdf_mixShiftPDF {w c : ℝ} (hw0 : 0 ≤ w) (hw1 : w ≤ 1) :
+    IsPdf (mixShiftPDF w c) := by
+  refine ⟨fun h => add_nonneg
+      (mul_nonneg (sub_nonneg.mpr hw1) (shiftIntervalPDF_nonneg (-1) h))
+      (mul_nonneg hw0 (shiftIntervalPDF_nonneg c h)), ?_⟩
+  unfold mixShiftPDF
+  rw [integral_add
+      ((integrable_of_isPdf (isPdf_shiftIntervalPDF (-1))).const_mul (1 - w))
+      ((integrable_of_isPdf (isPdf_shiftIntervalPDF c)).const_mul w),
+    integral_const_mul, integral_const_mul,
+    (isPdf_shiftIntervalPDF (-1)).2, (isPdf_shiftIntervalPDF c).2]
+  ring
+
+private lemma noiseDensR1_eq (y h : EuclideanSpace ℝ (Fin 1)) :
+    noiseDensR 1 1 (1 : Matrix (Fin 1) (Fin 1) ℝ) Matrix.PosDef.one
+        (1 : Matrix (Fin 1) (Fin 1) ℝ) y h =
+      ((2 * Real.pi) ^ ((1 : ℝ) / 2))⁻¹ * Real.exp (-((y 0 - h 0) ^ 2 / 2)) := by
+  unfold noiseDensR
+  rw [multivariateGaussianPDF_eq]
+  simp [dotProduct, sq]
+
+private lemma fyPDFR_mix_pos (w a b : ℝ) (hw0 : 0 ≤ w) (hw1 : w ≤ 1)
+    (y : EuclideanSpace ℝ (Fin 1)) :
+    0 < fyPDFR 1 1 (1 : Matrix (Fin 1) (Fin 1) ℝ) Matrix.PosDef.one
+      (1 : Matrix (Fin 1) (Fin 1) ℝ)
+      (fun h => (1 - w) * shiftIntervalPDF a h + w * shiftIntervalPDF b h) y := by
+  let c₀ : ℝ := ((2 * Real.pi) ^ ((1 : ℝ) / 2))⁻¹
+  have hc₀_pos : 0 < c₀ := by dsimp [c₀]; positivity
+  have hlower : ∀ (d : ℝ), 0 < ∫ h : EuclideanSpace ℝ (Fin 1),
+      noiseDensR 1 1 (1 : Matrix (Fin 1) (Fin 1) ℝ) Matrix.PosDef.one
+        (1 : Matrix (Fin 1) (Fin 1) ℝ) y h * shiftIntervalPDF d h ∂volume := by
+    intro d
+    let M : ℝ := max ((y 0 - d) ^ 2) ((y 0 - (d + 1)) ^ 2)
+    have hn_cont : Continuous (fun h : EuclideanSpace ℝ (Fin 1) =>
+        noiseDensR 1 1 (1 : Matrix (Fin 1) (Fin 1) ℝ) Matrix.PosDef.one
+          (1 : Matrix (Fin 1) (Fin 1) ℝ) y h) := by
+      simp_rw [noiseDensR1_eq]
+      exact continuous_const.mul (Real.continuous_exp.comp
+        ((((continuous_const.sub (EuclideanSpace.proj (𝕜 := ℝ) 0).continuous).pow 2).div_const 2).neg))
+    have hn_le : ∀ h, noiseDensR 1 1 (1 : Matrix (Fin 1) (Fin 1) ℝ) Matrix.PosDef.one
+        (1 : Matrix (Fin 1) (Fin 1) ℝ) y h ≤ c₀ := fun h => by
+      rw [noiseDensR1_eq]
+      exact mul_le_of_le_one_right hc₀_pos.le
+        (Real.exp_le_one_iff.mpr (by linarith [div_nonneg (sq_nonneg (y 0 - h 0)) (by norm_num : (0 : ℝ) ≤ 2)]))
+    have hInt : Integrable (fun h : EuclideanSpace ℝ (Fin 1) =>
+        noiseDensR 1 1 (1 : Matrix (Fin 1) (Fin 1) ℝ) Matrix.PosDef.one
+          (1 : Matrix (Fin 1) (Fin 1) ℝ) y h * shiftIntervalPDF d h) volume := by
+      refine ((integrable_of_isPdf (isPdf_shiftIntervalPDF d)).const_mul c₀).mono'
+        (hn_cont.measurable.mul (measurable_shiftIntervalPDF d)).aestronglyMeasurable
+        (Filter.Eventually.of_forall fun h => ?_)
+      have hn_nn : 0 ≤ noiseDensR 1 1 (1 : Matrix (Fin 1) (Fin 1) ℝ) Matrix.PosDef.one
+          (1 : Matrix (Fin 1) (Fin 1) ℝ) y h := by rw [noiseDensR1_eq]; positivity
+      rw [Real.norm_of_nonneg (mul_nonneg hn_nn (shiftIntervalPDF_nonneg d h))]
+      exact mul_le_mul_of_nonneg_right (hn_le h) (shiftIntervalPDF_nonneg d h)
+    have hge : c₀ * Real.exp (-(M / 2)) ≤ ∫ h,
+        noiseDensR 1 1 (1 : Matrix (Fin 1) (Fin 1) ℝ) Matrix.PosDef.one
+          (1 : Matrix (Fin 1) (Fin 1) ℝ) y h * shiftIntervalPDF d h ∂volume := by
+      calc c₀ * Real.exp (-(M / 2))
+          = ∫ h, (c₀ * Real.exp (-(M / 2))) * shiftIntervalPDF d h ∂volume := by
+            rw [integral_const_mul, (isPdf_shiftIntervalPDF d).2, mul_one]
+        _ ≤ _ := integral_mono ((integrable_of_isPdf (isPdf_shiftIntervalPDF d)).const_mul _) hInt
+            fun h => by
+              by_cases hh : h ∈ {x : EuclideanSpace ℝ (Fin 1) | d ≤ x 0 ∧ x 0 ≤ d + 1}
+              · refine mul_le_mul_of_nonneg_right ?_ (shiftIntervalPDF_nonneg d h)
+                rw [noiseDensR1_eq]
+                apply mul_le_mul_of_nonneg_left _ hc₀_pos.le
+                apply Real.exp_le_exp.mpr
+                have hsq : (y 0 - h 0) ^ 2 ≤ M := by
+                  have h1 : (y 0 - h 0) ^ 2 ≤ max ((y 0 - d) ^ 2) ((y 0 - (d + 1)) ^ 2) := by
+                    by_cases hmid : h 0 ≤ y 0
+                    · exact le_trans (by nlinarith [hh.1, hmid]) (le_max_left _ _)
+                    · exact le_trans (by nlinarith [hh.2, hmid]) (le_max_right _ _)
+                  exact h1
+                linarith
+              · have : shiftIntervalPDF d h = 0 := Set.indicator_of_notMem hh _
+                simp [this]
+    exact lt_of_lt_of_le (by positivity) hge
+  have hInt_d : ∀ d, Integrable (fun h : EuclideanSpace ℝ (Fin 1) =>
+      noiseDensR 1 1 (1 : Matrix (Fin 1) (Fin 1) ℝ) Matrix.PosDef.one
+        (1 : Matrix (Fin 1) (Fin 1) ℝ) y h * shiftIntervalPDF d h) volume := by
+    intro d
+    have hn_cont : Continuous (fun h : EuclideanSpace ℝ (Fin 1) =>
+        noiseDensR 1 1 (1 : Matrix (Fin 1) (Fin 1) ℝ) Matrix.PosDef.one
+          (1 : Matrix (Fin 1) (Fin 1) ℝ) y h) := by
+      simp_rw [noiseDensR1_eq]
+      exact continuous_const.mul (Real.continuous_exp.comp
+        ((((continuous_const.sub (EuclideanSpace.proj (𝕜 := ℝ) 0).continuous).pow 2).div_const 2).neg))
+    refine ((integrable_of_isPdf (isPdf_shiftIntervalPDF d)).const_mul c₀).mono'
+      (hn_cont.measurable.mul (measurable_shiftIntervalPDF d)).aestronglyMeasurable
+      (Filter.Eventually.of_forall fun h => ?_)
+    have hn_nn : 0 ≤ noiseDensR 1 1 (1 : Matrix (Fin 1) (Fin 1) ℝ) Matrix.PosDef.one
+        (1 : Matrix (Fin 1) (Fin 1) ℝ) y h := by rw [noiseDensR1_eq]; positivity
+    have hn_le : noiseDensR 1 1 (1 : Matrix (Fin 1) (Fin 1) ℝ) Matrix.PosDef.one
+        (1 : Matrix (Fin 1) (Fin 1) ℝ) y h ≤ c₀ := by
+      rw [noiseDensR1_eq]
+      exact mul_le_of_le_one_right hc₀_pos.le
+        (Real.exp_le_one_iff.mpr (by linarith [div_nonneg (sq_nonneg (y 0 - h 0)) (by norm_num : (0 : ℝ) ≤ 2)]))
+    rw [Real.norm_of_nonneg (mul_nonneg hn_nn (shiftIntervalPDF_nonneg d h))]
+    exact mul_le_mul_of_nonneg_right hn_le (shiftIntervalPDF_nonneg d h)
+  unfold fyPDFR
+  have hsplit : (fun h : EuclideanSpace ℝ (Fin 1) =>
+      noiseDensR 1 1 (1 : Matrix (Fin 1) (Fin 1) ℝ) Matrix.PosDef.one
+        (1 : Matrix (Fin 1) (Fin 1) ℝ) y h *
+        ((1 - w) * shiftIntervalPDF a h + w * shiftIntervalPDF b h)) =
+      fun h => (1 - w) * (noiseDensR 1 1 (1 : Matrix (Fin 1) (Fin 1) ℝ) Matrix.PosDef.one
+          (1 : Matrix (Fin 1) (Fin 1) ℝ) y h * shiftIntervalPDF a h) +
+        w * (noiseDensR 1 1 (1 : Matrix (Fin 1) (Fin 1) ℝ) Matrix.PosDef.one
+          (1 : Matrix (Fin 1) (Fin 1) ℝ) y h * shiftIntervalPDF b h) := by
+    funext h; ring
+  rw [hsplit, integral_add ((hInt_d a).const_mul _) ((hInt_d b).const_mul _),
+    integral_const_mul, integral_const_mul]
+  have ha := hlower a
+  have hb := hlower b
+  by_cases hw : w = 0
+  · subst hw; linarith
+  · have hwp : 0 < w := lt_of_le_of_ne hw0 (Ne.symm hw)
+    have h1 : 0 ≤ (1 - w) * ∫ h, noiseDensR 1 1 (1 : Matrix (Fin 1) (Fin 1) ℝ) Matrix.PosDef.one
+        (1 : Matrix (Fin 1) (Fin 1) ℝ) y h * shiftIntervalPDF a h ∂volume :=
+      mul_nonneg (sub_nonneg.mpr hw1) ha.le
+    linarith [mul_pos hwp hb]
+
+private lemma cmeR_shiftNegOne_coord_nonpos (y : EuclideanSpace ℝ (Fin 1)) :
+    (cmeR 1 1 (1 : Matrix (Fin 1) (Fin 1) ℝ) Matrix.PosDef.one
+      (1 : Matrix (Fin 1) (Fin 1) ℝ) (shiftIntervalPDF (-1)) y) 0 ≤ 0 := by
+  let fh := shiftIntervalPDF (-1)
+  have hfy_pos : 0 < fyPDFR 1 1 (1 : Matrix (Fin 1) (Fin 1) ℝ) Matrix.PosDef.one
+      (1 : Matrix (Fin 1) (Fin 1) ℝ) fh y := by
+    have h := fyPDFR_mix_pos 0 (-1) (-1) le_rfl zero_le_one y
+    have heq : (fun h : EuclideanSpace ℝ (Fin 1) =>
+        (1 - (0 : ℝ)) * shiftIntervalPDF (-1) h + 0 * shiftIntervalPDF (-1) h) = fh := by
+      funext h; simp [fh]
+    rwa [heq] at h
+  have hint : Integrable (fun h : EuclideanSpace ℝ (Fin 1) =>
+      ((noiseDensR 1 1 (1 : Matrix (Fin 1) (Fin 1) ℝ) Matrix.PosDef.one
+          (1 : Matrix (Fin 1) (Fin 1) ℝ) y h * fh h) /
+        fyPDFR 1 1 (1 : Matrix (Fin 1) (Fin 1) ℝ) Matrix.PosDef.one
+          (1 : Matrix (Fin 1) (Fin 1) ℝ) fh y) • h) volume := by
+    have hpeak : ∀ h, noiseDensR 1 1 (1 : Matrix (Fin 1) (Fin 1) ℝ) Matrix.PosDef.one
+        (1 : Matrix (Fin 1) (Fin 1) ℝ) y h ≤ ((2 * Real.pi) ^ ((1 : ℝ) / 2))⁻¹ := by
+      intro h
+      rw [noiseDensR1_eq]
+      have hexp : Real.exp (-((y 0 - h 0) ^ 2 / 2)) ≤ 1 :=
+        Real.exp_le_one_iff.mpr (by linarith [div_nonneg (sq_nonneg (y 0 - h 0)) (by norm_num : (0 : ℝ) ≤ 2)])
+      exact mul_le_of_le_one_right (by positivity) hexp
+    have hmeas : AEStronglyMeasurable (fun h : EuclideanSpace ℝ (Fin 1) =>
+        ((noiseDensR 1 1 (1 : Matrix (Fin 1) (Fin 1) ℝ) Matrix.PosDef.one
+            (1 : Matrix (Fin 1) (Fin 1) ℝ) y h * fh h) /
+          fyPDFR 1 1 (1 : Matrix (Fin 1) (Fin 1) ℝ) Matrix.PosDef.one
+            (1 : Matrix (Fin 1) (Fin 1) ℝ) fh y) • h) volume := by
+      have hn_cont : Continuous (fun h : EuclideanSpace ℝ (Fin 1) =>
+          noiseDensR 1 1 (1 : Matrix (Fin 1) (Fin 1) ℝ) Matrix.PosDef.one
+            (1 : Matrix (Fin 1) (Fin 1) ℝ) y h) := by
+        simp_rw [noiseDensR1_eq]
+        exact continuous_const.mul (Real.continuous_exp.comp
+          ((((continuous_const.sub (EuclideanSpace.proj (𝕜 := ℝ) 0).continuous).pow 2).div_const 2).neg))
+      exact (((hn_cont.measurable.mul (measurable_shiftIntervalPDF (-1))).div_const _).smul
+        measurable_id).aestronglyMeasurable
+    refine ((integrable_norm_mul_shiftIntervalPDF (-1)).const_mul
+        ((((2 * Real.pi) ^ ((1 : ℝ) / 2))⁻¹) /
+          fyPDFR 1 1 (1 : Matrix (Fin 1) (Fin 1) ℝ) Matrix.PosDef.one
+            (1 : Matrix (Fin 1) (Fin 1) ℝ) fh y)).mono' hmeas
+      (Filter.Eventually.of_forall fun h => ?_)
+    have hn_nn : 0 ≤ noiseDensR 1 1 (1 : Matrix (Fin 1) (Fin 1) ℝ) Matrix.PosDef.one
+        (1 : Matrix (Fin 1) (Fin 1) ℝ) y h := by
+      rw [noiseDensR1_eq]; positivity
+    rw [norm_smul, Real.norm_of_nonneg
+      (div_nonneg (mul_nonneg hn_nn (shiftIntervalPDF_nonneg (-1) h)) hfy_pos.le)]
+    calc (noiseDensR 1 1 (1 : Matrix (Fin 1) (Fin 1) ℝ) Matrix.PosDef.one
+            (1 : Matrix (Fin 1) (Fin 1) ℝ) y h * fh h /
+          fyPDFR 1 1 (1 : Matrix (Fin 1) (Fin 1) ℝ) Matrix.PosDef.one
+            (1 : Matrix (Fin 1) (Fin 1) ℝ) fh y) * ‖h‖
+        ≤ ((((2 * Real.pi) ^ ((1 : ℝ) / 2))⁻¹ * fh h) /
+            fyPDFR 1 1 (1 : Matrix (Fin 1) (Fin 1) ℝ) Matrix.PosDef.one
+              (1 : Matrix (Fin 1) (Fin 1) ℝ) fh y) * ‖h‖ := by
+          apply mul_le_mul_of_nonneg_right _ (norm_nonneg h)
+          apply div_le_div_of_nonneg_right _ hfy_pos.le
+          exact mul_le_mul_of_nonneg_right (hpeak h) (shiftIntervalPDF_nonneg (-1) h)
+      _ = (((2 * Real.pi) ^ ((1 : ℝ) / 2))⁻¹ /
+            fyPDFR 1 1 (1 : Matrix (Fin 1) (Fin 1) ℝ) Matrix.PosDef.one
+              (1 : Matrix (Fin 1) (Fin 1) ℝ) fh y) * (‖h‖ * fh h) := by ring
+  unfold cmeR
+  have hcomm :
+      (∫ h : EuclideanSpace ℝ (Fin 1),
+          ((noiseDensR 1 1 (1 : Matrix (Fin 1) (Fin 1) ℝ) Matrix.PosDef.one
+              (1 : Matrix (Fin 1) (Fin 1) ℝ) y h * fh h) /
+            fyPDFR 1 1 (1 : Matrix (Fin 1) (Fin 1) ℝ) Matrix.PosDef.one
+              (1 : Matrix (Fin 1) (Fin 1) ℝ) fh y) • h ∂volume) 0 =
+        ∫ h : EuclideanSpace ℝ (Fin 1),
+          ((noiseDensR 1 1 (1 : Matrix (Fin 1) (Fin 1) ℝ) Matrix.PosDef.one
+              (1 : Matrix (Fin 1) (Fin 1) ℝ) y h * fh h) /
+            fyPDFR 1 1 (1 : Matrix (Fin 1) (Fin 1) ℝ) Matrix.PosDef.one
+              (1 : Matrix (Fin 1) (Fin 1) ℝ) fh y) * h 0 ∂volume :=
+    ((EuclideanSpace.proj (𝕜 := ℝ) (0 : Fin 1)).integral_comp_comm hint).symm
+  rw [hcomm]
+  refine integral_nonpos fun h => ?_
+  by_cases hh : h ∈ {x : EuclideanSpace ℝ (Fin 1) | -1 ≤ x 0 ∧ x 0 ≤ -1 + 1}
+  · have hn_nn : 0 ≤ noiseDensR 1 1 (1 : Matrix (Fin 1) (Fin 1) ℝ) Matrix.PosDef.one
+        (1 : Matrix (Fin 1) (Fin 1) ℝ) y h := by
+      rw [noiseDensR1_eq]; positivity
+    have hcoeff_nn : 0 ≤ (noiseDensR 1 1 (1 : Matrix (Fin 1) (Fin 1) ℝ) Matrix.PosDef.one
+        (1 : Matrix (Fin 1) (Fin 1) ℝ) y h * fh h) /
+        fyPDFR 1 1 (1 : Matrix (Fin 1) (Fin 1) ℝ) Matrix.PosDef.one
+          (1 : Matrix (Fin 1) (Fin 1) ℝ) fh y :=
+      div_nonneg (mul_nonneg hn_nn (shiftIntervalPDF_nonneg (-1) h)) hfy_pos.le
+    exact mul_nonpos_of_nonneg_of_nonpos hcoeff_nn (by linarith [hh.2])
+  · have hzero : fh h = 0 := Set.indicator_of_notMem hh _
+    simp [hzero]
+
+/-- **Counterexample to global uniform convergence of the clipped CME**: for `m = n = 1`, `S = 1`,
+`A = 1`, `R = 1`, with compactly supported prior `f_H = 1_{[-1, 0]}` (supported in `closedBall 0 1`)
+and approximating priors `f_K = (1 - w_K) f_H + w_K 1_{[c_K, c_K + 1]}` where `w_K = 1/(K+1)²` and
+`c_K = K + 1`, all hypotheses of `clipped_cme_uniform_balls_R` hold (including weighted `L¹`
+convergence), yet `clip₁ ∘ ĥ^(K)` does **not** converge uniformly on all of `ℝ` to `ĥ`. -/
+public theorem no_global_uniform_clipped_cme :
+    ∃ (fh : EuclideanSpace ℝ (Fin 1) → ℝ) (fhK : ℕ → EuclideanSpace ℝ (Fin 1) → ℝ),
+      IsPdf fh ∧
+      (∀ h, 1 < ‖h‖ → fh h = 0) ∧
+      (∀ K, IsPdf (fhK K)) ∧
+      (∀ ε > 0, ∃ K₀ : ℕ, ∀ K ≥ K₀,
+        ∫⁻ h : EuclideanSpace ℝ (Fin 1),
+          ENNReal.ofReal ((1 + ‖h‖) * |fh h - fhK K h|) ∂volume < ENNReal.ofReal ε) ∧
+      ¬ TendstoUniformly
+        (fun K y => ballClip 1
+          (cmeR 1 1 (1 : Matrix (Fin 1) (Fin 1) ℝ) Matrix.PosDef.one
+            (1 : Matrix (Fin 1) (Fin 1) ℝ) (fhK K) y))
+        (cmeR 1 1 (1 : Matrix (Fin 1) (Fin 1) ℝ) Matrix.PosDef.one
+          (1 : Matrix (Fin 1) (Fin 1) ℝ) fh)
+        atTop := by
+  let fh : EuclideanSpace ℝ (Fin 1) → ℝ := shiftIntervalPDF (-1)
+  let wK : ℕ → ℝ := fun K => 1 / ((K : ℝ) + 1) ^ 2
+  let cK : ℕ → ℝ := fun K => (K : ℝ) + 1
+  let fhK : ℕ → EuclideanSpace ℝ (Fin 1) → ℝ := fun K => mixShiftPDF (wK K) (cK K)
+  have hwK_pos : ∀ K, 0 < wK K := fun K => by dsimp [wK]; positivity
+  have hwK_le : ∀ K, wK K ≤ 1 := fun K => by
+    dsimp [wK]
+    rw [div_le_one (by positivity)]
+    nlinarith [Nat.cast_nonneg (α := ℝ) K]
+  have hcK_ge : ∀ K, 1 ≤ cK K := fun K => by dsimp [cK]; linarith [Nat.cast_nonneg (α := ℝ) K]
+  have hfh_supp : ∀ h : EuclideanSpace ℝ (Fin 1), 1 < ‖h‖ → fh h = 0 := by
+    intro h hh
+    apply Set.indicator_of_notMem
+    intro hmem
+    have hnorm : ‖h‖ = |h 0| := by rw [EuclideanSpace.norm_eq]; simp [Real.sqrt_sq_eq_abs]
+    rw [hnorm] at hh
+    have : |h 0| ≤ 1 := by rw [abs_le]; constructor <;> linarith [hmem.1, hmem.2]
+    linarith
+  refine ⟨fh, fhK, isPdf_shiftIntervalPDF (-1), hfh_supp,
+    fun K => isPdf_mixShiftPDF (hwK_pos K).le (hwK_le K), ?_, ?_⟩
+  · -- Weighted L¹ convergence: `∫ (1 + ‖h‖) |fh - fhK K| ≤ 5 / (K + 1)`.
+    intro ε hε
+    obtain ⟨K₀, hK₀⟩ := exists_nat_gt (5 / ε)
+    refine ⟨K₀, fun K hK => ?_⟩
+    have hdom_int : Integrable (fun h : EuclideanSpace ℝ (Fin 1) =>
+        wK K * ((1 + ‖h‖) * fh h + (1 + ‖h‖) * shiftIntervalPDF (cK K) h)) volume := by
+      have h1 : Integrable (fun h => (1 + ‖h‖) * fh h) volume := by
+        refine ((integrable_of_isPdf (isPdf_shiftIntervalPDF (-1))).add
+          (integrable_norm_mul_shiftIntervalPDF (-1))).congr
+          (Filter.Eventually.of_forall fun h => by simp [Pi.add_apply]; ring)
+      have h2 : Integrable (fun h => (1 + ‖h‖) * shiftIntervalPDF (cK K) h) volume := by
+        refine ((integrable_of_isPdf (isPdf_shiftIntervalPDF (cK K))).add
+          (integrable_norm_mul_shiftIntervalPDF (cK K))).congr
+          (Filter.Eventually.of_forall fun h => by simp [Pi.add_apply]; ring)
+      exact (h1.add h2).const_mul (wK K)
+    have hpt_le : ∀ h : EuclideanSpace ℝ (Fin 1),
+        (1 + ‖h‖) * |fh h - fhK K h| ≤
+          wK K * ((1 + ‖h‖) * fh h + (1 + ‖h‖) * shiftIntervalPDF (cK K) h) := by
+      intro h
+      have hdiff : fh h - fhK K h = wK K * (fh h - shiftIntervalPDF (cK K) h) := by
+        dsimp [fhK, mixShiftPDF, fh]; ring
+      rw [hdiff, abs_mul, abs_of_pos (hwK_pos K)]
+      have habs : |fh h - shiftIntervalPDF (cK K) h| ≤ fh h + shiftIntervalPDF (cK K) h := by
+        rw [abs_le]
+        constructor <;> linarith [shiftIntervalPDF_nonneg (-1) h, shiftIntervalPDF_nonneg (cK K) h]
+      calc (1 + ‖h‖) * (wK K * |fh h - shiftIntervalPDF (cK K) h|)
+          = wK K * ((1 + ‖h‖) * |fh h - shiftIntervalPDF (cK K) h|) := by ring
+        _ ≤ wK K * ((1 + ‖h‖) * (fh h + shiftIntervalPDF (cK K) h)) :=
+            mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left habs (by positivity))
+              (hwK_pos K).le
+        _ = wK K * ((1 + ‖h‖) * fh h + (1 + ‖h‖) * shiftIntervalPDF (cK K) h) := by ring
+    have hK_int : Integrable (fun h : EuclideanSpace ℝ (Fin 1) =>
+        (1 + ‖h‖) * |fh h - fhK K h|) volume := by
+      have hmeas : AEStronglyMeasurable (fun h : EuclideanSpace ℝ (Fin 1) =>
+          (1 + ‖h‖) * |fh h - fhK K h|) volume := by
+        have hm1 : Measurable fh := measurable_shiftIntervalPDF (-1)
+        have hm2 : Measurable (fhK K) :=
+          (measurable_const.mul hm1).add (measurable_const.mul (measurable_shiftIntervalPDF (cK K)))
+        exact ((continuous_const.add continuous_norm).measurable.mul
+          (continuous_abs.measurable.comp (hm1.sub hm2))).aestronglyMeasurable
+      refine hdom_int.mono' hmeas (Filter.Eventually.of_forall fun h => ?_)
+      rw [Real.norm_of_nonneg (mul_nonneg (by positivity) (abs_nonneg _))]
+      exact hpt_le h
+    have h1_le : ∫ h : EuclideanSpace ℝ (Fin 1), (1 + ‖h‖) * fh h ∂volume ≤ 2 := by
+      have hle : ∀ h, (1 + ‖h‖) * fh h ≤ 2 * fh h := fun h => by
+        by_cases hh : h ∈ {x : EuclideanSpace ℝ (Fin 1) | -1 ≤ x 0 ∧ x 0 ≤ -1 + 1}
+        · have hnorm : ‖h‖ = |h 0| := by rw [EuclideanSpace.norm_eq]; simp [Real.sqrt_sq_eq_abs]
+          have : ‖h‖ ≤ 1 := by rw [hnorm, abs_le]; constructor <;> linarith [hh.1, hh.2]
+          nlinarith [shiftIntervalPDF_nonneg (-1) h]
+        · have : fh h = 0 := Set.indicator_of_notMem hh _
+          simp [this]
+      calc ∫ h, (1 + ‖h‖) * fh h ∂volume
+          ≤ ∫ h, 2 * fh h ∂volume :=
+            integral_mono
+              (((integrable_of_isPdf (isPdf_shiftIntervalPDF (-1))).add
+                (integrable_norm_mul_shiftIntervalPDF (-1))).congr
+                (Filter.Eventually.of_forall fun h => by simp [Pi.add_apply]; ring))
+              ((integrable_of_isPdf (isPdf_shiftIntervalPDF (-1))).const_mul 2) hle
+        _ = 2 := by rw [integral_const_mul, (isPdf_shiftIntervalPDF (-1)).2, mul_one]
+    have h2_le : ∫ h : EuclideanSpace ℝ (Fin 1),
+        (1 + ‖h‖) * shiftIntervalPDF (cK K) h ∂volume ≤ 2 + cK K := by
+      have hle : ∀ h, (1 + ‖h‖) * shiftIntervalPDF (cK K) h ≤
+          (2 + cK K) * shiftIntervalPDF (cK K) h := fun h => by
+        by_cases hh : h ∈ {x : EuclideanSpace ℝ (Fin 1) | cK K ≤ x 0 ∧ x 0 ≤ cK K + 1}
+        · have hnorm : ‖h‖ = |h 0| := by rw [EuclideanSpace.norm_eq]; simp [Real.sqrt_sq_eq_abs]
+          have hpos : 0 ≤ h 0 := by linarith [hh.1, hcK_ge K]
+          have : ‖h‖ ≤ cK K + 1 := by rw [hnorm, abs_of_nonneg hpos]; exact hh.2
+          nlinarith [shiftIntervalPDF_nonneg (cK K) h]
+        · have : shiftIntervalPDF (cK K) h = 0 := Set.indicator_of_notMem hh _
+          simp [this]
+      calc ∫ h, (1 + ‖h‖) * shiftIntervalPDF (cK K) h ∂volume
+          ≤ ∫ h, (2 + cK K) * shiftIntervalPDF (cK K) h ∂volume :=
+            integral_mono
+              (((integrable_of_isPdf (isPdf_shiftIntervalPDF (cK K))).add
+                (integrable_norm_mul_shiftIntervalPDF (cK K))).congr
+                (Filter.Eventually.of_forall fun h => by simp [Pi.add_apply]; ring))
+              ((integrable_of_isPdf (isPdf_shiftIntervalPDF (cK K))).const_mul (2 + cK K)) hle
+        _ = 2 + cK K := by rw [integral_const_mul, (isPdf_shiftIntervalPDF (cK K)).2, mul_one]
+    have hint_le : ∫ h : EuclideanSpace ℝ (Fin 1), (1 + ‖h‖) * |fh h - fhK K h| ∂volume ≤
+        5 / ((K : ℝ) + 1) := by
+      calc ∫ h, (1 + ‖h‖) * |fh h - fhK K h| ∂volume
+          ≤ ∫ h, wK K * ((1 + ‖h‖) * fh h + (1 + ‖h‖) * shiftIntervalPDF (cK K) h) ∂volume :=
+            integral_mono hK_int hdom_int hpt_le
+        _ = wK K * ((∫ h, (1 + ‖h‖) * fh h ∂volume) +
+              ∫ h, (1 + ‖h‖) * shiftIntervalPDF (cK K) h ∂volume) := by
+            rw [integral_const_mul, integral_add
+              (((integrable_of_isPdf (isPdf_shiftIntervalPDF (-1))).add
+                (integrable_norm_mul_shiftIntervalPDF (-1))).congr
+                (Filter.Eventually.of_forall fun h => by simp [Pi.add_apply]; ring))
+              (((integrable_of_isPdf (isPdf_shiftIntervalPDF (cK K))).add
+                (integrable_norm_mul_shiftIntervalPDF (cK K))).congr
+                (Filter.Eventually.of_forall fun h => by simp [Pi.add_apply]; ring))]
+        _ ≤ wK K * (2 + (2 + cK K)) :=
+            mul_le_mul_of_nonneg_left (add_le_add h1_le h2_le) (hwK_pos K).le
+        _ = (4 + ((K : ℝ) + 1)) / ((K : ℝ) + 1) ^ 2 := by dsimp [wK, cK]; ring
+        _ ≤ (5 * ((K : ℝ) + 1)) / ((K : ℝ) + 1) ^ 2 := by
+            gcongr; linarith [Nat.cast_nonneg (α := ℝ) K]
+        _ = 5 / ((K : ℝ) + 1) := by
+            have hne : (K : ℝ) + 1 ≠ 0 := by positivity
+            field_simp
+    have hnn : 0 ≤ᵐ[volume] fun h : EuclideanSpace ℝ (Fin 1) =>
+        (1 + ‖h‖) * |fh h - fhK K h| :=
+      Filter.Eventually.of_forall fun h => mul_nonneg (by positivity) (abs_nonneg _)
+    rw [← ofReal_integral_eq_lintegral_ofReal hK_int hnn]
+    apply (ENNReal.ofReal_lt_ofReal_iff hε).mpr
+    have hlt : 5 / ((K : ℝ) + 1) < ε := by
+      have hK_real : 5 / ε < (K : ℝ) + 1 := by
+        have : (K₀ : ℝ) ≤ (K : ℝ) := by exact_mod_cast hK
+        linarith
+      rw [div_lt_iff₀ (by positivity : (0 : ℝ) < (K : ℝ) + 1)]
+      have := (div_lt_iff₀ hε).mp hK_real
+      linarith
+    exact lt_of_le_of_lt hint_le hlt
+  · -- Not uniformly convergent: at `y = c_K` for large `K`, `clip₁(ĥ^(K)(y)) = 1` while `ĥ(y) ≤ 0`.
+    intro hunif
+    obtain ⟨K₀, hK₀⟩ := Filter.eventually_atTop.mp (Metric.tendstoUniformly_iff.mp hunif 1 zero_lt_one)
+    let K : ℕ := max K₀ 16
+    have hK_ge_K₀ : K₀ ≤ K := le_max_left _ _
+    have hc_ge : (17 : ℝ) ≤ cK K := by
+      dsimp [cK]
+      have : (16 : ℝ) ≤ (K : ℝ) := by exact_mod_cast (le_max_right K₀ 16)
+      linarith
+    let y : EuclideanSpace ℝ (Fin 1) := WithLp.toLp 2 (fun _ => cK K)
+    have hbd := hK₀ K hK_ge_K₀ y
+    -- Show `(cmeR ... (fhK K) y) 0 ≥ 1`.
+    let c₀ : ℝ := ((2 * Real.pi) ^ ((1 : ℝ) / 2))⁻¹
+    have hc₀_pos : 0 < c₀ := by dsimp [c₀]; positivity
+    let fK := fhK K
+    have hfK_pdf : IsPdf fK := isPdf_mixShiftPDF (hwK_pos K).le (hwK_le K)
+    let fy : ℝ := fyPDFR 1 1 (1 : Matrix (Fin 1) (Fin 1) ℝ) Matrix.PosDef.one
+        (1 : Matrix (Fin 1) (Fin 1) ℝ) fK y
+    have hfy_pos : 0 < fy :=
+      fyPDFR_mix_pos (wK K) (-1) (cK K) (hwK_pos K).le (hwK_le K) y
+    -- Bound the `fh` contribution to `fy` from above and the bump contribution from below.
+    let I₁ : ℝ := ∫ h : EuclideanSpace ℝ (Fin 1),
+        noiseDensR 1 1 (1 : Matrix (Fin 1) (Fin 1) ℝ) Matrix.PosDef.one
+          (1 : Matrix (Fin 1) (Fin 1) ℝ) y h * fh h ∂volume
+    let I₂ : ℝ := ∫ h : EuclideanSpace ℝ (Fin 1),
+        noiseDensR 1 1 (1 : Matrix (Fin 1) (Fin 1) ℝ) Matrix.PosDef.one
+          (1 : Matrix (Fin 1) (Fin 1) ℝ) y h * shiftIntervalPDF (cK K) h ∂volume
+    have hn_le_peak : ∀ h, noiseDensR 1 1 (1 : Matrix (Fin 1) (Fin 1) ℝ) Matrix.PosDef.one
+        (1 : Matrix (Fin 1) (Fin 1) ℝ) y h ≤ c₀ := by
+      intro h; rw [noiseDensR1_eq]
+      exact mul_le_of_le_one_right hc₀_pos.le
+        (Real.exp_le_one_iff.mpr (by linarith [div_nonneg (sq_nonneg (y 0 - h 0)) (by norm_num : (0 : ℝ) ≤ 2)]))
+    have hn_cont : Continuous (fun h : EuclideanSpace ℝ (Fin 1) =>
+        noiseDensR 1 1 (1 : Matrix (Fin 1) (Fin 1) ℝ) Matrix.PosDef.one
+          (1 : Matrix (Fin 1) (Fin 1) ℝ) y h) := by
+      simp_rw [noiseDensR1_eq]
+      exact continuous_const.mul (Real.continuous_exp.comp
+        ((((continuous_const.sub (EuclideanSpace.proj (𝕜 := ℝ) 0).continuous).pow 2).div_const 2).neg))
+    have hInt₁ : Integrable (fun h : EuclideanSpace ℝ (Fin 1) =>
+        noiseDensR 1 1 (1 : Matrix (Fin 1) (Fin 1) ℝ) Matrix.PosDef.one
+          (1 : Matrix (Fin 1) (Fin 1) ℝ) y h * fh h) volume := by
+      refine ((integrable_of_isPdf (isPdf_shiftIntervalPDF (-1))).const_mul c₀).mono'
+        (hn_cont.measurable.mul (measurable_shiftIntervalPDF (-1))).aestronglyMeasurable
+        (Filter.Eventually.of_forall fun h => ?_)
+      have hn_nn : 0 ≤ noiseDensR 1 1 (1 : Matrix (Fin 1) (Fin 1) ℝ) Matrix.PosDef.one
+          (1 : Matrix (Fin 1) (Fin 1) ℝ) y h := by rw [noiseDensR1_eq]; positivity
+      rw [Real.norm_of_nonneg (mul_nonneg hn_nn (shiftIntervalPDF_nonneg (-1) h))]
+      exact mul_le_mul_of_nonneg_right (hn_le_peak h) (shiftIntervalPDF_nonneg (-1) h)
+    have hInt₂ : Integrable (fun h : EuclideanSpace ℝ (Fin 1) =>
+        noiseDensR 1 1 (1 : Matrix (Fin 1) (Fin 1) ℝ) Matrix.PosDef.one
+          (1 : Matrix (Fin 1) (Fin 1) ℝ) y h * shiftIntervalPDF (cK K) h) volume := by
+      refine ((integrable_of_isPdf (isPdf_shiftIntervalPDF (cK K))).const_mul c₀).mono'
+        (hn_cont.measurable.mul (measurable_shiftIntervalPDF (cK K))).aestronglyMeasurable
+        (Filter.Eventually.of_forall fun h => ?_)
+      have hn_nn : 0 ≤ noiseDensR 1 1 (1 : Matrix (Fin 1) (Fin 1) ℝ) Matrix.PosDef.one
+          (1 : Matrix (Fin 1) (Fin 1) ℝ) y h := by rw [noiseDensR1_eq]; positivity
+      rw [Real.norm_of_nonneg (mul_nonneg hn_nn (shiftIntervalPDF_nonneg (cK K) h))]
+      exact mul_le_mul_of_nonneg_right (hn_le_peak h) (shiftIntervalPDF_nonneg (cK K) h)
+    have hI₁_le : I₁ ≤ c₀ * Real.exp (-(cK K ^ 2 / 2)) := by
+      calc I₁
+          ≤ ∫ h, (c₀ * Real.exp (-(cK K ^ 2 / 2))) * fh h ∂volume :=
+            integral_mono hInt₁ ((integrable_of_isPdf (isPdf_shiftIntervalPDF (-1))).const_mul _)
+              fun h => by
+                by_cases hh : h ∈ {x : EuclideanSpace ℝ (Fin 1) | -1 ≤ x 0 ∧ x 0 ≤ -1 + 1}
+                · refine mul_le_mul_of_nonneg_right ?_ (shiftIntervalPDF_nonneg (-1) h)
+                  rw [noiseDensR1_eq]
+                  apply mul_le_mul_of_nonneg_left _ hc₀_pos.le
+                  apply Real.exp_le_exp.mpr
+                  have hy0 : y 0 = cK K := rfl
+                  rw [hy0]
+                  have hsq : cK K ^ 2 ≤ (cK K - h 0) ^ 2 := by nlinarith [hh.2, hc_ge]
+                  linarith
+                · have : fh h = 0 := Set.indicator_of_notMem hh _
+                  simp [this]
+        _ = c₀ * Real.exp (-(cK K ^ 2 / 2)) := by
+            rw [integral_const_mul, (isPdf_shiftIntervalPDF (-1)).2, mul_one]
+    have hI₂_ge : c₀ * Real.exp (-(1 / 2 : ℝ)) ≤ I₂ := by
+      calc c₀ * Real.exp (-(1 / 2 : ℝ))
+          = ∫ h, (c₀ * Real.exp (-(1 / 2 : ℝ))) * shiftIntervalPDF (cK K) h ∂volume := by
+            rw [integral_const_mul, (isPdf_shiftIntervalPDF (cK K)).2, mul_one]
+        _ ≤ I₂ :=
+            integral_mono ((integrable_of_isPdf (isPdf_shiftIntervalPDF (cK K))).const_mul _) hInt₂
+              fun h => by
+                by_cases hh : h ∈ {x : EuclideanSpace ℝ (Fin 1) | cK K ≤ x 0 ∧ x 0 ≤ cK K + 1}
+                · refine mul_le_mul_of_nonneg_right ?_ (shiftIntervalPDF_nonneg (cK K) h)
+                  rw [noiseDensR1_eq]
+                  apply mul_le_mul_of_nonneg_left _ hc₀_pos.le
+                  apply Real.exp_le_exp.mpr
+                  have hy0 : y 0 = cK K := rfl
+                  rw [hy0]
+                  have hsq : (cK K - h 0) ^ 2 ≤ 1 := by nlinarith [hh.1, hh.2]
+                  linarith
+                · have : shiftIntervalPDF (cK K) h = 0 := Set.indicator_of_notMem hh _
+                  simp [this]
+    have hI₁_nn : 0 ≤ I₁ := integral_nonneg fun h =>
+      mul_nonneg (by rw [noiseDensR1_eq]; positivity) (shiftIntervalPDF_nonneg (-1) h)
+    have hI₂_nn : 0 ≤ I₂ := integral_nonneg fun h =>
+      mul_nonneg (by rw [noiseDensR1_eq]; positivity) (shiftIntervalPDF_nonneg (cK K) h)
+    have hfy_eq : fy = (1 - wK K) * I₁ + wK K * I₂ := by
+      dsimp only [fy, fyPDFR, fK, fhK, mixShiftPDF, fh, I₁, I₂]
+      have hsplit : (fun h : EuclideanSpace ℝ (Fin 1) =>
+          noiseDensR 1 1 (1 : Matrix (Fin 1) (Fin 1) ℝ) Matrix.PosDef.one
+            (1 : Matrix (Fin 1) (Fin 1) ℝ) y h *
+            ((1 - wK K) * shiftIntervalPDF (-1) h + wK K * shiftIntervalPDF (cK K) h)) =
+          fun h => (1 - wK K) * (noiseDensR 1 1 (1 : Matrix (Fin 1) (Fin 1) ℝ) Matrix.PosDef.one
+              (1 : Matrix (Fin 1) (Fin 1) ℝ) y h * shiftIntervalPDF (-1) h) +
+            wK K * (noiseDensR 1 1 (1 : Matrix (Fin 1) (Fin 1) ℝ) Matrix.PosDef.one
+              (1 : Matrix (Fin 1) (Fin 1) ℝ) y h * shiftIntervalPDF (cK K) h) := by
+        funext h; ring
+      rw [hsplit, integral_add (hInt₁.const_mul _) (hInt₂.const_mul _),
+        integral_const_mul, integral_const_mul]
+    have hfy_ge : wK K * (c₀ * Real.exp (-(1 / 2 : ℝ))) ≤ fy := by
+      rw [hfy_eq]
+      have h1 : 0 ≤ (1 - wK K) * I₁ := mul_nonneg (sub_nonneg.mpr (hwK_le K)) hI₁_nn
+      have h2 : wK K * (c₀ * Real.exp (-(1 / 2 : ℝ))) ≤ wK K * I₂ :=
+        mul_le_mul_of_nonneg_left hI₂_ge (hwK_pos K).le
+      linarith
+    -- Lower bound `(cmeR ... fK y) 0 ≥ cK K - (cK K + 1) * (I₁ / fy)`.
+    have hInt_cme : Integrable (fun h : EuclideanSpace ℝ (Fin 1) =>
+        ((noiseDensR 1 1 (1 : Matrix (Fin 1) (Fin 1) ℝ) Matrix.PosDef.one
+            (1 : Matrix (Fin 1) (Fin 1) ℝ) y h * fK h) / fy) • h) volume := by
+      have hm_fK : Measurable fK :=
+        (measurable_const.mul (measurable_shiftIntervalPDF (-1))).add
+          (measurable_const.mul (measurable_shiftIntervalPDF (cK K)))
+      have hmeas : AEStronglyMeasurable (fun h : EuclideanSpace ℝ (Fin 1) =>
+          ((noiseDensR 1 1 (1 : Matrix (Fin 1) (Fin 1) ℝ) Matrix.PosDef.one
+              (1 : Matrix (Fin 1) (Fin 1) ℝ) y h * fK h) / fy) • h) volume :=
+        (((hn_cont.measurable.mul hm_fK).div_const fy).smul measurable_id).aestronglyMeasurable
+      have hdom : Integrable (fun h : EuclideanSpace ℝ (Fin 1) =>
+          (c₀ / fy) * ((1 - wK K) * (‖h‖ * fh h) +
+            wK K * (‖h‖ * shiftIntervalPDF (cK K) h))) volume :=
+        (((integrable_norm_mul_shiftIntervalPDF (-1)).const_mul _).add
+          ((integrable_norm_mul_shiftIntervalPDF (cK K)).const_mul _)).const_mul _
+      refine hdom.mono' hmeas (Filter.Eventually.of_forall fun h => ?_)
+      have hn_nn : 0 ≤ noiseDensR 1 1 (1 : Matrix (Fin 1) (Fin 1) ℝ) Matrix.PosDef.one
+          (1 : Matrix (Fin 1) (Fin 1) ℝ) y h := by rw [noiseDensR1_eq]; positivity
+      rw [norm_smul, Real.norm_of_nonneg (div_nonneg (mul_nonneg hn_nn (hfK_pdf.1 h)) hfy_pos.le)]
+      calc (noiseDensR 1 1 (1 : Matrix (Fin 1) (Fin 1) ℝ) Matrix.PosDef.one
+              (1 : Matrix (Fin 1) (Fin 1) ℝ) y h * fK h / fy) * ‖h‖
+          ≤ (c₀ * fK h / fy) * ‖h‖ := by
+            apply mul_le_mul_of_nonneg_right _ (norm_nonneg h)
+            apply div_le_div_of_nonneg_right _ hfy_pos.le
+            exact mul_le_mul_of_nonneg_right (hn_le_peak h) (hfK_pdf.1 h)
+        _ = (c₀ / fy) * ((1 - wK K) * (‖h‖ * fh h) +
+              wK K * (‖h‖ * shiftIntervalPDF (cK K) h)) := by dsimp [fK, fhK, mixShiftPDF, fh]; ring
+    have hcme_coord_ge :
+        cK K - (cK K + 1) * (I₁ / fy) ≤
+          (cmeR 1 1 (1 : Matrix (Fin 1) (Fin 1) ℝ) Matrix.PosDef.one
+            (1 : Matrix (Fin 1) (Fin 1) ℝ) fK y) 0 := by
+      unfold cmeR
+      have hcomm :
+          (∫ h : EuclideanSpace ℝ (Fin 1),
+              ((noiseDensR 1 1 (1 : Matrix (Fin 1) (Fin 1) ℝ) Matrix.PosDef.one
+                  (1 : Matrix (Fin 1) (Fin 1) ℝ) y h * fK h) / fy) • h ∂volume) 0 =
+            ∫ h : EuclideanSpace ℝ (Fin 1),
+              ((noiseDensR 1 1 (1 : Matrix (Fin 1) (Fin 1) ℝ) Matrix.PosDef.one
+                  (1 : Matrix (Fin 1) (Fin 1) ℝ) y h * fK h) / fy) * h 0 ∂volume :=
+        ((EuclideanSpace.proj (𝕜 := ℝ) (0 : Fin 1)).integral_comp_comm hInt_cme).symm
+      rw [hcomm]
+      have hlow_int : Integrable (fun h : EuclideanSpace ℝ (Fin 1) =>
+          (cK K * (wK K * (noiseDensR 1 1 (1 : Matrix (Fin 1) (Fin 1) ℝ) Matrix.PosDef.one
+              (1 : Matrix (Fin 1) (Fin 1) ℝ) y h * shiftIntervalPDF (cK K) h)) -
+            (1 - wK K) * (noiseDensR 1 1 (1 : Matrix (Fin 1) (Fin 1) ℝ) Matrix.PosDef.one
+              (1 : Matrix (Fin 1) (Fin 1) ℝ) y h * fh h)) / fy) volume :=
+        (((hInt₂.const_mul (wK K)).const_mul (cK K)).sub (hInt₁.const_mul (1 - wK K))).div_const fy
+      have hlow_val :
+          ∫ h : EuclideanSpace ℝ (Fin 1),
+              (cK K * (wK K * (noiseDensR 1 1 (1 : Matrix (Fin 1) (Fin 1) ℝ) Matrix.PosDef.one
+                  (1 : Matrix (Fin 1) (Fin 1) ℝ) y h * shiftIntervalPDF (cK K) h)) -
+                (1 - wK K) * (noiseDensR 1 1 (1 : Matrix (Fin 1) (Fin 1) ℝ) Matrix.PosDef.one
+                  (1 : Matrix (Fin 1) (Fin 1) ℝ) y h * fh h)) / fy ∂volume =
+            cK K - (cK K + 1) * ((1 - wK K) * I₁ / fy) := by
+        rw [integral_div, integral_sub ((hInt₂.const_mul _).const_mul _) (hInt₁.const_mul _),
+          integral_const_mul, integral_const_mul, integral_const_mul]
+        have hsub : wK K * I₂ = fy - (1 - wK K) * I₁ := by linarith [hfy_eq]
+        change (cK K * (wK K * I₂) - (1 - wK K) * I₁) / fy =
+          cK K - (cK K + 1) * ((1 - wK K) * I₁ / fy)
+        rw [hsub]
+        field_simp [hfy_pos.ne']
+        ring
+      have hpt : ∀ h : EuclideanSpace ℝ (Fin 1),
+          (cK K * (wK K * (noiseDensR 1 1 (1 : Matrix (Fin 1) (Fin 1) ℝ) Matrix.PosDef.one
+              (1 : Matrix (Fin 1) (Fin 1) ℝ) y h * shiftIntervalPDF (cK K) h)) -
+            (1 - wK K) * (noiseDensR 1 1 (1 : Matrix (Fin 1) (Fin 1) ℝ) Matrix.PosDef.one
+              (1 : Matrix (Fin 1) (Fin 1) ℝ) y h * fh h)) / fy ≤
+          ((noiseDensR 1 1 (1 : Matrix (Fin 1) (Fin 1) ℝ) Matrix.PosDef.one
+              (1 : Matrix (Fin 1) (Fin 1) ℝ) y h * fK h) / fy) * h 0 := by
+        intro h
+        have hn_nn : 0 ≤ noiseDensR 1 1 (1 : Matrix (Fin 1) (Fin 1) ℝ) Matrix.PosDef.one
+            (1 : Matrix (Fin 1) (Fin 1) ℝ) y h := by rw [noiseDensR1_eq]; positivity
+        have h1 : -fh h ≤ fh h * h 0 := by
+          by_cases hh : h ∈ {x : EuclideanSpace ℝ (Fin 1) | -1 ≤ x 0 ∧ x 0 ≤ -1 + 1}
+          · have : fh h = 1 := Set.indicator_of_mem hh _
+            rw [this]; linarith [hh.1]
+          · have : fh h = 0 := Set.indicator_of_notMem hh _
+            simp [this]
+        have h2 : cK K * shiftIntervalPDF (cK K) h ≤ shiftIntervalPDF (cK K) h * h 0 := by
+          by_cases hh : h ∈ {x : EuclideanSpace ℝ (Fin 1) | cK K ≤ x 0 ∧ x 0 ≤ cK K + 1}
+          · have : shiftIntervalPDF (cK K) h = 1 := Set.indicator_of_mem hh _
+            rw [this]; linarith [hh.1]
+          · have : shiftIntervalPDF (cK K) h = 0 := Set.indicator_of_notMem hh _
+            simp [this]
+        have hnum : cK K * (wK K * (noiseDensR 1 1 (1 : Matrix (Fin 1) (Fin 1) ℝ) Matrix.PosDef.one
+              (1 : Matrix (Fin 1) (Fin 1) ℝ) y h * shiftIntervalPDF (cK K) h)) -
+            (1 - wK K) * (noiseDensR 1 1 (1 : Matrix (Fin 1) (Fin 1) ℝ) Matrix.PosDef.one
+              (1 : Matrix (Fin 1) (Fin 1) ℝ) y h * fh h) ≤
+            (noiseDensR 1 1 (1 : Matrix (Fin 1) (Fin 1) ℝ) Matrix.PosDef.one
+              (1 : Matrix (Fin 1) (Fin 1) ℝ) y h * fK h) * h 0 := by
+          have hw0 := (hwK_pos K).le
+          have hw1 := sub_nonneg.mpr (hwK_le K)
+          dsimp [fK, fhK, mixShiftPDF, fh] at *
+          nlinarith [mul_le_mul_of_nonneg_left h1 (mul_nonneg hw1 hn_nn),
+            mul_le_mul_of_nonneg_left h2 (mul_nonneg hw0 hn_nn)]
+        calc _ ≤ ((noiseDensR 1 1 (1 : Matrix (Fin 1) (Fin 1) ℝ) Matrix.PosDef.one
+                (1 : Matrix (Fin 1) (Fin 1) ℝ) y h * fK h) * h 0) / fy :=
+              div_le_div_of_nonneg_right hnum hfy_pos.le
+          _ = ((noiseDensR 1 1 (1 : Matrix (Fin 1) (Fin 1) ℝ) Matrix.PosDef.one
+                (1 : Matrix (Fin 1) (Fin 1) ℝ) y h * fK h) / fy) * h 0 := by ring
+      have hint_rhs : Integrable (fun h : EuclideanSpace ℝ (Fin 1) =>
+          ((noiseDensR 1 1 (1 : Matrix (Fin 1) (Fin 1) ℝ) Matrix.PosDef.one
+              (1 : Matrix (Fin 1) (Fin 1) ℝ) y h * fK h) / fy) * h 0) volume :=
+        (EuclideanSpace.proj (𝕜 := ℝ) (0 : Fin 1)).integrable_comp hInt_cme
+      have hmono := integral_mono hlow_int hint_rhs hpt
+      rw [hlow_val] at hmono
+      have hdrop : (1 - wK K) * I₁ / fy ≤ I₁ / fy := by
+        apply div_le_div_of_nonneg_right _ hfy_pos.le
+        nlinarith [hwK_pos K, hI₁_nn]
+      nlinarith [hc_ge]
+    -- Show `(cK K + 1) * (I₁ / fy) ≤ 1` using `exp(u) ≥ u^2 / 2`.
+    have hratio_le : (cK K + 1) * (I₁ / fy) ≤ 1 := by
+      have h1 : I₁ / fy ≤
+          (c₀ * Real.exp (-(cK K ^ 2 / 2))) / (wK K * (c₀ * Real.exp (-(1 / 2 : ℝ)))) :=
+        div_le_div₀ (by positivity) hI₁_le (by positivity) hfy_ge
+      have hsimp :
+          (c₀ * Real.exp (-(cK K ^ 2 / 2))) / (wK K * (c₀ * Real.exp (-(1 / 2 : ℝ)))) =
+            cK K ^ 2 * Real.exp (-((cK K ^ 2 - 1) / 2)) := by
+        have hw : wK K = (cK K ^ 2)⁻¹ := by dsimp [wK, cK]; rw [one_div]
+        rw [hw]
+        have hc0ne : c₀ ≠ 0 := hc₀_pos.ne'
+        have hcne : cK K ≠ 0 := by linarith
+        have hexp_eq : Real.exp (-(cK K ^ 2 / 2)) / Real.exp (-(1 / 2 : ℝ)) =
+            Real.exp (-((cK K ^ 2 - 1) / 2)) := by
+          rw [← Real.exp_sub]; congr 1; ring
+        calc (c₀ * Real.exp (-(cK K ^ 2 / 2))) /
+              ((cK K ^ 2)⁻¹ * (c₀ * Real.exp (-(1 / 2 : ℝ))))
+            = cK K ^ 2 * (Real.exp (-(cK K ^ 2 / 2)) / Real.exp (-(1 / 2 : ℝ))) := by
+              field_simp [hc0ne, hcne]
+          _ = cK K ^ 2 * Real.exp (-((cK K ^ 2 - 1) / 2)) := by rw [hexp_eq]
+      let u : ℝ := (cK K ^ 2 - 1) / 2
+      have hu_nn : 0 ≤ u := by dsimp [u]; nlinarith [hc_ge]
+      have hexp_lb : u ^ 2 / 2 ≤ Real.exp u := by
+        have hsum := Real.sum_le_exp_of_nonneg hu_nn 3
+        simp only [Finset.sum_range_succ, Finset.range_zero, Finset.sum_empty,
+          Nat.factorial, pow_zero, pow_one, Nat.cast_one, Nat.cast_mul] at hsum
+        linarith
+      have hpoly : (cK K + 1) * cK K ^ 2 ≤ u ^ 2 / 2 := by
+        dsimp [u]
+        nlinarith [hc_ge]
+      have hprod : (cK K + 1) * (cK K ^ 2 * Real.exp (-u)) ≤ 1 := by
+        rw [Real.exp_neg, ← mul_assoc]
+        calc (cK K + 1) * cK K ^ 2 * (Real.exp u)⁻¹
+            ≤ (u ^ 2 / 2) * (Real.exp u)⁻¹ := by gcongr
+          _ ≤ Real.exp u * (Real.exp u)⁻¹ := by gcongr
+          _ = 1 := mul_inv_cancel₀ (Real.exp_pos u).ne'
+      calc (cK K + 1) * (I₁ / fy)
+          ≤ (cK K + 1) * (cK K ^ 2 * Real.exp (-u)) := by
+            rw [← hsimp]
+            exact mul_le_mul_of_nonneg_left h1 (by linarith)
+        _ ≤ 1 := hprod
+    have hcme_ge_one : 1 ≤
+        (cmeR 1 1 (1 : Matrix (Fin 1) (Fin 1) ℝ) Matrix.PosDef.one
+          (1 : Matrix (Fin 1) (Fin 1) ℝ) fK y) 0 := by
+      linarith [hcme_coord_ge, hratio_le]
+    have hclip_eq : (ballClip 1
+        (cmeR 1 1 (1 : Matrix (Fin 1) (Fin 1) ℝ) Matrix.PosDef.one
+          (1 : Matrix (Fin 1) (Fin 1) ℝ) fK y)) 0 = 1 :=
+      ballClip1_coord_eq_one hcme_ge_one
+    have hfh_le : (cmeR 1 1 (1 : Matrix (Fin 1) (Fin 1) ℝ) Matrix.PosDef.one
+        (1 : Matrix (Fin 1) (Fin 1) ℝ) fh y) 0 ≤ 0 :=
+      cmeR_shiftNegOne_coord_nonpos y
+    have hnorm_ge : 1 ≤
+        dist (cmeR 1 1 (1 : Matrix (Fin 1) (Fin 1) ℝ) Matrix.PosDef.one
+            (1 : Matrix (Fin 1) (Fin 1) ℝ) fh y)
+          (ballClip 1 (cmeR 1 1 (1 : Matrix (Fin 1) (Fin 1) ℝ) Matrix.PosDef.one
+            (1 : Matrix (Fin 1) (Fin 1) ℝ) fK y)) := by
+      rw [dist_eq_norm]
+      have hcoord := PiLp.norm_apply_le
+        (cmeR 1 1 (1 : Matrix (Fin 1) (Fin 1) ℝ) Matrix.PosDef.one
+            (1 : Matrix (Fin 1) (Fin 1) ℝ) fh y -
+          ballClip 1 (cmeR 1 1 (1 : Matrix (Fin 1) (Fin 1) ℝ) Matrix.PosDef.one
+            (1 : Matrix (Fin 1) (Fin 1) ℝ) fK y)) 0
+      simp only [PiLp.sub_apply, hclip_eq, Real.norm_eq_abs] at hcoord
+      have : 1 ≤ |(cmeR 1 1 (1 : Matrix (Fin 1) (Fin 1) ℝ) Matrix.PosDef.one
+          (1 : Matrix (Fin 1) (Fin 1) ℝ) fh y) 0 - 1| := by
+        rw [abs_of_nonpos (by linarith)]; linarith
+      linarith
+    linarith
+
+/-- **Counterexample: plain `L¹` convergence is not enough for the clipped CME** (when `ker A ≠ 0`).
+For `m = n = 1`, `S = 1`, `A = 0`, `R = 1`, with compactly supported prior `f_H = 1_{[-1, 0]}`
+(supported in `closedBall 0 1`) and `f_K = (1 - 1/(K+1)) f_H + (1/(K+1)) 1_{[2(K+1), 2(K+1)+1]}`,
+`f_K → f_H` in plain `L¹`. Yet because `A = 0`, the CME equals the constant prior mean:
+`ĥ(y) = -1/2` while `ĥ^(K)(y) = 3/2 + 1/(K+1) ≥ 1`, so `clip₁(ĥ^(K)(y)) = 1` for every `K` and
+every `y`. Thus locally uniform, `L¹`, `L²`, and MSE convergence all fail simultaneously. -/
+public theorem plain_L1_not_enough_for_clipped_cme :
+    ∃ (fh : EuclideanSpace ℝ (Fin 1) → ℝ) (fhK : ℕ → EuclideanSpace ℝ (Fin 1) → ℝ),
+      IsPdf fh ∧
+      (∀ h, 1 < ‖h‖ → fh h = 0) ∧
+      (∀ K, IsPdf (fhK K)) ∧
+      Tendsto (fun K => ∫ h : EuclideanSpace ℝ (Fin 1), |fh h - fhK K h| ∂volume)
+        atTop (nhds 0) ∧
+      (∀ r : ℝ, 0 < r →
+        ¬ Tendsto
+          (fun K =>
+            ⨆ y ∈ Metric.closedBall (0 : EuclideanSpace ℝ (Fin 1)) r,
+              ENNReal.ofReal
+                ‖cmeR 1 1 (1 : Matrix (Fin 1) (Fin 1) ℝ) Matrix.PosDef.one
+                    (0 : Matrix (Fin 1) (Fin 1) ℝ) fh y -
+                  ballClip 1 (cmeR 1 1 (1 : Matrix (Fin 1) (Fin 1) ℝ) Matrix.PosDef.one
+                    (0 : Matrix (Fin 1) (Fin 1) ℝ) (fhK K) y)‖)
+          atTop (nhds 0)) ∧
+      (¬ Tendsto
+        (fun K => ∫ y : EuclideanSpace ℝ (Fin 1),
+          ‖ballClip 1 (cmeR 1 1 (1 : Matrix (Fin 1) (Fin 1) ℝ) Matrix.PosDef.one
+              (0 : Matrix (Fin 1) (Fin 1) ℝ) (fhK K) y) -
+            cmeR 1 1 (1 : Matrix (Fin 1) (Fin 1) ℝ) Matrix.PosDef.one
+              (0 : Matrix (Fin 1) (Fin 1) ℝ) fh y‖
+          ∂(obsLaw 1 1 (1 : Matrix (Fin 1) (Fin 1) ℝ) Matrix.PosDef.one
+              (0 : Matrix (Fin 1) (Fin 1) ℝ) fh))
+        atTop (nhds 0)) ∧
+      (¬ Tendsto
+        (fun K => ∫ y : EuclideanSpace ℝ (Fin 1),
+          ‖ballClip 1 (cmeR 1 1 (1 : Matrix (Fin 1) (Fin 1) ℝ) Matrix.PosDef.one
+              (0 : Matrix (Fin 1) (Fin 1) ℝ) (fhK K) y) -
+            cmeR 1 1 (1 : Matrix (Fin 1) (Fin 1) ℝ) Matrix.PosDef.one
+              (0 : Matrix (Fin 1) (Fin 1) ℝ) fh y‖ ^ 2
+          ∂(obsLaw 1 1 (1 : Matrix (Fin 1) (Fin 1) ℝ) Matrix.PosDef.one
+              (0 : Matrix (Fin 1) (Fin 1) ℝ) fh))
+        atTop (nhds 0)) := by
+  let fh : EuclideanSpace ℝ (Fin 1) → ℝ := shiftIntervalPDF (-1)
+  let wK : ℕ → ℝ := fun K => 1 / ((K : ℝ) + 1)
+  let cK : ℕ → ℝ := fun K => 2 * ((K : ℝ) + 1)
+  let fhK : ℕ → EuclideanSpace ℝ (Fin 1) → ℝ := fun K => mixShiftPDF (wK K) (cK K)
+  have hwK_pos : ∀ K, 0 < wK K := fun K => by dsimp [wK]; positivity
+  have hwK_le : ∀ K, wK K ≤ 1 := fun K => by
+    dsimp [wK]; rw [div_le_one (by positivity)]; linarith [Nat.cast_nonneg (α := ℝ) K]
+  have hfh_pdf : IsPdf fh := isPdf_shiftIntervalPDF (-1)
+  have hfhK_pdf : ∀ K, IsPdf (fhK K) := fun K => isPdf_mixShiftPDF (hwK_pos K).le (hwK_le K)
+  have hfh_supp : ∀ h : EuclideanSpace ℝ (Fin 1), 1 < ‖h‖ → fh h = 0 := by
+    intro h hh
+    apply Set.indicator_of_notMem
+    intro hmem
+    have hnorm : ‖h‖ = |h 0| := by rw [EuclideanSpace.norm_eq]; simp [Real.sqrt_sq_eq_abs]
+    rw [hnorm] at hh
+    have : |h 0| ≤ 1 := by rw [abs_le]; constructor <;> linarith [hmem.1, hmem.2]
+    linarith
+  -- Plain L¹ error is bounded by `2 / (K + 1) → 0`.
+  have hL1_tend : Tendsto (fun K => ∫ h : EuclideanSpace ℝ (Fin 1), |fh h - fhK K h| ∂volume)
+      atTop (nhds 0) := by
+    refine squeeze_zero (fun K => integral_nonneg fun _ => abs_nonneg _) (fun K => ?_)
+      (show Tendsto (fun K : ℕ => 2 / ((K : ℝ) + 1)) atTop (nhds 0) by
+        simpa [div_eq_mul_inv] using
+          (tendsto_const_nhds (x := (2 : ℝ))).mul tendsto_one_div_add_atTop_nhds_zero_nat)
+    have hdom_int : Integrable (fun h : EuclideanSpace ℝ (Fin 1) =>
+        wK K * (fh h + shiftIntervalPDF (cK K) h)) volume :=
+      ((integrable_of_isPdf hfh_pdf).add
+        (integrable_of_isPdf (isPdf_shiftIntervalPDF (cK K)))).const_mul (wK K)
+    have hpt : ∀ h, |fh h - fhK K h| ≤ wK K * (fh h + shiftIntervalPDF (cK K) h) := by
+      intro h
+      have hdiff : fh h - fhK K h = wK K * (fh h - shiftIntervalPDF (cK K) h) := by
+        dsimp [fhK, mixShiftPDF, fh]; ring
+      rw [hdiff, abs_mul, abs_of_pos (hwK_pos K)]
+      apply mul_le_mul_of_nonneg_left _ (hwK_pos K).le
+      rw [abs_le]
+      constructor <;> linarith [shiftIntervalPDF_nonneg (-1) h, shiftIntervalPDF_nonneg (cK K) h]
+    have hmeas : AEStronglyMeasurable (fun h => |fh h - fhK K h|) volume := by
+      have hm1 : Measurable fh := measurable_shiftIntervalPDF (-1)
+      have hm2 : Measurable (fhK K) :=
+        (measurable_const.mul hm1).add (measurable_const.mul (measurable_shiftIntervalPDF (cK K)))
+      exact (continuous_abs.measurable.comp (hm1.sub hm2)).aestronglyMeasurable
+    have hInt : Integrable (fun h => |fh h - fhK K h|) volume :=
+      hdom_int.mono' hmeas (Filter.Eventually.of_forall fun h => by
+        rw [Real.norm_of_nonneg (abs_nonneg _)]; exact hpt h)
+    calc ∫ h, |fh h - fhK K h| ∂volume
+        ≤ ∫ h, wK K * (fh h + shiftIntervalPDF (cK K) h) ∂volume :=
+          integral_mono hInt hdom_int hpt
+      _ = wK K * ((∫ h, fh h ∂volume) + ∫ h, shiftIntervalPDF (cK K) h ∂volume) := by
+          rw [integral_const_mul,
+            integral_add (integrable_of_isPdf hfh_pdf)
+              (integrable_of_isPdf (isPdf_shiftIntervalPDF (cK K)))]
+      _ = 2 / ((K : ℝ) + 1) := by
+          rw [hfh_pdf.2, (isPdf_shiftIntervalPDF (cK K)).2]; dsimp [wK]; ring
+  -- Pointwise lower bound: for every `K` and every `y`, `‖clip₁(ĥ^(K)(y)) - ĥ(y)‖ ≥ 1`.
+  have hpt_lb : ∀ (K : ℕ) (y : EuclideanSpace ℝ (Fin 1)),
+      1 ≤ ‖ballClip 1 (cmeR 1 1 (1 : Matrix (Fin 1) (Fin 1) ℝ) Matrix.PosDef.one
+              (0 : Matrix (Fin 1) (Fin 1) ℝ) (fhK K) y) -
+            cmeR 1 1 (1 : Matrix (Fin 1) (Fin 1) ℝ) Matrix.PosDef.one
+              (0 : Matrix (Fin 1) (Fin 1) ℝ) fh y‖ := by
+    intro K y
+    have hfh_coord : (cmeR 1 1 (1 : Matrix (Fin 1) (Fin 1) ℝ) Matrix.PosDef.one
+        (0 : Matrix (Fin 1) (Fin 1) ℝ) fh y) 0 = -(1 / 2 : ℝ) := by
+      change (cme 1 (1 : Matrix (Fin 1) (Fin 1) ℝ) Matrix.PosDef.one
+        (0 : Matrix (Fin 1) (Fin 1) ℝ) fh y) 0 = -(1 / 2 : ℝ)
+      rw [cme_zero_matrix fh hfh_pdf y]
+      have hint : Integrable (fun h : EuclideanSpace ℝ (Fin 1) => fh h • h) volume :=
+        (integrable_norm_mul_shiftIntervalPDF (-1)).mono'
+          ((measurable_shiftIntervalPDF (-1)).smul measurable_id).aestronglyMeasurable
+          (Filter.Eventually.of_forall fun h => by
+            rw [norm_smul, Real.norm_of_nonneg (hfh_pdf.1 h), mul_comm])
+      have hcomm :
+          (∫ h : EuclideanSpace ℝ (Fin 1), fh h • h ∂volume) 0 =
+            ∫ h : EuclideanSpace ℝ (Fin 1), (fh h • h) 0 ∂volume :=
+        ((EuclideanSpace.proj (𝕜 := ℝ) (0 : Fin 1)).integral_comp_comm hint).symm
+      rw [hcomm]
+      change ∫ h, shiftIntervalPDF (-1) h * h 0 ∂volume = -(1 / 2 : ℝ)
+      rw [integral_coord_mul_shiftIntervalPDF (-1)]
+      norm_num
+    have hfhK_coord : 1 ≤ (cmeR 1 1 (1 : Matrix (Fin 1) (Fin 1) ℝ) Matrix.PosDef.one
+        (0 : Matrix (Fin 1) (Fin 1) ℝ) (fhK K) y) 0 := by
+      change 1 ≤ (cme 1 (1 : Matrix (Fin 1) (Fin 1) ℝ) Matrix.PosDef.one
+        (0 : Matrix (Fin 1) (Fin 1) ℝ) (fhK K) y) 0
+      rw [cme_zero_matrix (fhK K) (hfhK_pdf K) y]
+      have hint1 : Integrable (fun h : EuclideanSpace ℝ (Fin 1) => fh h • h) volume :=
+        (integrable_norm_mul_shiftIntervalPDF (-1)).mono'
+          ((measurable_shiftIntervalPDF (-1)).smul measurable_id).aestronglyMeasurable
+          (Filter.Eventually.of_forall fun h => by
+            rw [norm_smul, Real.norm_of_nonneg (hfh_pdf.1 h), mul_comm])
+      have hint2 : Integrable (fun h : EuclideanSpace ℝ (Fin 1) =>
+          shiftIntervalPDF (cK K) h • h) volume :=
+        (integrable_norm_mul_shiftIntervalPDF (cK K)).mono'
+          ((measurable_shiftIntervalPDF (cK K)).smul measurable_id).aestronglyMeasurable
+          (Filter.Eventually.of_forall fun h => by
+            rw [norm_smul, Real.norm_of_nonneg (shiftIntervalPDF_nonneg (cK K) h), mul_comm])
+      have hint : Integrable (fun h : EuclideanSpace ℝ (Fin 1) => fhK K h • h) volume := by
+        have heq : (fun h => fhK K h • h) =
+            fun h => (1 - wK K) • (fh h • h) + wK K • (shiftIntervalPDF (cK K) h • h) := by
+          funext h; dsimp [fhK, mixShiftPDF, fh]; rw [add_smul, mul_smul, mul_smul]
+        rw [heq]
+        exact (hint1.smul (1 - wK K)).add (hint2.smul (wK K))
+      have hcomm :
+          (∫ h : EuclideanSpace ℝ (Fin 1), fhK K h • h ∂volume) 0 =
+            ∫ h : EuclideanSpace ℝ (Fin 1), (fhK K h • h) 0 ∂volume :=
+        ((EuclideanSpace.proj (𝕜 := ℝ) (0 : Fin 1)).integral_comp_comm hint).symm
+      rw [hcomm]
+      have hsplit : (fun h : EuclideanSpace ℝ (Fin 1) => (fhK K h • h) 0) =
+          fun h => (1 - wK K) * (shiftIntervalPDF (-1) h * h 0) +
+            wK K * (shiftIntervalPDF (cK K) h * h 0) := by
+        funext h; dsimp [fhK, mixShiftPDF, fh]; simp [add_mul, mul_assoc]
+      have hInt_p1 : Integrable (fun h : EuclideanSpace ℝ (Fin 1) =>
+          shiftIntervalPDF (-1) h * h 0) volume := by
+        have h := (EuclideanSpace.proj (𝕜 := ℝ) (0 : Fin 1)).integrable_comp hint1
+        refine h.congr (Filter.Eventually.of_forall fun h => by simp [fh])
+      have hInt_p2 : Integrable (fun h : EuclideanSpace ℝ (Fin 1) =>
+          shiftIntervalPDF (cK K) h * h 0) volume := by
+        have h := (EuclideanSpace.proj (𝕜 := ℝ) (0 : Fin 1)).integrable_comp hint2
+        refine h.congr (Filter.Eventually.of_forall fun h => by simp)
+      change ∫ h, (fhK K h • h) 0 ∂volume ≥ 1
+      rw [hsplit, integral_add (hInt_p1.const_mul _) (hInt_p2.const_mul _),
+        integral_const_mul, integral_const_mul,
+        integral_coord_mul_shiftIntervalPDF (-1),
+        integral_coord_mul_shiftIntervalPDF (cK K)]
+      dsimp [wK, cK]
+      have hpos : (0 : ℝ) < (K : ℝ) + 1 := by positivity
+      have hval : (1 - 1 / ((K : ℝ) + 1)) * (-1 + 1 / 2) +
+          1 / ((K : ℝ) + 1) * (2 * ((K : ℝ) + 1) + 1 / 2) = 3 / 2 + 1 / ((K : ℝ) + 1) := by
+        field_simp
+        ring
+      rw [hval]
+      linarith [show (0 : ℝ) < 1 / ((K : ℝ) + 1) by positivity]
+    have hclip_eq : (ballClip 1 (cmeR 1 1 (1 : Matrix (Fin 1) (Fin 1) ℝ) Matrix.PosDef.one
+        (0 : Matrix (Fin 1) (Fin 1) ℝ) (fhK K) y)) 0 = 1 :=
+      ballClip1_coord_eq_one hfhK_coord
+    have hcoord := PiLp.norm_apply_le
+      (ballClip 1 (cmeR 1 1 (1 : Matrix (Fin 1) (Fin 1) ℝ) Matrix.PosDef.one
+          (0 : Matrix (Fin 1) (Fin 1) ℝ) (fhK K) y) -
+        cmeR 1 1 (1 : Matrix (Fin 1) (Fin 1) ℝ) Matrix.PosDef.one
+          (0 : Matrix (Fin 1) (Fin 1) ℝ) fh y) 0
+    simp only [PiLp.sub_apply, hclip_eq, hfh_coord, Real.norm_eq_abs] at hcoord
+    norm_num at hcoord
+    linarith
+  have hobs_prob : obsLaw 1 1 (1 : Matrix (Fin 1) (Fin 1) ℝ) Matrix.PosDef.one
+      (0 : Matrix (Fin 1) (Fin 1) ℝ) fh Set.univ = 1 := by
+    have h := isProbabilityMeasure_obsLaw 1 1 (1 : Matrix (Fin 1) (Fin 1) ℝ) Matrix.PosDef.one
+      (0 : Matrix (Fin 1) (Fin 1) ℝ) fh hfh_pdf
+    exact h.measure_univ
+  refine ⟨fh, fhK, hfh_pdf, hfh_supp, hfhK_pdf, hL1_tend, ?_, ?_, ?_⟩
+  · -- Not locally uniform.
+    intro r hr htend
+    have hge : ∀ K,
+        (1 : ℝ≥0∞) ≤
+          ⨆ y ∈ Metric.closedBall (0 : EuclideanSpace ℝ (Fin 1)) r,
+            ENNReal.ofReal
+              ‖cmeR 1 1 (1 : Matrix (Fin 1) (Fin 1) ℝ) Matrix.PosDef.one
+                  (0 : Matrix (Fin 1) (Fin 1) ℝ) fh y -
+                ballClip 1 (cmeR 1 1 (1 : Matrix (Fin 1) (Fin 1) ℝ) Matrix.PosDef.one
+                  (0 : Matrix (Fin 1) (Fin 1) ℝ) (fhK K) y)‖ := by
+      intro K
+      have h0_mem : (0 : EuclideanSpace ℝ (Fin 1)) ∈ Metric.closedBall 0 r :=
+        Metric.mem_closedBall_self hr.le
+      calc (1 : ℝ≥0∞)
+          = ENNReal.ofReal 1 := by simp
+        _ ≤ ENNReal.ofReal
+              ‖cmeR 1 1 (1 : Matrix (Fin 1) (Fin 1) ℝ) Matrix.PosDef.one
+                  (0 : Matrix (Fin 1) (Fin 1) ℝ) fh 0 -
+                ballClip 1 (cmeR 1 1 (1 : Matrix (Fin 1) (Fin 1) ℝ) Matrix.PosDef.one
+                  (0 : Matrix (Fin 1) (Fin 1) ℝ) (fhK K) 0)‖ := by
+            apply ENNReal.ofReal_le_ofReal
+            rw [norm_sub_rev]
+            exact hpt_lb K 0
+        _ ≤ _ := le_biSup (f := fun y => ENNReal.ofReal
+              ‖cmeR 1 1 (1 : Matrix (Fin 1) (Fin 1) ℝ) Matrix.PosDef.one
+                  (0 : Matrix (Fin 1) (Fin 1) ℝ) fh y -
+                ballClip 1 (cmeR 1 1 (1 : Matrix (Fin 1) (Fin 1) ℝ) Matrix.PosDef.one
+                  (0 : Matrix (Fin 1) (Fin 1) ℝ) (fhK K) y)‖) h0_mem
+    have hle : (1 : ℝ≥0∞) ≤ 0 := ge_of_tendsto htend (Filter.Eventually.of_forall hge)
+    simp at hle
+  · -- Not L¹ convergent (constant integrand `≥ 1` over a probability measure).
+    intro htend
+    have hprob := isProbabilityMeasure_obsLaw 1 1 (1 : Matrix (Fin 1) (Fin 1) ℝ) Matrix.PosDef.one
+      (0 : Matrix (Fin 1) (Fin 1) ℝ) fh hfh_pdf
+    have hge : ∀ K, (1 : ℝ) ≤ ∫ y : EuclideanSpace ℝ (Fin 1),
+        ‖ballClip 1 (cmeR 1 1 (1 : Matrix (Fin 1) (Fin 1) ℝ) Matrix.PosDef.one
+            (0 : Matrix (Fin 1) (Fin 1) ℝ) (fhK K) y) -
+          cmeR 1 1 (1 : Matrix (Fin 1) (Fin 1) ℝ) Matrix.PosDef.one
+            (0 : Matrix (Fin 1) (Fin 1) ℝ) fh y‖
+        ∂(obsLaw 1 1 (1 : Matrix (Fin 1) (Fin 1) ℝ) Matrix.PosDef.one
+            (0 : Matrix (Fin 1) (Fin 1) ℝ) fh) := by
+      intro K
+      have hconst : ∀ y,
+          ballClip 1 (cmeR 1 1 (1 : Matrix (Fin 1) (Fin 1) ℝ) Matrix.PosDef.one
+              (0 : Matrix (Fin 1) (Fin 1) ℝ) (fhK K) y) -
+            cmeR 1 1 (1 : Matrix (Fin 1) (Fin 1) ℝ) Matrix.PosDef.one
+              (0 : Matrix (Fin 1) (Fin 1) ℝ) fh y =
+          ballClip 1 (cmeR 1 1 (1 : Matrix (Fin 1) (Fin 1) ℝ) Matrix.PosDef.one
+              (0 : Matrix (Fin 1) (Fin 1) ℝ) (fhK K) 0) -
+            cmeR 1 1 (1 : Matrix (Fin 1) (Fin 1) ℝ) Matrix.PosDef.one
+              (0 : Matrix (Fin 1) (Fin 1) ℝ) fh 0 := by
+        intro y
+        change ballClip 1 (cme 1 _ _ 0 (fhK K) y) - cme 1 _ _ 0 fh y =
+          ballClip 1 (cme 1 _ _ 0 (fhK K) 0) - cme 1 _ _ 0 fh 0
+        rw [cme_zero_matrix (fhK K) (hfhK_pdf K) y, cme_zero_matrix (fhK K) (hfhK_pdf K) 0,
+          cme_zero_matrix fh hfh_pdf y, cme_zero_matrix fh hfh_pdf 0]
+      simp_rw [hconst, integral_const, Measure.real, hobs_prob, ENNReal.toReal_one, one_smul]
+      exact hpt_lb K 0
+    have hle : (1 : ℝ) ≤ 0 := ge_of_tendsto htend (Filter.Eventually.of_forall hge)
+    linarith
+  · -- Not L² convergent (constant integrand `≥ 1` over a probability measure).
+    intro htend
+    have hge : ∀ K, (1 : ℝ) ≤ ∫ y : EuclideanSpace ℝ (Fin 1),
+        ‖ballClip 1 (cmeR 1 1 (1 : Matrix (Fin 1) (Fin 1) ℝ) Matrix.PosDef.one
+            (0 : Matrix (Fin 1) (Fin 1) ℝ) (fhK K) y) -
+          cmeR 1 1 (1 : Matrix (Fin 1) (Fin 1) ℝ) Matrix.PosDef.one
+            (0 : Matrix (Fin 1) (Fin 1) ℝ) fh y‖ ^ 2
+        ∂(obsLaw 1 1 (1 : Matrix (Fin 1) (Fin 1) ℝ) Matrix.PosDef.one
+            (0 : Matrix (Fin 1) (Fin 1) ℝ) fh) := by
+      intro K
+      have hconst : ∀ y,
+          ballClip 1 (cmeR 1 1 (1 : Matrix (Fin 1) (Fin 1) ℝ) Matrix.PosDef.one
+              (0 : Matrix (Fin 1) (Fin 1) ℝ) (fhK K) y) -
+            cmeR 1 1 (1 : Matrix (Fin 1) (Fin 1) ℝ) Matrix.PosDef.one
+              (0 : Matrix (Fin 1) (Fin 1) ℝ) fh y =
+          ballClip 1 (cmeR 1 1 (1 : Matrix (Fin 1) (Fin 1) ℝ) Matrix.PosDef.one
+              (0 : Matrix (Fin 1) (Fin 1) ℝ) (fhK K) 0) -
+            cmeR 1 1 (1 : Matrix (Fin 1) (Fin 1) ℝ) Matrix.PosDef.one
+              (0 : Matrix (Fin 1) (Fin 1) ℝ) fh 0 := by
+        intro y
+        change ballClip 1 (cme 1 _ _ 0 (fhK K) y) - cme 1 _ _ 0 fh y =
+          ballClip 1 (cme 1 _ _ 0 (fhK K) 0) - cme 1 _ _ 0 fh 0
+        rw [cme_zero_matrix (fhK K) (hfhK_pdf K) y, cme_zero_matrix (fhK K) (hfhK_pdf K) 0,
+          cme_zero_matrix fh hfh_pdf y, cme_zero_matrix fh hfh_pdf 0]
+      simp_rw [hconst, integral_const, Measure.real, hobs_prob, ENNReal.toReal_one, one_smul]
+      nlinarith [hpt_lb K 0]
+    have hle : (1 : ℝ) ≤ 0 := ge_of_tendsto htend (Filter.Eventually.of_forall hge)
+    linarith
+
+end ClippedCMELimitations

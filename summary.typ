@@ -235,6 +235,8 @@ When $ker A != {0}$, full-vector $L^1$ and $L^2$ convergence fail in general (@t
   $
 ] <thm:clipped-cme-uniform-balls-R>
 
+Locally uniform convergence cannot in general be strengthened to global uniform convergence (see @thm:no-global-uniform-clipped-cme), and weighted $L^1$ convergence cannot in general be weakened to plain $L^1$ convergence (see @thm:plain-L1-not-enough-for-clipped-cme).
+
 #theorem[Full-vector $L^1$ clipped CME convergence #lean("clipped_cme_L1_R")][
   Under the hypotheses of @thm:clipped-cme-uniform-balls-R, with the expectation as in @def:obsLaw,
   $
@@ -242,12 +244,16 @@ When $ker A != {0}$, full-vector $L^1$ and $L^2$ convergence fail in general (@t
   $
 ] <thm:clipped-cme-L1-R>
 
+Weighted $L^1$ convergence cannot in general be weakened to plain $L^1$ convergence; see @thm:plain-L1-not-enough-for-clipped-cme.
+
 #theorem[Full-vector $L^2$ clipped CME convergence #lean("clipped_cme_L2_R")][
   Under the hypotheses of @thm:clipped-cme-uniform-balls-R, with the expectation as in @def:obsLaw,
   $
     lim_(K -> oo) EE[norm(op("clip")_R (hat(h)^((K))(Y)) - hat(h)(Y))^2] = 0.
   $
 ] <thm:clipped-cme-L2-R>
+
+Weighted $L^1$ convergence cannot in general be weakened to plain $L^1$ convergence; see @thm:plain-L1-not-enough-for-clipped-cme.
 
 #theorem[Asymptotic MSE optimality of clipped CME #lean("clipped_cme_mse_R")][
   Under the hypotheses of @thm:clipped-cme-uniform-balls-R, with the expectation as in @def:jointLaw,
@@ -323,6 +329,26 @@ When $ker A != {0}$, full-vector $L^1$ and $L^2$ convergence fail in general (@t
     lim_(K -> oo) integral_(RR) |h|^2 f_H^((K))(h) thin dif h = oo.
   $
 ] <thm:weighted-L1-not-bounded-second-moment>
+
+#theorem[No global uniform convergence for the clipped CME #lean("no_global_uniform_clipped_cme")][
+  Locally uniform convergence in @thm:clipped-cme-uniform-balls-R cannot in general be strengthened to global uniform convergence on $RR^m$, even for compactly supported priors with clipping. Specifically, consider the observation model of @def:obsModel with $m = n = 1$, $S = 1$, $A = 1$, and $R = 1$. Let $f_H = bold(1)_([-1, 0])$ (#lean("shiftIntervalPDF")), which is a PDF supported in ${h in RR : |h| <= 1}$, and define for each $K in NN$
+  $
+    f_H^((K))(h) = (1 - w_K) f_H (h) + w_K thin bold(1)_([c_K, c_K + 1])(h)
+  $
+  (#lean("mixShiftPDF")), where $w_K = 1 / (K + 1)^2$ and $c_K = K + 1$. Then every $f_H^((K))$ is a PDF and $f_H^((K)) -> f_H$ in weighted $L^1$ (@def:weightedL1), since $integral_(RR) (1 + |h|) |f_H (h) - f_H^((K))(h)| thin dif h <= 5 / (K + 1) -> 0$. Yet for all $y in RR$ we have $hat(h)(y) <= 0$, whereas at $y = c_K$ for all $K >= 16$ the Gaussian likelihood of $f_H$ decays exponentially while $w_K$ decays only polynomially, forcing $hat(h)^((K))(c_K) >= 1$ and hence $op("clip")_1 (hat(h)^((K))(c_K)) = 1$. Thus $|hat(h)(c_K) - op("clip")_1 (hat(h)^((K))(c_K))| >= 1$, so $op("clip")_1 compose hat(h)^((K))$ does not converge uniformly to $hat(h)$ on $RR$.
+] <thm:no-global-uniform-clipped-cme>
+
+#theorem[Plain $L^1$ convergence is insufficient for the clipped CME #lean("plain_L1_not_enough_for_clipped_cme")][
+  Weighted $L^1$ convergence in @thm:clipped-cme-uniform-balls-R, @thm:clipped-cme-L1-R, and @thm:clipped-cme-L2-R cannot in general be weakened to plain $L^1$ convergence when $ker A != {0}$. Specifically, consider the observation model of @def:obsModel with $m = n = 1$, $S = 1$, $A = 0$, and $R = 1$. Let $f_H = bold(1)_([-1, 0])$ (#lean("shiftIntervalPDF")), supported in ${h in RR : |h| <= 1}$, and define for each $K in NN$
+  $
+    f_H^((K))(h) = (1 - 1 / (K + 1)) f_H (h) + (1 / (K + 1)) thin bold(1)_([2(K + 1), thin 2(K + 1) + 1])(h)
+  $
+  (#lean("mixShiftPDF")). Then every $f_H^((K))$ is a PDF and $f_H^((K)) -> f_H$ in plain $L^1$ (with error at most $2 / (K + 1) -> 0$). Yet because $A = 0$ the #cme equals the constant prior mean: $hat(h)(y) = -1/2$ while $hat(h)^((K))(y) = 3/2 + 1 / (K + 1) >= 1$, so $op("clip")_1 (hat(h)^((K))(y)) = 1$ for every $K in NN$ and every $y in RR$. Consequently,
+  $
+    norm(op("clip")_1 (hat(h)^((K))(y)) - hat(h)(y)) >= 1
+  $
+  for all $K$ and $y$, so locally uniform, $L^1$, and $L^2$ convergence all fail simultaneously.
+] <thm:plain-L1-not-enough-for-clipped-cme>
 
 #bibliography("refs.bib", style: "ieee")
 
