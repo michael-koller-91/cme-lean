@@ -121,7 +121,18 @@ Throughout, let $n in NN$ and let $norm(dot)$ denote the Euclidean norm on $RR^n
     $
     Thus $lim_(u -> 0) norm(h(dot - u) - h)_(L^1) = 0$. Combined with $norm(u) thin norm(g)_(L^1) -> 0$, this yields $lim_(u -> 0) G_g (u) = 0$.
 
-  + _To be filled in._
+  + For every $u in RR^n$, the triangle inequality $|g(x - u) - g(x)| <= |g(x - u)| + |g(x)|$ gives
+    $
+      G_g (u) <= integral_(RR^n) (1 + norm(x)) thin |g(x - u)| thin dif x + norm(g)_(L^1_w).
+    $
+    Substituting $z = x - u$ in the first integral and using
+    $
+      1 + norm(z + u) <= 1 + norm(z) + norm(u) <= (1 + norm(u))(1 + norm(z))
+    $
+    bounds the first term by $(1 + norm(u)) thin norm(g)_(L^1_w)$. Adding $norm(g)_(L^1_w)$ yields
+    $
+      G_g (u) <= (1 + norm(u)) thin norm(g)_(L^1_w) + norm(g)_(L^1_w) = (2 + norm(u)) thin norm(g)_(L^1_w).
+    $
 ]
 
 #lemma[Truncation to a bounded box][
