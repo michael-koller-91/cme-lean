@@ -189,7 +189,56 @@ Throughout, let $n in NN$ and let $norm(dot)$ denote the Euclidean norm on $RR^n
 ] <lem:gaussian-smoothing>
 
 #proof[
-  _To be filled in._ (Intended proof uses Tonelli's theorem and @lem:weighted-translation-continuity applied to $g$.)
+  Since $psi_sigma$ and $g$ are nonnegative and measurable, the map $(x, u) |-> psi_sigma (u) thin g(x - u)$ is nonnegative and measurable on $RR^n times RR^n$. By Tonelli's theorem, $g_sigma$ is measurable, nonnegative, and satisfies
+  $
+    integral_(RR^n) g_sigma (x) thin dif x
+      = integral_(RR^n) psi_sigma (u) (integral_(RR^n) g(x - u) thin dif x) dif u
+      = integral_(RR^n) psi_sigma (u) thin dif u
+      = 1,
+  $
+  where we used translation invariance of Lebesgue measure and the fact that both $g$ and $psi_sigma$ are PDFs. Hence $g_sigma$ is a measurable PDF (and in particular finite almost everywhere).
+
+  To check $g_sigma in L^1_w (RR^n)$, apply Tonelli's theorem again, substitute $z = x - u$, and use $1 + norm(z + u) <= (1 + norm(u))(1 + norm(z))$:
+  $
+    norm(g_sigma)_(L^1_w)
+      &= integral_(RR^n) psi_sigma (u) (integral_(RR^n) (1 + norm(x)) thin g(x - u) thin dif x) dif u \
+      &= integral_(RR^n) psi_sigma (u) (integral_(RR^n) (1 + norm(z + u)) thin g(z) thin dif z) dif u \
+      &<= (integral_(RR^n) (1 + norm(u)) thin psi_sigma (u) thin dif u) norm(g)_(L^1_w)
+      = norm(psi_sigma)_(L^1_w) thin norm(g)_(L^1_w) < oo.
+  $
+
+  For the convergence, since $integral_(RR^n) psi_sigma (u) thin dif u = 1$, for almost every $x in RR^n$ we may write
+  $
+    g_sigma (x) - g(x) = integral_(RR^n) psi_sigma (u) (g(x - u) - g(x)) thin dif u.
+  $
+  By the triangle inequality for integrals and Tonelli's theorem,
+  $
+    norm(g_sigma - g)_(L^1_w)
+      &<= integral_(RR^n) (1 + norm(x)) (integral_(RR^n) psi_sigma (u) thin |g(x - u) - g(x)| thin dif u) dif x \
+      &= integral_(RR^n) psi_sigma (u) (integral_(RR^n) (1 + norm(x)) thin |g(x - u) - g(x)| thin dif x) dif u \
+      &= integral_(RR^n) psi_sigma (u) thin G_g (u) thin dif u.
+  $
+
+  Fix an arbitrary $epsilon > 0$. By part 1 of @lem:weighted-translation-continuity, there exists $delta > 0$ such that $G_g (u) < epsilon / 2$ for all $u in RR^n$ with $norm(u) < delta$. Splitting the domain into ${norm(u) < delta}$ and ${norm(u) >= delta}$, we obtain
+  $
+    norm(g_sigma - g)_(L^1_w)
+      <= integral_(norm(u) < delta) psi_sigma (u) thin G_g (u) thin dif u
+        + integral_(norm(u) >= delta) psi_sigma (u) thin G_g (u) thin dif u.
+  $
+  The first term is bounded by
+  $
+    integral_(norm(u) < delta) psi_sigma (u) thin G_g (u) thin dif u
+      <= epsilon / 2 integral_(RR^n) psi_sigma (u) thin dif u
+      = epsilon / 2.
+  $
+  For the second term, apply part 2 of @lem:weighted-translation-continuity and substitute $u = sigma v$ (noting that $psi_sigma (sigma v) thin sigma^n = g_(0, C)(v) = psi_1 (v)$). For every $sigma in (0, 1]$, this yields
+  $
+    integral_(norm(u) >= delta) psi_sigma (u) thin G_g (u) thin dif u
+      &<= norm(g)_(L^1_w) integral_(norm(u) >= delta) (2 + norm(u)) thin psi_sigma (u) thin dif u \
+      &= norm(g)_(L^1_w) integral_(norm(v) >= delta slash sigma) (2 + sigma norm(v)) thin psi_1 (v) thin dif v \
+      &<= norm(g)_(L^1_w) integral_(norm(v) >= delta slash sigma) (2 + norm(v)) thin psi_1 (v) thin dif v.
+  $
+  Because $psi_1 in L^1_w (RR^n)$, the integrand $(2 + norm(v)) thin psi_1 (v)$ lies in $L^1 (RR^n)$. Since $delta slash sigma -> oo$ as $sigma -> 0^+$, the indicators $bold(1)_({norm(v) >= delta slash sigma})(v)$ converge pointwise to $0$, so the dominated convergence theorem implies that this tail integral tends to $0$ as $sigma -> 0^+$. Hence there exists $sigma_0 in (0, 1]$ such that the second term is strictly less than $epsilon / 2$ for all $sigma in (0, sigma_0)$. Combining both bounds gives $norm(g_sigma - g)_(L^1_w) < epsilon$ for all $sigma in (0, sigma_0)$, proving $lim_(sigma -> 0^+) norm(g_sigma - g)_(L^1_w) = 0$.
 ]
 
 #lemma[Lattice quantization of a smoothed compactly supported PDF][
