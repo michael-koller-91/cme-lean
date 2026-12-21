@@ -158,6 +158,8 @@ The vanishing-at-infinity assumption cannot be dropped; see @thm:no-uniform-gmm-
   $
 ] <thm:cme-uniform-balls-inv>
 
+Locally uniform convergence cannot in general be strengthened to global uniform convergence; see @thm:no-global-uniform-cme-inv.
+
 = New Results
 
 == Gaussian Mixture Models
@@ -259,6 +261,10 @@ When $ker A != {0}$, full-vector $L^1$ and $L^2$ convergence fail in general (@t
 #theorem[No uniform GMM approximation for continuous PDFs #lean("no_uniform_gmm_approximation_continuous")][
   The vanishing-at-infinity assumption in @thm:gmm-density-uniform cannot be dropped. Specifically, for $n = 1$, there exists a continuous PDF $f_H : RR -> RR$ (#lean("spikePDF"), a sum of disjoint triangular spikes of height $2$ and half-width $2^(-(k+2))$ centered at $k + 1$ for $k in NN$) that does not vanish at infinity, and no sequence of #gmm PDFs $(f_H^((K)))_(K in NN)$ (@def:gmmPDF) converges uniformly to $f_H$ on $RR$, even when the number of components, covariances, weights, and component means vary arbitrarily with $K$.
 ] <thm:no-uniform-gmm-approximation-continuous>
+
+#theorem[No global uniform CME convergence (square case) #lean("no_global_uniform_cme_inv")][
+  Locally uniform convergence in @thm:cme-uniform-balls-inv cannot in general be strengthened to global uniform convergence on $RR^n$. Specifically, consider the observation model of @def:obsModel in the square case $m = n = 1$ with $S = 1$ and $A = 1$ (invertible), and let $f_H = cal(N)(0, 1)$ and $f_H^((K)) = cal(N)(0, v_K)$ with $v_K = 1 + 1 / (K + 1)$. Then $f_H$ and every $f_H^((K))$ are continuous PDFs, and $f_H^((K))$ converges uniformly to $f_H$ on all of $RR$ (indeed, $|f_H (x) - f_H^((K))(x)| <= 2 (2 pi)^(-1/2) (v_K - 1)$ for all $x in RR$), so all hypotheses of @thm:cme-uniform-balls-inv hold. Yet the associated #cme functions satisfy $hat(h)(y) = y / 2$ and $hat(h)^((K))(y) = (v_K / (v_K + 1)) y$, so $hat(h)^((K))$ does not converge uniformly to $hat(h)$ on $RR$.
+] <thm:no-global-uniform-cme-inv>
 
 #theorem[No uniform GMM approximation #lean("no_uniform_gmm_approximation")][
   Weighted $L^1$ convergence in @thm:gmm-density-weighted-L1 cannot in general be strengthened to uniform convergence on $RR^n$. Specifically, for $n = 1$, there exists a measurable PDF $f_H : RR -> RR$ with finite first moment (namely, the indicator function $f_H = bold(1)_[0, 1]$, #lean("unitIntervalPDF")) such that no sequence of #gmm PDFs $(f_H^((K)))_(K in NN)$ (@def:gmmPDF) converges uniformly to $f_H$ on $RR$, even when the number of components, covariances, weights, and component means are allowed to vary arbitrarily with $K$.

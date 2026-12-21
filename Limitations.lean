@@ -25,6 +25,9 @@ do not hold:
    convergence): for `H ~ N(0, v)` and `Y = H + N` with `N ~ N(0, 1)`, the CME is linear,
    `ĥ(y) = (v / (v + 1)) • y`, so two Gaussians with distinct variances differ linearly in `y`
    and their difference is unbounded on `ℝ`.
+
+   The same family also yields `no_global_uniform_cme_inv` for `cme_uniform_balls_inv`, since
+   `N(0, 1 + 1/(K+1))` converges uniformly on all of `ℝ` to `N(0, 1)`.
 -/
 
 open MeasureTheory Matrix Topology Filter ProbabilityTheory
@@ -560,6 +563,170 @@ public theorem no_global_uniform_cme_convergence :
       simp only [y, Fin.sum_univ_one, Real.norm_eq_abs, Real.sqrt_sq_eq_abs,
         abs_div, abs_of_pos (by norm_num : (0 : ℝ) < 2), abs_abs]
       rw [abs_of_pos (show 0 < slope from hslope_pos)]
+    have hnorm_slope : ‖(1 : ℝ) / ((1 : ℝ) + 1) - vK K / (vK K + 1)‖ = slope := by
+      rw [Real.norm_eq_abs, abs_sub_comm, abs_of_pos hslope_pos]
+    rw [hnorm_slope, hnorm_y, mul_div_cancel₀ _ hslope_pos.ne'] at hbd
+    linarith
+
+/-- Elementary uniform bound between `gauss1D 1` and `gauss1D v` for `v ≥ 1`:
+`|gauss1D 1 x - gauss1D v x| ≤ 2 * (2π)^(-1/2) * (v - 1)` for all `x`. -/
+private lemma abs_gauss1D_one_sub_le (v : ℝ) (hv : 1 ≤ v) (x : EuclideanSpace ℝ (Fin 1)) :
+    |gauss1D 1 zero_lt_one x - gauss1D v (by linarith) x| ≤
+      2 * ((2 * Real.pi) ^ ((1 : ℝ) / 2))⁻¹ * (v - 1) := by
+  have hv_pos : 0 < v := by linarith
+  have hpi_pos : 0 < (2 * Real.pi) ^ ((1 : ℝ) / 2) :=
+    Real.rpow_pos_of_pos (by positivity : (0 : ℝ) < 2 * Real.pi) _
+  let c₀ : ℝ := ((2 * Real.pi) ^ ((1 : ℝ) / 2))⁻¹
+  have hc₀_pos : 0 < c₀ := inv_pos.mpr hpi_pos
+  rw [gauss1D_eq 1 zero_lt_one x, gauss1D_eq v hv_pos x]
+  simp only [Real.sqrt_one, mul_one]
+  let t : ℝ := x 0 ^ 2 / (2 * v)
+  have ht_nn : 0 ≤ t := by dsimp [t]; positivity
+  have hvt : x 0 ^ 2 / 2 = v * t := by
+    dsimp [t]
+    field_simp
+  rw [hvt]
+  change |c₀ * Real.exp (-(v * t)) - ((2 * Real.pi) ^ ((1 : ℝ) / 2) * Real.sqrt v)⁻¹ * Real.exp (-t)| ≤
+    2 * c₀ * (v - 1)
+  have hsv_pos : 0 < Real.sqrt v := Real.sqrt_pos.mpr hv_pos
+  have hsv_ge : 1 ≤ Real.sqrt v := by
+    rw [show (1 : ℝ) = Real.sqrt 1 by simp]
+    exact Real.sqrt_le_sqrt hv
+  have hrewrite :
+      c₀ * Real.exp (-(v * t)) - (c₀ * (Real.sqrt v)⁻¹) * Real.exp (-t) =
+        c₀ * ((Real.exp (-(v * t)) - Real.exp (-t)) +
+          (1 - (Real.sqrt v)⁻¹) * Real.exp (-t)) := by ring
+  have hinv : ((2 * Real.pi) ^ ((1 : ℝ) / 2) * Real.sqrt v)⁻¹ = c₀ * (Real.sqrt v)⁻¹ := by
+    dsimp [c₀]; rw [_root_.mul_inv_rev, mul_comm]
+  rw [hinv, hrewrite, abs_mul, abs_of_pos hc₀_pos]
+  -- Term 1: `|exp(-v*t) - exp(-t)| = exp(-t) * (1 - exp(-(v-1)*t)) ≤ v - 1`
+  have hterm1 : |Real.exp (-(v * t)) - Real.exp (-t)| ≤ v - 1 := by
+    have hle : Real.exp (-(v * t)) ≤ Real.exp (-t) :=
+      Real.exp_le_exp.mpr (by nlinarith)
+    rw [abs_of_nonpos (sub_nonpos.mpr hle), neg_sub]
+    have hfact : Real.exp (-t) - Real.exp (-(v * t)) =
+        Real.exp (-t) * (1 - Real.exp (-((v - 1) * t))) := by
+      rw [mul_sub, mul_one, ← Real.exp_add]
+      congr 2; ring
+    rw [hfact]
+    have h1 : 1 - Real.exp (-((v - 1) * t)) ≤ (v - 1) * t := by
+      linarith [Real.add_one_le_exp (-((v - 1) * t))]
+    have h2 : Real.exp (-t) * t ≤ 1 := by
+      have hexp_t : t ≤ Real.exp t := by linarith [Real.add_one_le_exp t]
+      calc Real.exp (-t) * t
+          ≤ Real.exp (-t) * Real.exp t := mul_le_mul_of_nonneg_left hexp_t (Real.exp_pos _).le
+        _ = 1 := by rw [← Real.exp_add, neg_add_cancel, Real.exp_zero]
+    calc Real.exp (-t) * (1 - Real.exp (-((v - 1) * t)))
+        ≤ Real.exp (-t) * ((v - 1) * t) := mul_le_mul_of_nonneg_left h1 (Real.exp_pos _).le
+      _ = (v - 1) * (Real.exp (-t) * t) := by ring
+      _ ≤ (v - 1) * 1 := mul_le_mul_of_nonneg_left h2 (by linarith)
+      _ = v - 1 := mul_one _
+  -- Term 2: `|(1 - (√v)⁻¹) * exp(-t)| ≤ 1 - v⁻¹ ≤ v - 1`
+  have hterm2 : |(1 - (Real.sqrt v)⁻¹) * Real.exp (-t)| ≤ v - 1 := by
+    have hinv_le : (Real.sqrt v)⁻¹ ≤ 1 := inv_le_one_of_one_le₀ hsv_ge
+    have hnn : 0 ≤ (1 - (Real.sqrt v)⁻¹) * Real.exp (-t) :=
+      mul_nonneg (sub_nonneg.mpr hinv_le) (Real.exp_pos _).le
+    rw [abs_of_nonneg hnn]
+    have hexp_le : Real.exp (-t) ≤ 1 := Real.exp_le_one_iff.mpr (by linarith)
+    have hsqrt_le : Real.sqrt v ≤ v := by
+      have hsq : Real.sqrt v * Real.sqrt v = v := Real.mul_self_sqrt hv_pos.le
+      nlinarith
+    have hsub_le : 1 - (Real.sqrt v)⁻¹ ≤ v - 1 := by
+      have h1 : v⁻¹ ≤ (Real.sqrt v)⁻¹ := inv_anti₀ hsv_pos hsqrt_le
+      have h2 : 1 - v⁻¹ = (v - 1) / v := by field_simp
+      have h3 : (v - 1) / v ≤ v - 1 := div_le_self (by linarith) hv
+      linarith
+    calc (1 - (Real.sqrt v)⁻¹) * Real.exp (-t)
+        ≤ (1 - (Real.sqrt v)⁻¹) * 1 := mul_le_mul_of_nonneg_left hexp_le (sub_nonneg.mpr hinv_le)
+      _ = 1 - (Real.sqrt v)⁻¹ := mul_one _
+      _ ≤ v - 1 := hsub_le
+  have hsum :
+      |(Real.exp (-(v * t)) - Real.exp (-t)) + (1 - (Real.sqrt v)⁻¹) * Real.exp (-t)| ≤
+        2 * (v - 1) := by
+    calc |(Real.exp (-(v * t)) - Real.exp (-t)) + (1 - (Real.sqrt v)⁻¹) * Real.exp (-t)|
+        ≤ |Real.exp (-(v * t)) - Real.exp (-t)| +
+            |(1 - (Real.sqrt v)⁻¹) * Real.exp (-t)| := abs_add_le _ _
+      _ ≤ (v - 1) + (v - 1) := add_le_add hterm1 hterm2
+      _ = 2 * (v - 1) := by ring
+  calc c₀ * |(Real.exp (-(v * t)) - Real.exp (-t)) + (1 - (Real.sqrt v)⁻¹) * Real.exp (-t)|
+      ≤ c₀ * (2 * (v - 1)) := mul_le_mul_of_nonneg_left hsum hc₀_pos.le
+    _ = 2 * c₀ * (v - 1) := by ring
+
+/-- **Counterexample to global uniform CME convergence (invertible case)**: for `n = 1`, `S = 1`,
+`A = 1`, with true prior `f = N(0, 1)` and approximating priors `f_K = N(0, 1 + 1/(K+1))`, every
+hypothesis of `cme_uniform_balls_inv` holds (`IsUnit A.det`, `IsPdf`, `Continuous`, and global
+uniform convergence `|f x - f_K x| < ε`), yet the CMEs `cme ... (f_K)` do **not** converge
+uniformly on all of `ℝ` to `cme ... f`. -/
+public theorem no_global_uniform_cme_inv :
+    ∃ (fh : EuclideanSpace ℝ (Fin 1) → ℝ) (fhK : ℕ → EuclideanSpace ℝ (Fin 1) → ℝ),
+      IsUnit (1 : Matrix (Fin 1) (Fin 1) ℝ).det ∧
+      IsPdf fh ∧
+      Continuous fh ∧
+      (∀ K, IsPdf (fhK K)) ∧
+      (∀ K, Continuous (fhK K)) ∧
+      (∀ ε > 0, ∃ K₀ : ℕ, ∀ K ≥ K₀, ∀ x, |fh x - fhK K x| < ε) ∧
+      ¬ TendstoUniformly
+        (fun K => cme 1 (1 : Matrix (Fin 1) (Fin 1) ℝ) Matrix.PosDef.one
+          (1 : Matrix (Fin 1) (Fin 1) ℝ) (fhK K))
+        (cme 1 (1 : Matrix (Fin 1) (Fin 1) ℝ) Matrix.PosDef.one
+          (1 : Matrix (Fin 1) (Fin 1) ℝ) fh)
+        atTop := by
+  let vK : ℕ → ℝ := fun K => 1 + (1 : ℝ) / ((K : ℝ) + 1)
+  have hvK_pos : ∀ K, 0 < vK K := fun K => by dsimp [vK]; positivity
+  have hvK_ge : ∀ K, 1 ≤ vK K := fun K => by
+    dsimp [vK]
+    linarith [show (0 : ℝ) ≤ (1 : ℝ) / ((K : ℝ) + 1) by positivity]
+  let fh : EuclideanSpace ℝ (Fin 1) → ℝ := gauss1D 1 zero_lt_one
+  let fhK : ℕ → EuclideanSpace ℝ (Fin 1) → ℝ := fun K => gauss1D (vK K) (hvK_pos K)
+  refine ⟨fh, fhK, by simp, isPdf_gauss1D 1 zero_lt_one,
+    multivariateGaussianPDF_continuous 1 0 _ _,
+    fun K => isPdf_gauss1D (vK K) (hvK_pos K),
+    fun K => multivariateGaussianPDF_continuous 1 0 _ _,
+    ?_, ?_⟩
+  · -- Global uniform convergence via `abs_gauss1D_one_sub_le`.
+    intro ε hε
+    let C : ℝ := 2 * ((2 * Real.pi) ^ ((1 : ℝ) / 2))⁻¹
+    have hC_pos : 0 < C := by
+      dsimp [C]
+      positivity
+    obtain ⟨K₀, hK₀⟩ := exists_nat_gt (C / ε)
+    refine ⟨K₀, fun K hK x => ?_⟩
+    have hbd := abs_gauss1D_one_sub_le (vK K) (hvK_ge K) x
+    have hvsub : vK K - 1 = (1 : ℝ) / ((K : ℝ) + 1) := by dsimp [vK]; ring
+    rw [hvsub] at hbd
+    have hlt : C * ((1 : ℝ) / ((K : ℝ) + 1)) < ε := by
+      have hK_real : C / ε < (K : ℝ) + 1 := by
+        have : (K₀ : ℝ) ≤ (K : ℝ) := by exact_mod_cast hK
+        linarith
+      rw [mul_one_div, div_lt_iff₀ (by positivity : (0 : ℝ) < (K : ℝ) + 1)]
+      have := (div_lt_iff₀ hε).mp hK_real
+      linarith
+    exact lt_of_le_of_lt hbd hlt
+  · -- Not uniformly convergent: for every K, the difference is a nonzero linear map.
+    intro hunif
+    obtain ⟨K, hK⟩ := (Metric.tendstoUniformly_iff.mp hunif 1 zero_lt_one).exists
+    have hslope_pos : 0 < vK K / (vK K + 1) - (1 : ℝ) / ((1 : ℝ) + 1) := by
+      have hvgt : 1 < vK K := by
+        dsimp [vK]
+        linarith [show (0 : ℝ) < (1 : ℝ) / ((K : ℝ) + 1) by positivity]
+      have h1 : (0 : ℝ) < vK K + 1 := by linarith
+      rw [sub_pos, div_lt_div_iff₀ (by norm_num) h1]
+      linarith
+    let slope : ℝ := vK K / (vK K + 1) - (1 : ℝ) / ((1 : ℝ) + 1)
+    let y : EuclideanSpace ℝ (Fin 1) := WithLp.toLp 2 (fun _ => 2 / slope)
+    have hbd := hK y
+    change dist
+        (cmeR 1 1 (1 : Matrix (Fin 1) (Fin 1) ℝ) Matrix.PosDef.one
+          (1 : Matrix (Fin 1) (Fin 1) ℝ) fh y)
+        (cmeR 1 1 (1 : Matrix (Fin 1) (Fin 1) ℝ) Matrix.PosDef.one
+          (1 : Matrix (Fin 1) (Fin 1) ℝ) (fhK K) y) < 1 at hbd
+    rw [cmeR_gauss1D 1 zero_lt_one y, cmeR_gauss1D (vK K) (hvK_pos K) y] at hbd
+    rw [dist_eq_norm, ← sub_smul, norm_smul] at hbd
+    have hnorm_y : ‖y‖ = 2 / slope := by
+      rw [EuclideanSpace.norm_eq]
+      simp only [y, Fin.sum_univ_one, Real.norm_eq_abs, Real.sqrt_sq_eq_abs,
+        abs_div, abs_of_pos (by norm_num : (0 : ℝ) < 2), abs_abs]
+      rw [abs_of_pos hslope_pos]
     have hnorm_slope : ‖(1 : ℝ) / ((1 : ℝ) + 1) - vK K / (vK K + 1)‖ = slope := by
       rw [Real.norm_eq_abs, abs_sub_comm, abs_of_pos hslope_pos]
     rw [hnorm_slope, hnorm_y, mul_div_cancel₀ _ hslope_pos.ne'] at hbd
