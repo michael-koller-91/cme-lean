@@ -24,7 +24,7 @@ lake build
 ## Natural Language Proofs
 
 Some results have natural language proofs:
-- [Universal weighted L¹ approximation by GMMs](https://michael-koller-91.github.io/cme-lean/WeightedL1ApproxByGMM.pdf).
+- [Universal weighted L¹ approximation by GMMs](https://michael-koller-91.github.io/cme-lean/WeightedL1ApproxByGMM.pdf)
 
 ## Miscellaneous Notes
 
