@@ -1,5 +1,7 @@
 #import "@preview/theorion:0.6.1": *
+#import "@preview/equate:0.3.2": equate
 #show: show-theorion
+#show: equate.with(breakable: true, sub-numbering: false)
 
 #set page(
   paper: "a4",
@@ -92,7 +94,34 @@ Throughout, let $n in NN$ and let $norm(dot)$ denote the Euclidean norm on $RR^n
 ] <lem:weighted-translation-continuity>
 
 #proof[
-  _To be filled in._
+  + Set $h(x) := (1 + norm(x)) thin g(x)$. Since $g in L^1_w (RR^n)$, we have $h in L^1 (RR^n)$ with $norm(h)_(L^1) = norm(g)_(L^1_w) < oo$, and also $norm(g)_(L^1) <= norm(g)_(L^1_w) < oo$.
+
+    For any $x, u in RR^n$, adding and subtracting $(1 + norm(x - u)) thin g(x - u) = h(x - u)$ and applying the triangle inequality and reverse triangle inequality yields
+    $
+      (1 + norm(x)) thin |g(x - u) - g(x)|
+        &= |(1 + norm(x)) thin g(x - u) - h(x)| \
+        &<= |(1 + norm(x)) thin g(x - u) - (1 + norm(x - u)) thin g(x - u)| + |h(x - u) - h(x)| \
+        &= |norm(x) - norm(x - u)| thin |g(x - u)| + |h(x - u) - h(x)| \
+        &<= norm(u) thin |g(x - u)| + |h(x - u) - h(x)|.
+    $
+    Integrating over $x in RR^n$ and using translation invariance of Lebesgue measure on the first term, we obtain
+    $
+      G_g (u) <= norm(u) thin norm(g)_(L^1) + integral_(RR^n) |h(x - u) - h(x)| thin dif x.
+    $
+
+    The first term satisfies $norm(u) thin norm(g)_(L^1) -> 0$ as $u -> 0$. For the second term, fix any $eta > 0$. By density of compactly supported continuous functions $C_c (RR^n)$ in $L^1 (RR^n)$, choose $phi in C_c (RR^n)$ such that $norm(h - phi)_(L^1) < eta slash 3$. Pick $R > 0$ so that $op("supp")(phi) subset.eq B(0, R)$. Then for every $u in RR^n$ with $norm(u) <= 1$, the difference $x |-> phi(x - u) - phi(x)$ vanishes outside the ball $B(0, R + 1)$. Since $phi$ is continuous with compact support, it is uniformly continuous; hence there exists $delta in (0, 1]$ such that whenever $norm(u) < delta$,
+    $
+      |phi(x - u) - phi(x)| < eta / (3 thin lambda(B(0, R + 1))) #h(1.5em) forall x in RR^n,
+    $
+    where $lambda$ denotes Lebesgue measure on $RR^n$ (note $0 < lambda(B(0, R + 1)) < oo$). Integrating over $B(0, R + 1)$ gives $norm(phi(dot - u) - phi)_(L^1) < eta slash 3$ for all $norm(u) < delta$. By the triangle inequality and translation invariance of $lambda$,
+    $
+      norm(h(dot - u) - h)_(L^1)
+        &<= norm(h(dot - u) - phi(dot - u))_(L^1) + norm(phi(dot - u) - phi)_(L^1) + norm(phi - h)_(L^1) \
+        &= 2 thin norm(h - phi)_(L^1) + norm(phi(dot - u) - phi)_(L^1) < (2 eta) / 3 + eta / 3 = eta.
+    $
+    Thus $lim_(u -> 0) norm(h(dot - u) - h)_(L^1) = 0$. Combined with $norm(u) thin norm(g)_(L^1) -> 0$, this yields $lim_(u -> 0) G_g (u) = 0$.
+
+  + _To be filled in._
 ]
 
 #lemma[Truncation to a bounded box][
