@@ -258,7 +258,52 @@ Throughout, let $n in NN$ and let $norm(dot)$ denote the Euclidean norm on $RR^n
 ] <lem:lattice-quantization>
 
 #proof[
-  _To be filled in._ (Intended proof uses Tonelli's theorem, the change of variables $z = x - t$, the bound $1 + norm(t) <= 1 + sqrt(n) R$ on $Q_R$, and @lem:weighted-translation-continuity applied to the fixed mollifier $psi_sigma$.)
+  Let $cal(I)_N := {-N, dots, N - 1}^n$. Since $g >= 0$, each weight $W_(N, k) = integral_(Q_(N, k)) g(t) thin dif t$ is nonnegative. Because the $(2 N)^n$ half-open cells ${Q_(N, k)}_(k in cal(I)_N)$ are pairwise disjoint and partition $Q_R = [-R, R)^n$, and $g$ is a PDF supported in $Q_R$, we have
+  $
+    sum_(k in cal(I)_N) W_(N, k) = sum_(k in cal(I)_N) integral_(Q_(N, k)) g(t) thin dif t = integral_(Q_R) g(t) thin dif t = integral_(RR^n) g(t) thin dif t = 1.
+  $
+  Since $psi_sigma (x - x_(N, k)) = g_(x_(N, k), thin sigma^2 C)(x)$ for every $k in cal(I)_N$, it follows that $tilde(g)_(sigma, N)$ is a finite #gmm PDF with common covariance $sigma^2 C$.
+
+  Next, substituting $t = x - u$ (so $u = x - t$) in the definition of $g_sigma$ and using the partition $Q_R = union.big_(k in cal(I)_N) Q_(N, k)$ together with the support condition $g = 0$ outside $Q_R$, we obtain
+  $
+    g_sigma (x)
+      = integral_(RR^n) psi_sigma (x - t) thin g(t) thin dif t
+      = sum_(k in cal(I)_N) integral_(Q_(N, k)) psi_sigma (x - t) thin g(t) thin dif t.
+  $
+  Writing $W_(N, k) thin psi_sigma (x - x_(N, k)) = integral_(Q_(N, k)) psi_sigma (x - x_(N, k)) thin g(t) thin dif t$ gives
+  $
+    tilde(g)_(sigma, N)(x) - g_sigma (x)
+      = sum_(k in cal(I)_N) integral_(Q_(N, k)) (psi_sigma (x - x_(N, k)) - psi_sigma (x - t)) thin g(t) thin dif t.
+  $
+  Note that $g_sigma (x)$ is finite for every $x in RR^n$ since $psi_sigma$ is bounded and $g$ integrates to $1$, so this difference is well-defined everywhere.
+
+  Applying the triangle inequality (for the finite sum and the integral) and Tonelli's theorem, we find
+  $
+    norm(tilde(g)_(sigma, N) - g_sigma)_(L^1_w)
+      &<= sum_(k in cal(I)_N) integral_(RR^n) (1 + norm(x)) (integral_(Q_(N, k)) g(t) thin |psi_sigma (x - x_(N, k)) - psi_sigma (x - t)| thin dif t) dif x \
+      &= sum_(k in cal(I)_N) integral_(Q_(N, k)) g(t) (integral_(RR^n) (1 + norm(x)) thin |psi_sigma (x - x_(N, k)) - psi_sigma (x - t)| thin dif x) dif t.
+  $
+  In the inner integral, substitute $z = x - t$ (so $x = z + t$ and $x - x_(N, k) = z - (x_(N, k) - t)$) and use $1 + norm(z + t) <= (1 + norm(t))(1 + norm(z))$:
+  $
+    &integral_(RR^n) (1 + norm(x)) thin |psi_sigma (x - x_(N, k)) - psi_sigma (x - t)| thin dif x \
+      &quad = integral_(RR^n) (1 + norm(z + t)) thin |psi_sigma (z - (x_(N, k) - t)) - psi_sigma (z)| thin dif z \
+      &quad <= (1 + norm(t)) integral_(RR^n) (1 + norm(z)) thin |psi_sigma (z - (x_(N, k) - t)) - psi_sigma (z)| thin dif z \
+      &quad = (1 + norm(t)) thin G_(psi_sigma)(x_(N, k) - t).
+  $
+  For every $k in cal(I)_N$ and every $t in Q_(N, k)$, we have $t in Q_R = [-R, R)^n$ so $norm(t) <= sqrt(n) R$, and $0 <= t_i - (x_(N, k))_i < delta_N$ for each coordinate $i in {1, dots, n}$, so $norm(x_(N, k) - t) <= sqrt(n) thin delta_N = (sqrt(n) R) / N$.
+
+  Now fix an arbitrary $epsilon > 0$. Since $psi_sigma in L^1_w (RR^n)$, part 1 of @lem:weighted-translation-continuity yields $eta > 0$ such that
+  $
+    G_(psi_sigma)(u) < epsilon / (1 + sqrt(n) R) #h(1.5em) "for all" u in RR^n "with" norm(u) < eta.
+  $
+  For every integer $N >= 1$ with $(sqrt(n) R) / N < eta$ (i.e., $N > (sqrt(n) R) / eta$), every $k in cal(I)_N$ and every $t in Q_(N, k)$ satisfy $norm(x_(N, k) - t) < eta$, and therefore
+  $
+    norm(tilde(g)_(sigma, N) - g_sigma)_(L^1_w)
+      &<= sum_(k in cal(I)_N) integral_(Q_(N, k)) g(t) thin (1 + sqrt(n) R) thin G_(psi_sigma)(x_(N, k) - t) thin dif t \
+      &< (1 + sqrt(n) R) dot epsilon / (1 + sqrt(n) R) sum_(k in cal(I)_N) integral_(Q_(N, k)) g(t) thin dif t
+      = epsilon dot 1 = epsilon.
+  $
+  (The strict inequality holds because $sum_k integral_(Q_(N, k)) g(t) thin dif t = 1 > 0$.) Thus $lim_(N -> oo) norm(tilde(g)_(sigma, N) - g_sigma)_(L^1_w) = 0$.
 ]
 
 = Main Theorem
