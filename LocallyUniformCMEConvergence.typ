@@ -156,6 +156,23 @@ Throughout, let $m, n in NN$, let $norm(dot)$ denote the Euclidean norm (on $RR^
   $
 ] <lem:fy-uniform-conv>
 
+#proof[
+  Fix $epsilon > 0$. Since $lim_(K -> oo) norm(f - f^((K)))_(L^1_w) = 0$, there exists $K_0 in NN$ such that $norm(f - f^((K)))_(L^1_w) < epsilon$ for all $K >= K_0$.
+
+  Now fix any $K >= K_0$ and any $y in RR^m$. Because $f$ and $f^((K))$ are measurable PDFs and $0 < p_n (y, h) <= c_0$ by part 1 of @lem:fy-properties, the functions $h |-> p_n (y, h) thin f(h)$ and $h |-> p_n (y, h) thin f^((K))(h)$ are integrable on $RR^n$ (dominated by $c_0 thin f$ and $c_0 thin f^((K))$, respectively). Likewise, $h |-> |f(h) - f^((K))(h)|$ is integrable because $|f(h) - f^((K))(h)| <= f(h) + f^((K))(h)$, and $h |-> (1 + norm(h)) thin |f(h) - f^((K))(h)|$ is integrable because $norm(f - f^((K)))_(L^1_w) < epsilon < oo$.
+
+  By linearity of the integral, the triangle inequality for integrals, the bound $0 < p_n (y, h) <= c_0$ from @lem:fy-properties, and $1 <= 1 + norm(h)$, we obtain
+  $
+    |f_y (y) - f_y^((K))(y)|
+      &= abs(integral_(RR^n) p_n (y, h) thin (f(h) - f^((K))(h)) thin dif h) \
+      &<= integral_(RR^n) p_n (y, h) thin |f(h) - f^((K))(h)| thin dif h \
+      &<= c_0 integral_(RR^n) |f(h) - f^((K))(h)| thin dif h \
+      &<= c_0 integral_(RR^n) (1 + norm(h)) thin |f(h) - f^((K))(h)| thin dif h \
+      &= c_0 thin norm(f - f^((K)))_(L^1_w)
+      <= c_0 thin epsilon.
+  $
+]
+
 #lemma[Uniform posterior moment bound #lean("posterior_moment_bound_R")][
   Let $f : RR^n -> RR$ be a measurable PDF with finite first moment ($integral_(RR^n) norm(h) thin f(h) thin dif h < oo$). Then for every $y in RR^m$,
   $
