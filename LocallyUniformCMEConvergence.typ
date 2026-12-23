@@ -1,0 +1,144 @@
+#import "@preview/theorion:0.6.1": *
+#import "@preview/equate:0.3.2": equate
+#show: show-theorion
+#show: equate.with(breakable: true, sub-numbering: false)
+
+#set page(
+  paper: "a4",
+  margin: 2cm,
+  header: align(
+    right + horizon,
+    context document.title,
+  ),
+  numbering: "1",
+  columns: 1,
+)
+#set heading(numbering: "1.")
+#set math.equation(numbering: "(1)")
+
+#set text(lang: "en")
+#set par(justify: true)
+
+#show title: set text(size: 17pt)
+#show title: set align(center)
+
+#let lean(name) = box(
+  fill: luma(240),
+  inset: (x: 4pt, y: 1pt),
+  radius: 3pt,
+  baseline: 0pt,
+  text(size: 0.78em, font: "DejaVu Sans Mono", name),
+)
+
+#let make-acronym(short, long) = {
+  let uses = counter("acronym-" + short)
+  context {
+    if uses.get().first() == 0 {
+      uses.step()
+      [#long (#short)]
+    } else {
+      [#short]
+    }
+  }
+}
+
+#let cme = make-acronym("CME", "Conditional Mean Estimator")
+
+#title[Locally Uniform Convergence of the CME]
+#set document(title: "Locally Uniform Convergence of the CME", author: "Michael Koller")
+#align(center)[
+  Michael Koller
+  #text(size: 9pt, fill: luma(100))[with assistance from Antigravity (Gemini)]
+]
+
+This note outlines a proof of the locally uniform convergence of the #cme under weighted $L^1$ convergence of the prior densities (formalized as #lean("cme_uniform_balls_R") in `Main.lean`).
+
+= Setup and Notation
+
+Throughout, let $m, n in NN$, let $norm(dot)$ denote the Euclidean norm (on $RR^m$ or $RR^n$, clear from context), let $S in RR^(m times m)$ be a positive definite covariance matrix, and let $A in RR^(m times n)$ be an arbitrary observation matrix (with no rank assumption).
+
+- *Weighted $L^1$ norm:* For a measurable function $g : RR^n -> RR$, write
+  $
+    norm(g)_(L^1_w) := integral_(RR^n) (1 + norm(h)) thin |g(h)| thin dif h,
+  $
+  and say that $g in L^1_w (RR^n)$ if $norm(g)_(L^1_w) < oo$.
+
+- *Gaussian noise density:* For $y in RR^m$ and $h in RR^n$, let $g_(0, S)$ denote the multivariate Gaussian PDF on $RR^m$ with mean $0$ and covariance $S$, and define the noise likelihood (#lean("noiseDensR"))
+  $
+    p_n (y, h) := g_(0, S)(y - A h) = c_0 thin exp(- 1/2 (y - A h)^top S^(-1) (y - A h)),
+  $
+  where the normalization constant is
+  $
+    c_0 := ((2 pi)^(m slash 2) sqrt(det S))^(-1) > 0.
+  $
+
+- *Marginal observation density:* Given a measurable PDF $f : RR^n -> RR$, define the induced marginal density on $RR^m$ (#lean("fyPDFR")) by
+  $
+    f_y (y) := integral_(RR^n) p_n (y, h) thin f(h) thin dif h.
+  $
+  For a sequence of measurable PDFs $(f^((K)))_(K in NN)$ on $RR^n$, we write $f_y^((K))(y) := integral_(RR^n) p_n (y, h) thin f^((K))(h) thin dif h$.
+
+- *Conditional mean estimator:* Given a measurable PDF $f : RR^n -> RR$, define the #cme $hat(h) : RR^m -> RR^n$ (#lean("cmeR")) by
+  $
+    hat(h)(y) := integral_(RR^n) (p_n (y, h) thin f(h)) / (f_y (y)) thin h thin dif h.
+  $
+  Similarly, for each $K in NN$, let $hat(h)^((K))(y)$ denote the #cme associated with $f^((K))$.
+
+- *Closed ball:* For $r > 0$, write $overline(B)(0, r) := {y in RR^m : norm(y) <= r}$.
+
+= Lemmas
+
+#lemma[Properties of the noise and marginal densities #lean("fy_pos_R") #lean("fy_cont_R") #lean("fy_min_pos_R")][
+  Let $f : RR^n -> RR$ be a measurable PDF.
+  + *(Pointwise bounds)* For all $y in RR^m$ and $h in RR^n$,
+    $
+      0 < p_n (y, h) <= c_0.
+    $
+  + *(Strict positivity)* For every $y in RR^m$, $f_y (y) > 0$.
+  + *(Continuity)* The function $y |-> f_y (y)$ is continuous on $RR^m$.
+  + *(Local lower bound)* For every $r > 0$, there exists $m' > 0$ such that
+    $
+      f_y (y) >= m' #h(1.5em) forall y in overline(B)(0, r).
+    $
+] <lem:fy-properties>
+
+#lemma[Uniform convergence of marginal densities #lean("uniform_convergence_fyR")][
+  Let $f : RR^n -> RR$ and $f^((K)) : RR^n -> RR$ ($K in NN$) be measurable PDFs such that
+  $
+    lim_(K -> oo) norm(f - f^((K)))_(L^1_w) = 0.
+  $
+  Then for every $epsilon > 0$, there exists $K_0 in NN$ such that for all $K >= K_0$ and all $y in RR^m$,
+  $
+    |f_y (y) - f_y^((K))(y)| <= c_0 thin epsilon.
+  $
+] <lem:fy-uniform-conv>
+
+#lemma[Uniform posterior moment bound #lean("posterior_moment_bound_R")][
+  Let $f : RR^n -> RR$ be a measurable PDF with finite first moment ($integral_(RR^n) norm(h) thin f(h) thin dif h < oo$). Then for every $y in RR^m$,
+  $
+    norm(integral_(RR^n) p_n (y, h) thin f(h) thin h thin dif h)
+      <= c_0 integral_(RR^n) norm(h) thin f(h) thin dif h.
+  $
+] <lem:posterior-moment-bound>
+
+#lemma[Two-term decomposition of the CME difference #lean("cme_decomp_R")][
+  Let $f, tilde(f) : RR^n -> RR$ be measurable PDFs such that $f$ has finite first moment and $norm(f - tilde(f))_(L^1_w) < oo$. Let $f_y, tilde(f)_y$ and $hat(h), tilde(h)$ denote the corresponding marginal densities and #cme;s. Then for every $y in RR^m$ with $f_y (y) != 0$ and $tilde(f)_y (y) != 0$, all relevant integrals exist and
+  $
+    tilde(h)(y) - hat(h)(y)
+      = 1 / (tilde(f)_y (y)) integral_(RR^n) p_n (y, h) thin (tilde(f)(h) - f(h)) thin h thin dif h
+        + (f_y (y) - tilde(f)_y (y)) / (tilde(f)_y (y) thin f_y (y)) integral_(RR^n) p_n (y, h) thin f(h) thin h thin dif h.
+  $
+] <lem:cme-decomp>
+
+= Main Theorem
+
+#theorem[Locally uniform convergence of the CME #lean("cme_uniform_balls_R")][
+  Let $m, n in NN$, let $S in RR^(m times m)$ be positive definite, and let $A in RR^(m times n)$ be an arbitrary matrix. Let $f : RR^n -> RR$ be a measurable PDF with finite first moment ($integral_(RR^n) norm(h) thin f(h) thin dif h < oo$), and let $(f^((K)))_(K in NN)$ be a sequence of measurable PDFs on $RR^n$ converging to $f$ in weighted $L^1$:
+  $
+    lim_(K -> oo) norm(f - f^((K)))_(L^1_w) = lim_(K -> oo) integral_(RR^n) (1 + norm(h)) thin |f(h) - f^((K))(h)| thin dif h = 0.
+  $
+  Then for every radius $r > 0$, the sequence of #cme;s $(hat(h)^((K)))_(K in NN)$ converges to $hat(h)$ uniformly on the closed ball $overline(B)(0, r)$:
+  $
+    lim_(K -> oo) sup_(y in overline(B)(0, r)) norm(hat(h)(y) - hat(h)^((K))(y)) = 0.
+  $
+] <thm:cme-uniform-balls-R>
