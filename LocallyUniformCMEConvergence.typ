@@ -205,6 +205,38 @@ Throughout, let $m, n in NN$, let $norm(dot)$ denote the Euclidean norm (on $RR^
   $
 ] <lem:cme-decomp>
 
+#proof[
+  We first show that $tilde(f)$ also has finite first moment. For every $h in RR^n$, since $tilde(f)(h) <= |tilde(f)(h) - f(h)| + f(h)$ and $norm(h) <= 1 + norm(h)$, we have
+  $
+    0 <= norm(h) thin tilde(f)(h)
+      <= (1 + norm(h)) thin |f(h) - tilde(f)(h)| + norm(h) thin f(h).
+  $
+  The right-hand side is integrable on $RR^n$ because $norm(f - tilde(f))_(L^1_w) < oo$ and $f$ has finite first moment; hence $h |-> norm(h) thin tilde(f)(h)$ is integrable as well.
+
+  Fix $y in RR^m$ with $f_y (y) != 0$ and $tilde(f)_y (y) != 0$ (in fact $f_y (y) > 0$ and $tilde(f)_y (y) > 0$ by part 2 of @lem:fy-properties). Using $0 < p_n (y, h) <= c_0$ from part 1 of @lem:fy-properties and nonnegativity of $f$ and $tilde(f)$, we obtain the pointwise norm bounds
+  $
+    norm((p_n (y, h) thin f(h)) / (f_y (y)) thin h) &<= c_0 / (f_y (y)) thin norm(h) thin f(h), \
+    norm((p_n (y, h) thin tilde(f)(h)) / (tilde(f)_y (y)) thin h) &<= c_0 / (tilde(f)_y (y)) thin norm(h) thin tilde(f)(h), \
+    norm(p_n (y, h) thin f(h) thin h) &<= c_0 thin norm(h) thin f(h), \
+    norm(p_n (y, h) thin (tilde(f)(h) - f(h)) thin h) &<= c_0 thin (1 + norm(h)) thin |f(h) - tilde(f)(h)|.
+  $
+  Since each right-hand side is integrable on $RR^n$ and each integrand on the left-hand side is measurable, all four vector-valued integrands on the left-hand side are integrable.
+
+  Next, subtracting and adding $(p_n (y, h) thin f(h)) / (tilde(f)_y (y))$ gives, for every $h in RR^n$,
+  $
+    (p_n (y, h) thin tilde(f)(h)) / (tilde(f)_y (y)) - (p_n (y, h) thin f(h)) / (f_y (y))
+      = 1 / (tilde(f)_y (y)) thin p_n (y, h) thin (tilde(f)(h) - f(h))
+        + (f_y (y) - tilde(f)_y (y)) / (tilde(f)_y (y) thin f_y (y)) thin p_n (y, h) thin f(h).
+  $
+  Multiplying by $h$, integrating over $RR^n$, and applying linearity of the integral (justified by the integrability verified above) yields
+  $
+    tilde(h)(y) - hat(h)(y)
+      &= integral_(RR^n) ((p_n (y, h) thin tilde(f)(h)) / (tilde(f)_y (y)) - (p_n (y, h) thin f(h)) / (f_y (y))) thin h thin dif h \
+      &= 1 / (tilde(f)_y (y)) integral_(RR^n) p_n (y, h) thin (tilde(f)(h) - f(h)) thin h thin dif h
+        + (f_y (y) - tilde(f)_y (y)) / (tilde(f)_y (y) thin f_y (y)) integral_(RR^n) p_n (y, h) thin f(h) thin h thin dif h.
+  $
+]
+
 = Main Theorem
 
 #theorem[Locally uniform convergence of the CME #lean("cme_uniform_balls_R")][
