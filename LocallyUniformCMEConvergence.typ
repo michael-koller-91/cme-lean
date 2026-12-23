@@ -181,6 +181,21 @@ Throughout, let $m, n in NN$, let $norm(dot)$ denote the Euclidean norm (on $RR^
   $
 ] <lem:posterior-moment-bound>
 
+#proof[
+  Fix $y in RR^m$. Since $f >= 0$ and $0 < p_n (y, h) <= c_0$ by part 1 of @lem:fy-properties, for every $h in RR^n$ we have
+  $
+    norm(p_n (y, h) thin f(h) thin h)
+      = p_n (y, h) thin f(h) thin norm(h)
+      <= c_0 thin norm(h) thin f(h).
+  $
+  Because $f$ has finite first moment, $h |-> c_0 thin norm(h) thin f(h)$ is integrable on $RR^n$; hence the measurable integrand $h |-> p_n (y, h) thin f(h) thin h$ is also integrable. By the triangle inequality for integrals and monotonicity,
+  $
+    norm(integral_(RR^n) p_n (y, h) thin f(h) thin h thin dif h)
+      <= integral_(RR^n) norm(p_n (y, h) thin f(h) thin h) thin dif h
+      <= c_0 integral_(RR^n) norm(h) thin f(h) thin dif h.
+  $
+]
+
 #lemma[Two-term decomposition of the CME difference #lean("cme_decomp_R")][
   Let $f, tilde(f) : RR^n -> RR$ be measurable PDFs such that $f$ has finite first moment and $norm(f - tilde(f))_(L^1_w) < oo$. Let $f_y, tilde(f)_y$ and $hat(h), tilde(h)$ denote the corresponding marginal densities and #cme;s. Then for every $y in RR^m$ with $f_y (y) != 0$ and $tilde(f)_y (y) != 0$, all relevant integrals exist and
   $
