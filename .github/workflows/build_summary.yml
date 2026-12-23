@@ -7,6 +7,7 @@ on:
     paths:
       - "summary.typ"
       - "WeightedL1ApproxByGMM.typ"
+      - "LocallyUniformCMEConvergence.typ"
       - "refs.bib"
       - "Makefile"
       - ".github/workflows/build_summary.yml"
@@ -14,6 +15,7 @@ on:
     paths:
       - "summary.typ"
       - "WeightedL1ApproxByGMM.typ"
+      - "LocallyUniformCMEConvergence.typ"
       - "refs.bib"
       - "Makefile"
       - ".github/workflows/build_summary.yml"
@@ -44,12 +46,17 @@ jobs:
         with:
           name: weighted-l1-approx-by-gmm-pdf
           path: WeightedL1ApproxByGMM.pdf
+      - uses: actions/upload-artifact@v4
+        with:
+          name: locally-uniform-cme-convergence-pdf
+          path: LocallyUniformCMEConvergence.pdf
       - name: Stage PDFs for GitHub Pages
         if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
         run: |
           mkdir -p _site
           cp summary.pdf _site/summary.pdf
           cp WeightedL1ApproxByGMM.pdf _site/WeightedL1ApproxByGMM.pdf
+          cp LocallyUniformCMEConvergence.pdf _site/LocallyUniformCMEConvergence.pdf
       - uses: actions/upload-pages-artifact@v3
         if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
         with:
