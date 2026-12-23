@@ -249,3 +249,70 @@ Throughout, let $m, n in NN$, let $norm(dot)$ denote the Euclidean norm (on $RR^
     lim_(K -> oo) sup_(y in overline(B)(0, r)) norm(hat(h)(y) - hat(h)^((K))(y)) = 0.
   $
 ] <thm:cme-uniform-balls-R>
+
+#proof[
+  Fix $r > 0$. By part 4 of @lem:fy-properties, there exists $m' > 0$ such that $f_y (y) >= m'$ for all $y in overline(B)(0, r)$. Set $M_1 := m' slash 2 > 0$, write $I_f := integral_(RR^n) norm(h) thin f(h) thin dif h in [0, oo)$, and define
+  $
+    D := c_0 / M_1 + c_0^2 / (M_1 m') thin I_f.
+  $
+  Note that $D > 0$ since $c_0 / M_1 > 0$ and the second term is nonnegative.
+
+  Fix an arbitrary $epsilon > 0$, and let
+  $
+    delta := min { epsilon / D, thin m' / (2 c_0) } > 0.
+  $
+  Since $lim_(K -> oo) norm(f - f^((K)))_(L^1_w) = 0$, there exists $K_1 in NN$ such that $norm(f - f^((K)))_(L^1_w) < delta$ for all $K >= K_1$. Moreover, by @lem:fy-uniform-conv, there exists $K_2 in NN$ such that $|f_y (y) - f_y^((K))(y)| <= c_0 thin delta$ for all $K >= K_2$ and all $y in RR^m$.
+
+  Set $K_0 := max {K_1, K_2}$, and consider any $K >= K_0$ and any $y in overline(B)(0, r)$. Because $c_0 thin delta <= m' slash 2$, we obtain the uniform lower bound
+  $
+    f_y^((K))(y)
+      >= f_y (y) - |f_y (y) - f_y^((K))(y)|
+      >= m' - c_0 thin delta
+      >= m' - m' / 2
+      = M_1 > 0.
+  $
+  Since $f_y (y) >= m' > 0$, $f_y^((K))(y) >= M_1 > 0$, $f$ has finite first moment, and $norm(f - f^((K)))_(L^1_w) < delta < oo$, @lem:cme-decomp gives
+  $
+    hat(h)^((K))(y) - hat(h)(y) = T_1 + T_2,
+  $
+  where
+  $
+    T_1 &:= 1 / (f_y^((K))(y)) integral_(RR^n) p_n (y, h) thin (f^((K))(h) - f(h)) thin h thin dif h, \
+    T_2 &:= (f_y (y) - f_y^((K))(y)) / (f_y^((K))(y) thin f_y (y)) integral_(RR^n) p_n (y, h) thin f(h) thin h thin dif h.
+  $
+
+  We bound the two terms separately:
+  - For $T_1$, applying the triangle inequality for integrals, $0 < p_n (y, h) <= c_0$ (part 1 of @lem:fy-properties), $norm(h) <= 1 + norm(h)$, and $f_y^((K))(y) >= M_1$, we get
+    $
+      norm(T_1)
+        &<= 1 / (f_y^((K))(y)) integral_(RR^n) p_n (y, h) thin norm(h) thin |f(h) - f^((K))(h)| thin dif h \
+        &<= c_0 / M_1 integral_(RR^n) (1 + norm(h)) thin |f(h) - f^((K))(h)| thin dif h
+        = c_0 / M_1 thin norm(f - f^((K)))_(L^1_w)
+        <= c_0 / M_1 thin delta.
+    $
+  - For $T_2$, using $|f_y (y) - f_y^((K))(y)| <= c_0 thin delta$, $f_y^((K))(y) thin f_y (y) >= M_1 m'$, and @lem:posterior-moment-bound, we get
+    $
+      norm(T_2)
+        &= (|f_y (y) - f_y^((K))(y)|) / (f_y^((K))(y) thin f_y (y)) norm(integral_(RR^n) p_n (y, h) thin f(h) thin h thin dif h) \
+        &<= (c_0 thin delta) / (M_1 m') dot c_0 thin I_f
+        = c_0^2 / (M_1 m') thin I_f thin delta.
+    $
+
+  Combining both estimates via the triangle inequality and using $delta <= epsilon slash D$, we obtain
+  $
+    norm(hat(h)(y) - hat(h)^((K))(y))
+      = norm(hat(h)^((K))(y) - hat(h)(y))
+      <= norm(T_1) + norm(T_2)
+      <= (c_0 / M_1 + c_0^2 / (M_1 m') thin I_f) delta
+      = D thin delta
+      <= epsilon.
+  $
+  Since this bound holds for every $y in overline(B)(0, r)$, taking the supremum gives
+  $
+    sup_(y in overline(B)(0, r)) norm(hat(h)(y) - hat(h)^((K))(y)) <= epsilon #h(1.5em) forall K >= K_0.
+  $
+  As $epsilon > 0$ was arbitrary, we conclude that
+  $
+    lim_(K -> oo) sup_(y in overline(B)(0, r)) norm(hat(h)(y) - hat(h)^((K))(y)) = 0.
+  $
+]
