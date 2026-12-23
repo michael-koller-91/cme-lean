@@ -102,6 +102,49 @@ Throughout, let $m, n in NN$, let $norm(dot)$ denote the Euclidean norm (on $RR^
     $
 ] <lem:fy-properties>
 
+#proof[
+  + Since $S$ is positive definite, we have $det S > 0$ and thus $c_0 = ((2 pi)^(m slash 2) sqrt(det S))^(-1) > 0$. Because the exponential function is strictly positive on $RR$, it follows immediately that
+    $
+      p_n (y, h) = c_0 thin exp(- 1/2 (y - A h)^top S^(-1) (y - A h)) > 0
+    $
+    for all $y in RR^m$ and $h in RR^n$.
+
+    For the upper bound, note that $S^(-1)$ is positive semidefinite: since $S$ is symmetric and positive definite, for every $u in RR^m$ we have
+    $
+      u^top S^(-1) u = (S (S^(-1) u))^top (S^(-1) u) = (S^(-1) u)^top S (S^(-1) u) >= 0.
+    $
+    Applying this to $u = y - A h$ gives $- 1/2 (y - A h)^top S^(-1) (y - A h) <= 0$, so
+    $
+      exp(- 1/2 (y - A h)^top S^(-1) (y - A h)) <= 1.
+    $
+    Multiplying by $c_0 > 0$ yields $p_n (y, h) <= c_0$.
+
+  + Fix $y in RR^m$. Because $f$ is a measurable PDF ($f >= 0$ and $integral_(RR^n) f(h) thin dif h = 1$) and $h |-> p_n (y, h)$ is continuous (hence measurable) with $0 < p_n (y, h) <= c_0$ by part 1, the integrand $h |-> p_n (y, h) thin f(h)$ is measurable, nonnegative, and satisfies
+    $
+      0 <= p_n (y, h) thin f(h) <= c_0 thin f(h) #h(1.5em) forall h in RR^n.
+    $
+    Since $c_0 thin f in L^1 (RR^n)$, the integrand is integrable and $f_y (y) = integral_(RR^n) p_n (y, h) thin f(h) thin dif h >= 0$.
+
+    Suppose for the sake of contradiction that $f_y (y) = 0$. Because the integrand is nonnegative and integrable, it must vanish almost everywhere: $p_n (y, h) thin f(h) = 0$ for Lebesgue-almost every $h in RR^n$. Since $p_n (y, h) > 0$ for every $h in RR^n$ by part 1, this forces $f(h) = 0$ almost everywhere on $RR^n$. Hence
+    $
+      integral_(RR^n) f(h) thin dif h = 0,
+    $
+    contradicting that $f$ is a PDF. Therefore $f_y (y) > 0$.
+
+  + To show that $f_y (y) = integral_(RR^n) p_n (y, h) thin f(h) thin dif h$ is continuous on $RR^m$, we apply continuity under the integral sign (dominated convergence):
+    - For each fixed $y in RR^m$, the map $h |-> p_n (y, h) thin f(h)$ is measurable.
+    - For each fixed $h in RR^n$, the Gaussian density $y |-> p_n (y, h) = c_0 thin exp(- 1/2 (y - A h)^top S^(-1) (y - A h))$ is continuous on $RR^m$, and hence so is $y |-> p_n (y, h) thin f(h)$.
+    - By part 1 and $f >= 0$, we have the uniform domination
+      $
+        |p_n (y, h) thin f(h)| = p_n (y, h) thin f(h) <= c_0 thin f(h) #h(1.5em) forall y in RR^m, thin forall h in RR^n,
+      $
+      where $h |-> c_0 thin f(h)$ is integrable on $RR^n$ because $f$ is a PDF.
+
+    By the dominated convergence theorem, $y |-> f_y (y)$ is continuous on $RR^m$.
+
+  + Fix $r > 0$. The closed ball $overline(B)(0, r) subset.eq RR^m$ is nonempty (since $0 in overline(B)(0, r)$) and compact. Because $f_y$ is continuous on $RR^m$ by part 3, the extreme value theorem implies that $f_y$ attains its minimum on $overline(B)(0, r)$ at some point $y_0 in overline(B)(0, r)$. Setting $m' := f_y (y_0)$, part 2 yields $m' > 0$, and by minimality $f_y (y) >= m'$ for all $y in overline(B)(0, r)$.
+]
+
 #lemma[Uniform convergence of marginal densities #lean("uniform_convergence_fyR")][
   Let $f : RR^n -> RR$ and $f^((K)) : RR^n -> RR$ ($K in NN$) be measurable PDFs such that
   $
