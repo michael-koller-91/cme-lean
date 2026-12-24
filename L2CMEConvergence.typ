@@ -264,15 +264,41 @@ Throughout, let $m, n in NN$, let $norm(dot)$ denote the Euclidean norm (on $RR^
   $
     lim_(K -> oo) norm(f - f^((K)))_(L^1_w) = 0.
   $
-  Then there exist $K_0 in NN$ and constants $kappa > 0$, $C > 0$ such that for all $y in RR^m$,
+  Then there exist $K_0 in NN$ and constants $kappa > 0$, $C > 0$ such that
   $
-    norm(Pi hat(h)(y)) <= kappa thin norm(y) + C,
+    norm(Pi hat(h)(y)) <= kappa thin norm(y) + C
   $
-  and for all $K >= K_0$ and all $y in RR^m$,
+  for all $y in RR^m$ where $hat(h)(y)$ is well-defined, and
   $
-    norm(Pi hat(h)^((K))(y)) <= kappa thin norm(y) + C.
+    norm(Pi hat(h)^((K))(y)) <= kappa thin norm(y) + C
   $
+  for all $K >= K_0$ and all $y in RR^m$ where $hat(h)^((K))(y)$ is well-defined.
 ] <lem:linear-bound-seq>
+
+#proof[
+  By @lem:ball-mass, there exists $R > 0$ such that
+  $
+    integral_(overline(B)(0, R)) f(h) thin dif h >= 1 / 2.
+  $
+  Let $kappa > 0$ and $C > 0$ be the constants given by @lem:linear-bound-ball for this radius $R$. Since $1 slash 2 >= 1 slash 4$, applying @lem:linear-bound-ball to $g = f$ immediately yields $norm(Pi hat(h)(y)) <= kappa thin norm(y) + C$ for every $y in RR^m$ where $hat(h)(y)$ is well-defined.
+
+  Next, because $lim_(K -> oo) norm(f - f^((K)))_(L^1_w) = 0$, choose $K_0 in NN$ such that $norm(f - f^((K)))_(L^1_w) < 1 slash 4$ for all $K >= K_0$. For any $K >= K_0$, using $1 <= 1 + norm(h)$ we obtain
+  $
+    integral_(overline(B)(0, R)) (f(h) - f^((K))(h)) thin dif h
+      &<= integral_(overline(B)(0, R)) |f(h) - f^((K))(h)| thin dif h \
+      &<= integral_(RR^n) |f(h) - f^((K))(h)| thin dif h
+      <= norm(f - f^((K)))_(L^1_w)
+      < 1 / 4.
+  $
+  Using linearity of the integral together with the two bounds above yields
+  $
+    integral_(overline(B)(0, R)) f^((K))(h) thin dif h
+      = integral_(overline(B)(0, R)) f(h) thin dif h - integral_(overline(B)(0, R)) (f(h) - f^((K))(h)) thin dif h
+      >= 1 / 2 - 1 / 4
+      = 1 / 4.
+  $
+  Applying @lem:linear-bound-ball to $g = f^((K))$ yields $norm(Pi hat(h)^((K))(y)) <= kappa thin norm(y) + C$ for all $K >= K_0$ and all $y in RR^m$ where $hat(h)^((K))(y)$ is well-defined.
+]
 
 #lemma[Finite moments of the observation #lean("isProbabilityMeasure_obsLaw") #lean("integrable_norm_pow_obsLaw")][
   Let $f : RR^n -> RR$ be a measurable PDF, and let $f_y$ be the induced marginal density on $RR^m$.
