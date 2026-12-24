@@ -53,8 +53,8 @@
 
 #let cme = make-acronym("CME", "Conditional Mean Estimator")
 
-#title[$L^2$ Convergence of the CME]
-#set document(title: "L² Convergence of the CME", author: "Michael Koller")
+#title[$L^q$ Convergence and Asymptotic MSE Optimality of the CME]
+#set document(title: "L^q Convergence and Asymptotic MSE Optimality of the CME", author: "Michael Koller")
 #align(center)[
   Michael Koller
   #text(size: 9pt, fill: luma(100))[with assistance from Antigravity (Gemini)]

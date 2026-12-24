@@ -23,9 +23,10 @@ lake build
 
 ## Natural Language Proofs
 
-Some results have natural language proofs:
+Many results have natural language proofs:
 - [Universal weighted L¹ approximation by GMMs](https://michael-koller-91.github.io/cme-lean/WeightedL1ApproxByGMM.pdf)
 - [Locally uniform convergence of the CME](https://michael-koller-91.github.io/cme-lean/LocallyUniformCMEConvergence.pdf)
+- [Lᵖ convergence and asymptotic MSE optimality of the CME](https://michael-koller-91.github.io/cme-lean/LpAndMSECMEConvergence.pdf)
 
 ## Miscellaneous Notes
 
