@@ -15,6 +15,15 @@
 )
 #set heading(numbering: "1.")
 #set math.equation(numbering: "(1)")
+#show ref: it => {
+  let el = it.element
+  if el != none and el.func() == math.equation {
+    let num = numbering("(1)", ..counter(math.equation).at(el.location()))
+    link(el.location(), [Equation #num])
+  } else {
+    it
+  }
+}
 
 #set text(lang: "en")
 #set par(justify: true)
@@ -150,11 +159,105 @@ Throughout, let $m, n in NN$, let $norm(dot)$ denote the Euclidean norm (on $RR^
   $
     integral_(overline(B)(0, R)) g(h) thin dif h >= 1 / 4
   $
-  and every $y in RR^m$, the #cme $hat(h)_g$ associated with $g$ satisfies
+  and every $y in RR^m$ for which the #cme $hat(h)_g (y)$ associated with $g$ is well-defined (i.e., its integrand is integrable), we have
   $
     norm(Pi hat(h)_g (y)) <= kappa thin norm(y) + C.
   $
 ] <lem:linear-bound-ball>
+
+#proof[
+  Let $sigma > 0$ be the constant from part 4 of @lem:obs-proj-properties, so $sigma thin norm(Pi h) <= norm(A h)$ for all $h in RR^n$. Let $norm(A)_("op") := sup_(norm(u)=1) norm(A u)$ denote the operator norm of $A$. Since $S^(-1)$ is symmetric and positive definite, its smallest and largest eigenvalues satisfy $0 < alpha <= beta$ and
+  $
+    alpha thin norm(v)^2 <= v^top S^(-1) v <= beta thin norm(v)^2 #h(1.5em) forall v in RR^m.
+  $
+  Define the positive constants (depending only on $A$, $S$, and $R$)
+  $
+    kappa := (4 sqrt(beta)) / (sigma sqrt(alpha)),
+    #h(1.5em)
+    c := (alpha sigma^2) / 4,
+    #h(1.5em)
+    C_("tail") := 2 / sqrt(c),
+    #h(1.5em)
+    C := kappa thin norm(A)_("op") R + C_("tail").
+  $
+  Note that $alpha <= beta$ implies $kappa >= 4 slash sigma$.
+
+  Fix any measurable PDF $g : RR^n -> RR$ with $integral_(overline(B)(0, R)) g(h) thin dif h >= 1 slash 4$, and fix any $y in RR^m$. Set
+  $
+    M := kappa (norm(y) + norm(A)_("op") R) >= 0,
+  $
+  so that $M + C_("tail") = kappa thin norm(y) + C$, and denote by $f_(y, g)(y) := integral_(RR^n) p_n (y, h) thin g(h) thin dif h$ the marginal density induced by $g$.
+
+  *Step 1 (Lower bound on $f_(y, g)(y)$).* For every $h in overline(B)(0, R)$, we have
+  $
+    norm(y - A h) <= norm(y) + norm(A)_("op") norm(h) <= norm(y) + norm(A)_("op") R,
+  $
+  and therefore $(y - A h)^top S^(-1) (y - A h) <= beta (norm(y) + norm(A)_("op") R)^2$. This yields
+  $
+    p_n (y, h) >= c_0 thin exp(- beta / 2 (norm(y) + norm(A)_("op") R)^2) #h(1.5em) forall h in overline(B)(0, R).
+  $
+  Integrating $p_n (y, h) thin g(h)$ over $overline(B)(0, R)$ and using $integral_(overline(B)(0, R)) g(h) thin dif h >= 1 slash 4$ gives
+  $
+    f_(y, g)(y)
+      >= integral_(overline(B)(0, R)) p_n (y, h) thin g(h) thin dif h
+      >= c_0 / 4 thin exp(- beta / 2 (norm(y) + norm(A)_("op") R)^2).
+  $ <eq:den-lb>
+  In particular, $f_(y, g)(y) > 0$. Setting $w(h) := (p_n (y, h) thin g(h)) / (f_(y, g)(y))$ as the posterior density, we have $w(h) >= 0$ and $integral_(RR^n) w(h) thin dif h = 1$.
+
+  *Step 2 (Pointwise bound on $w(h) thin norm(Pi h)$).* We claim that for every $h in RR^n$,
+  $
+    w(h) thin norm(Pi h) <= M thin w(h) + C_("tail") thin g(h).
+  $ <eq:pw-linear-bound>
+  Fix $h in RR^n$. If $norm(Pi h) <= M$, then $w(h) thin norm(Pi h) <= M thin w(h) <= M thin w(h) + C_("tail") thin g(h)$ immediately since $C_("tail") thin g(h) >= 0$.
+
+  Suppose now that $norm(Pi h) > M$. Because $kappa >= 4 slash sigma$, we have
+  $
+    norm(y) <= norm(y) + norm(A)_("op") R = M / kappa < norm(Pi h) / kappa <= sigma / 4 thin norm(Pi h).
+  $
+  By the reverse triangle inequality and part 4 of @lem:obs-proj-properties,
+  $
+    norm(y - A h) >= norm(A h) - norm(y) >= sigma thin norm(Pi h) - sigma / 4 thin norm(Pi h) = (3 sigma) / 4 thin norm(Pi h),
+  $
+  and hence
+  $
+    (y - A h)^top S^(-1) (y - A h) >= alpha thin norm(y - A h)^2 >= 9 / 16 thin alpha sigma^2 thin norm(Pi h)^2.
+  $
+  On the other hand, from $norm(y) + norm(A)_("op") R < norm(Pi h) slash kappa$ and the definition of $kappa$,
+  $
+    beta (norm(y) + norm(A)_("op") R)^2
+      <= beta / kappa^2 thin norm(Pi h)^2
+      = 1 / 16 thin alpha sigma^2 thin norm(Pi h)^2.
+  $
+  Combining these two inequalities with @eq:den-lb, the normalization constant $c_0$ cancels and we obtain
+  $
+    (p_n (y, h)) / (f_(y, g)(y))
+      &<= 4 thin exp(- 1/2 ((y - A h)^top S^(-1) (y - A h) - beta (norm(y) + norm(A)_("op") R)^2)) \
+      &<= 4 thin exp(- 1/2 (9/16 - 1/16) alpha sigma^2 thin norm(Pi h)^2)
+      = 4 thin exp(- c thin norm(Pi h)^2).
+  $
+  Now note the elementary inequality $t thin e^(-c t^2) <= 1 / (2 sqrt(c))$ for all $t >= 0$, which follows from
+  $
+    e^(c t^2) >= c t^2 + 1 = (sqrt(c) thin t - 1)^2 + 2 sqrt(c) thin t >= 2 sqrt(c) thin t.
+  $
+  Applying this with $t = norm(Pi h)$ gives
+  $
+    norm(Pi h) thin (p_n (y, h)) / (f_(y, g)(y))
+      <= 4 thin norm(Pi h) thin exp(- c thin norm(Pi h)^2)
+      <= 4 / (2 sqrt(c))
+      = C_("tail").
+  $
+  Multiplying by $g(h) >= 0$ yields $w(h) thin norm(Pi h) <= C_("tail") thin g(h) <= M thin w(h) + C_("tail") thin g(h)$, proving @eq:pw-linear-bound.
+
+  *Step 3 (Integration).* Moving the linear map $Pi$ inside the integral, applying the triangle inequality for integrals, and integrating @eq:pw-linear-bound over $RR^n$ yields
+  $
+    norm(Pi hat(h)_g (y))
+      &= norm(integral_(RR^n) w(h) thin Pi h thin dif h)
+      <= integral_(RR^n) w(h) thin norm(Pi h) thin dif h \
+      &<= M integral_(RR^n) w(h) thin dif h + C_("tail") integral_(RR^n) g(h) thin dif h
+      = M + C_("tail")
+      = kappa thin norm(y) + C.
+  $
+]
 
 #lemma[Uniform linear growth bound for the prior sequence #lean("cme_obs_linear_bound_R")][
   Let $f : RR^n -> RR$ and $f^((K)) : RR^n -> RR$ ($K in NN$) be measurable PDFs such that
