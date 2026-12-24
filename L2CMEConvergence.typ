@@ -302,12 +302,48 @@ Throughout, let $m, n in NN$, let $norm(dot)$ denote the Euclidean norm (on $RR^
 
 #lemma[Finite moments of the observation #lean("isProbabilityMeasure_obsLaw") #lean("integrable_norm_pow_obsLaw")][
   Let $f : RR^n -> RR$ be a measurable PDF, and let $f_y$ be the induced marginal density on $RR^m$.
-  + $f_y$ is a measurable PDF on $RR^m$ (so the induced observation law is a probability measure).
+  + $f_y$ is a measurable PDF on $RR^m$.
   + If $q in NN$ with $q >= 1$ and $integral_(RR^n) norm(h)^q thin f(h) thin dif h < oo$, then
     $
       EE[norm(Y)^q] = integral_(RR^m) norm(y)^q thin f_y (y) thin dif y < oo.
     $
 ] <lem:obs-law-moment>
+
+#proof[
+  Write $g_(0, S)(z) := c_0 thin exp(- 1/2 z^top S^(-1) z)$ for the centered Gaussian PDF on $RR^m$ with covariance $S$, so that $p_n (y, h) = g_(0, S)(y - A h)$.
+
+  + Since $p_n (y, h) > 0$ and $f(h) >= 0$, we have $f_y (y) >= 0$ for all $y in RR^m$. By Lemma 2.1(3) of `LocallyUniformCMEConvergence.pdf`, $f_y$ is continuous (and hence measurable) on $RR^m$. Applying Tonelli's theorem and the translation substitution $z = y - A h$ gives
+    $
+      integral_(RR^m) f_y (y) thin dif y
+        &= integral_(RR^n) f(h) (integral_(RR^m) g_(0, S)(y - A h) thin dif y) dif h \
+        &= integral_(RR^n) f(h) (integral_(RR^m) g_(0, S)(z) thin dif z) dif h
+        = integral_(RR^n) f(h) thin dif h
+        = 1,
+    $
+    where we used that both $g_(0, S)$ and $f$ are PDFs. Thus $f_y$ is a measurable PDF on $RR^m$.
+
+  + By Fernique's theorem (every multivariate Gaussian has finite moments of all orders), the centered Gaussian $q$-th moment $M_q := integral_(RR^m) norm(z)^q thin g_(0, S)(z) thin dif z$ is finite.
+
+    Now apply Tonelli's theorem and the substitution $z = y - A h$ (so $y = z + A h$):
+    $
+      EE[norm(Y)^q]
+        &= integral_(RR^m) norm(y)^q thin f_y (y) thin dif y
+        = integral_(RR^n) f(h) (integral_(RR^m) norm(z + A h)^q thin g_(0, S)(z) thin dif z) dif h.
+    $
+    Using the triangle inequality, the operator-norm bound $norm(A h) <= norm(A)_("op") norm(h)$, and the elementary inequality $(a + b)^q <= (2 max {a, b})^q <= 2^q (a^q + b^q)$ (valid for all $a, b >= 0$), we obtain
+    $
+      norm(z + A h)^q
+        <= (norm(z) + norm(A)_("op") norm(h))^q
+        <= 2^q (norm(z)^q + norm(A)_("op")^q norm(h)^q).
+    $
+    Substituting this bound into the integral yields
+    $
+      EE[norm(Y)^q]
+        &<= 2^q integral_(RR^n) f(h) (integral_(RR^m) norm(z)^q thin g_(0, S)(z) thin dif z + norm(A)_("op")^q norm(h)^q integral_(RR^m) g_(0, S)(z) thin dif z) dif h \
+        &= 2^q (M_q integral_(RR^n) f(h) thin dif h + norm(A)_("op")^q integral_(RR^n) norm(h)^q thin f(h) thin dif h) \
+        &= 2^q (M_q + norm(A)_("op")^q integral_(RR^n) norm(h)^q thin f(h) thin dif h) < oo.
+    $
+]
 
 = Main Theorem and Corollaries
 
