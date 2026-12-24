@@ -60,7 +60,7 @@
   #text(size: 9pt, fill: luma(100))[with assistance from Antigravity (Gemini)]
 ]
 
-This note outlines proofs of $L^2$ convergence of the #cme under weighted $L^1$ convergence of the prior densities (formalized as #lean("cme_L2_R_of_injective") and #lean("cme_obs_L2_R") in `Main.lean`), building on the locally uniform convergence established in `LocallyUniformCMEConvergence.pdf` (#lean("cme_uniform_balls_R")).
+This note outlines proofs of $L^1$ and $L^2$ convergence of the #cme under weighted $L^1$ convergence of the prior densities (formalized as #lean("cme_obs_L1_R"), #lean("cme_L1_R_of_injective"), #lean("cme_L2_R_of_injective"), and #lean("cme_obs_L2_R") in `Main.lean`), building on the locally uniform convergence established in `LocallyUniformCMEConvergence.pdf` (#lean("cme_uniform_balls_R")).
 
 = Setup and Notation
 
@@ -406,6 +406,33 @@ Throughout, let $m, n in NN$, let $norm(dot)$ denote the Euclidean norm (on $RR^
   $
     lim_(K -> oo) EE[norm(Pi (hat(h)^((K))(Y) - hat(h)(Y)))^q]
       = lim_(K -> oo) integral_(RR^m) F_K (y) thin f_y (y) thin dif y
+      = 0.
+  $
+]
+
+#corollary[$L^1$ convergence of the projected CME #lean("cme_obs_L1_R")][
+  Under the assumptions of @thm:cme-obs-Lpow-R with $q = 1$ (so only a finite first moment of $f$ is required),
+  $
+    lim_(K -> oo) EE[norm(Pi (hat(h)^((K))(Y) - hat(h)(Y)))] = 0.
+  $
+] <cor:cme-obs-L1>
+
+#proof[
+  This is the special case $q = 1$ of @thm:cme-obs-Lpow-R.
+]
+
+#corollary[$L^1$ convergence of the CME for injective $A$ #lean("cme_L1_R_of_injective")][
+  Under the assumptions of @thm:cme-obs-Lpow-R with $q = 1$, if $A$ is injective, then
+  $
+    lim_(K -> oo) EE[norm(hat(h)^((K))(Y) - hat(h)(Y))] = 0.
+  $
+] <cor:cme-L1-injective>
+
+#proof[
+  Because $A$ is injective, part 2 of @lem:obs-proj-properties gives $Pi v = v$ for every $v in RR^n$. Setting $q = 1$ in @thm:cme-obs-Lpow-R therefore yields
+  $
+    lim_(K -> oo) EE[norm(hat(h)^((K))(Y) - hat(h)(Y))]
+      = lim_(K -> oo) EE[norm(Pi (hat(h)^((K))(Y) - hat(h)(Y)))]
       = 0.
   $
 ]
