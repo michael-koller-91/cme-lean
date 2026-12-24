@@ -358,6 +358,58 @@ Throughout, let $m, n in NN$, let $norm(dot)$ denote the Euclidean norm (on $RR^
   $
 ] <thm:cme-obs-Lpow-R>
 
+#proof[
+  Since $lim_(K -> oo) norm(f - f^((K)))_(L^1_w) = 0$, there exists $K_("mom") in NN$ such that $norm(f - f^((K)))_(L^1_w) < oo$ for all $K >= K_("mom")$. Because $f$ has finite first moment and
+  $
+    norm(h) thin f^((K))(h) <= (1 + norm(h)) thin |f(h) - f^((K))(h)| + norm(h) thin f(h),
+  $
+  every $f^((K))$ with $K >= K_("mom")$ also has finite first moment (as in the proof of Lemma 2.4 of `LocallyUniformCMEConvergence.pdf`). Consequently, for all $K >= K_("mom")$ and all $y in RR^m$, both $hat(h)(y)$ and $hat(h)^((K))(y)$ are well-defined. Moreover, both are continuous (hence measurable) in $y$ by continuity under the integral sign, since $y |-> p_n (y, h) thin f(h) thin h$ is dominated by $c_0 thin norm(h) thin f(h) in L^1 (RR^n)$ and $f_y$ is continuous and strictly positive (and similarly for $f^((K))$).
+
+  By @lem:linear-bound-seq, there exist $K_0 in NN$ and constants $kappa > 0$, $C > 0$ such that
+  $
+    norm(Pi hat(h)(y)) <= kappa thin norm(y) + C
+    #h(1.5em) "and" #h(1.5em)
+    norm(Pi hat(h)^((K))(y)) <= kappa thin norm(y) + C
+  $
+  for all $K >= K_0$ and all $y in RR^m$ where the respective #cme is well-defined. Set $K_1 := max {K_0, K_("mom")}$, and for every $K >= K_1$ and $y in RR^m$ define
+  $
+    F_K (y) := norm(Pi (hat(h)^((K))(y) - hat(h)(y)))^q,
+    #h(1.5em)
+    B(y) := 2^q ((2 kappa)^q thin norm(y)^q + (2 C)^q).
+  $
+
+  We verify the hypotheses of the dominated convergence theorem for the sequence $(F_K thin f_y)_(K >= K_1)$:
+  - *Measurability:* For each $K >= K_1$, the function $y |-> F_K (y) thin f_y (y)$ is continuous, hence measurable, on $RR^m$ (since $hat(h)^((K))$, $hat(h)$, $Pi$, and $f_y$ are all continuous).
+  - *Integrable domination:* For every $K >= K_1$ and every $y in RR^m$, linearity of $Pi$ and the triangle inequality give
+    $
+      norm(Pi (hat(h)^((K))(y) - hat(h)(y)))
+        <= norm(Pi hat(h)^((K))(y)) + norm(Pi hat(h)(y))
+        <= 2 kappa thin norm(y) + 2 C.
+    $
+    Raising both sides to the $q$-th power and applying the elementary inequality $(a + b)^q <= 2^q (a^q + b^q)$ (valid for $a, b >= 0$) yields
+    $
+      0 <= F_K (y) <= (2 kappa thin norm(y) + 2 C)^q <= 2^q ((2 kappa)^q thin norm(y)^q + (2 C)^q) = B(y),
+    $
+    and hence $0 <= F_K (y) thin f_y (y) <= B(y) thin f_y (y)$. By @lem:obs-law-moment, $f_y$ is a PDF on $RR^m$ and $EE[norm(Y)^q] < oo$, so
+    $
+      integral_(RR^m) B(y) thin f_y (y) thin dif y
+        = EE[B(Y)]
+        = 2^q ((2 kappa)^q thin EE[norm(Y)^q] + (2 C)^q) < oo.
+    $
+  - *Pointwise convergence:* Fix any $y in RR^m$. Applying Theorem 3.1 of `LocallyUniformCMEConvergence.pdf` (#lean("cme_uniform_balls_R")) on the closed ball $overline(B)(0, norm(y) + 1)$ gives $lim_(K -> oo) norm(hat(h)^((K))(y) - hat(h)(y)) = 0$. By part 3 of @lem:obs-proj-properties ($norm(Pi v) <= norm(v)$),
+    $
+      0 <= F_K (y) <= norm(hat(h)^((K))(y) - hat(h)(y))^q -> 0 #h(1.5em) (K -> oo),
+    $
+    and therefore $lim_(K -> oo) F_K (y) thin f_y (y) = 0$.
+
+  By the dominated convergence theorem,
+  $
+    lim_(K -> oo) EE[norm(Pi (hat(h)^((K))(Y) - hat(h)(Y)))^q]
+      = lim_(K -> oo) integral_(RR^m) F_K (y) thin f_y (y) thin dif y
+      = 0.
+  $
+]
+
 #corollary[$L^2$ convergence of the CME for injective $A$ #lean("cme_L2_R_of_injective")][
   Under the assumptions of @thm:cme-obs-Lpow-R with $q = 2$, if $A$ is injective, then
   $
