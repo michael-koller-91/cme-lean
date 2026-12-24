@@ -417,9 +417,31 @@ Throughout, let $m, n in NN$, let $norm(dot)$ denote the Euclidean norm (on $RR^
   $
 ] <cor:cme-L2-injective>
 
+#proof[
+  Because $A$ is injective, part 2 of @lem:obs-proj-properties gives $Pi v = v$ for every $v in RR^n$. Setting $q = 2$ in @thm:cme-obs-Lpow-R therefore yields
+  $
+    lim_(K -> oo) EE[norm(hat(h)^((K))(Y) - hat(h)(Y))^2]
+      = lim_(K -> oo) EE[norm(Pi (hat(h)^((K))(Y) - hat(h)(Y)))^2]
+      = 0.
+  $
+]
+
 #corollary[$L^2$ convergence of predicted observations #lean("cme_obs_L2_R")][
   Under the assumptions of @thm:cme-obs-Lpow-R with $q = 2$ (for an arbitrary matrix $A in RR^(m times n)$),
   $
     lim_(K -> oo) EE[norm(A (hat(h)^((K))(Y) - hat(h)(Y)))^2] = 0.
   $
 ] <cor:cme-obs-L2>
+
+#proof[
+  By part 1 of @lem:obs-proj-properties, every $v in RR^n$ satisfies $A v = A(Pi v)$, and hence
+  $
+    norm(A v)^2 = norm(A(Pi v))^2 <= norm(A)_("op")^2 thin norm(Pi v)^2.
+  $
+  For every sufficiently large $K$ (so that $hat(h)^((K))$ is well-defined and continuous and the expectation below is finite, as shown in the proof of @thm:cme-obs-Lpow-R), applying this inequality to $v = hat(h)^((K))(y) - hat(h)(y)$ and integrating against $f_y (y) thin dif y$ gives
+  $
+    0 <= EE[norm(A (hat(h)^((K))(Y) - hat(h)(Y)))^2]
+      <= norm(A)_("op")^2 thin EE[norm(Pi (hat(h)^((K))(Y) - hat(h)(Y)))^2].
+  $
+  By @thm:cme-obs-Lpow-R with $q = 2$, the right-hand side converges to $0$ as $K -> oo$. The squeeze theorem yields the claim.
+]
