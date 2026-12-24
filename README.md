@@ -15,18 +15,18 @@ This is a Lean 4 (Mathlib) formalization of **Theorem 2** of the paper
 Details can be found in the
 [Summary PDF](https://michael-koller-91.github.io/cme-lean/summary.pdf).
 
-## Verify / Build
-
-```console
-lake build
-```
-
-## Natural Language Proofs
+### Natural Language Proofs
 
 Many results have natural language proofs:
 - [Universal weighted L¹ approximation by GMMs](https://michael-koller-91.github.io/cme-lean/WeightedL1ApproxByGMM.pdf)
 - [Locally uniform convergence of the CME](https://michael-koller-91.github.io/cme-lean/LocallyUniformCMEConvergence.pdf)
 - [Lᵖ convergence and asymptotic MSE optimality of the CME](https://michael-koller-91.github.io/cme-lean/LpAndMSECMEConvergence.pdf)
+
+## Verify / Build
+
+```console
+lake build
+```
 
 ## Miscellaneous Notes
 
