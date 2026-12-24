@@ -132,6 +132,19 @@ Throughout, let $m, n in NN$, let $norm(dot)$ denote the Euclidean norm (on $RR^
   $
 ] <lem:ball-mass>
 
+#proof[
+  For each integer $k >= 1$, define $F_k (h) := f(h) thin bold(1)_(overline(B)(0, k))(h)$. Each $F_k$ is measurable, and since $f >= 0$, we have $0 <= F_k (h) <= f(h)$ for all $k >= 1$ and all $h in RR^n$, with $f in L^1 (RR^n)$. Moreover, every $h in RR^n$ lies in $overline(B)(0, k)$ once $k >= norm(h)$, so $lim_(k -> oo) F_k (h) = f(h)$ pointwise on $RR^n$.
+
+  By the dominated convergence theorem,
+  $
+    lim_(k -> oo) integral_(overline(B)(0, k)) f(h) thin dif h
+      = lim_(k -> oo) integral_(RR^n) F_k (h) thin dif h
+      = integral_(RR^n) f(h) thin dif h
+      = 1.
+  $
+  In particular, there exists an integer $k >= 1$ such that $integral_(overline(B)(0, k)) f(h) thin dif h >= 1 slash 2$; setting $R := k > 0$ proves the claim.
+]
+
 #lemma[Uniform linear growth bound from ball mass #lean("cme_obs_linear_bound_of_ball_mass")][
   Let $R > 0$. Then there exist constants $kappa > 0$ and $C > 0$ (depending only on $A$, $S$, and $R$) such that for every measurable PDF $g : RR^n -> RR$ satisfying
   $
