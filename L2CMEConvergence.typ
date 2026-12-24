@@ -1,0 +1,170 @@
+#import "@preview/theorion:0.6.1": *
+#import "@preview/equate:0.3.2": equate
+#show: show-theorion
+#show: equate.with(breakable: true, sub-numbering: false)
+
+#set page(
+  paper: "a4",
+  margin: 2cm,
+  header: align(
+    right + horizon,
+    context document.title,
+  ),
+  numbering: "1",
+  columns: 1,
+)
+#set heading(numbering: "1.")
+#set math.equation(numbering: "(1)")
+
+#set text(lang: "en")
+#set par(justify: true)
+
+#show title: set text(size: 17pt)
+#show title: set align(center)
+
+#let lean(name) = box(
+  fill: luma(240),
+  inset: (x: 4pt, y: 1pt),
+  radius: 3pt,
+  baseline: 0pt,
+  text(size: 0.78em, font: "DejaVu Sans Mono", name),
+)
+
+#let make-acronym(short, long) = {
+  let uses = counter("acronym-" + short)
+  context {
+    if uses.get().first() == 0 {
+      uses.step()
+      [#long (#short)]
+    } else {
+      [#short]
+    }
+  }
+}
+
+#let cme = make-acronym("CME", "Conditional Mean Estimator")
+
+#title[$L^2$ Convergence of the CME]
+#set document(title: "L² Convergence of the CME", author: "Michael Koller")
+#align(center)[
+  Michael Koller
+  #text(size: 9pt, fill: luma(100))[with assistance from Antigravity (Gemini)]
+]
+
+This note outlines proofs of $L^2$ convergence of the #cme under weighted $L^1$ convergence of the prior densities (formalized as #lean("cme_L2_R_of_injective") and #lean("cme_obs_L2_R") in `Main.lean`), building on the locally uniform convergence established in `LocallyUniformCMEConvergence.pdf` (#lean("cme_uniform_balls_R")).
+
+= Setup and Notation
+
+Throughout, let $m, n in NN$, let $norm(dot)$ denote the Euclidean norm (on $RR^m$ or $RR^n$, clear from context), let $S in RR^(m times m)$ be a positive definite covariance matrix, and let $A in RR^(m times n)$ be an arbitrary observation matrix. We reuse the following notation from `LocallyUniformCMEConvergence.pdf`:
+
+- *Weighted $L^1$ norm:* For a measurable function $g : RR^n -> RR$, write
+  $
+    norm(g)_(L^1_w) := integral_(RR^n) (1 + norm(h)) thin |g(h)| thin dif h.
+  $
+
+- *Gaussian noise density:* For $y in RR^m$ and $h in RR^n$, let $c_0 := ((2 pi)^(m slash 2) sqrt(det S))^(-1) > 0$ and define (#lean("noiseDensR"))
+  $
+    p_n (y, h) := c_0 thin exp(- 1/2 (y - A h)^top S^(-1) (y - A h)).
+  $
+
+- *Marginal observation density and observation expectation:* Given a measurable PDF $f : RR^n -> RR$, define the marginal density (#lean("fyPDFR"))
+  $
+    f_y (y) := integral_(RR^n) p_n (y, h) thin f(h) thin dif h
+  $
+  for $y in RR^m$. For a measurable function $phi : RR^m -> RR$ (nonnegative or such that $phi thin f_y in L^1 (RR^m)$), define the observation expectation (#lean("obsLaw")) by
+  $
+    EE[phi(Y)] := integral_(RR^m) phi(y) thin f_y (y) thin dif y.
+  $
+  (In the Lean formalization, this is represented as integration against the measure $dif P(y) = f_y (y) thin dif y$.)
+
+- *Conditional mean estimator:* Given a measurable PDF $f : RR^n -> RR$, define the #cme $hat(h) : RR^m -> RR^n$ (#lean("cmeR")) by
+  $
+    hat(h)(y) := integral_(RR^n) (p_n (y, h) thin f(h)) / (f_y (y)) thin h thin dif h.
+  $
+  For a sequence of measurable PDFs $(f^((K)))_(K in NN)$ on $RR^n$, we write $f_y^((K))$ and $hat(h)^((K))$ for the corresponding marginal densities and #cme;s.
+
+- *Observable projection:* Let $Pi : RR^n -> RR^n$ (#lean("obsProj")) denote the orthogonal projection onto $(ker A)^perp subset.eq RR^n$ (in terms of a compact SVD $A = U Sigma V^top$, one has $Pi = V V^top = A^+ A$, where $A^+$ is the Moore–Penrose pseudoinverse).
+
+- *Closed ball:* For $R > 0$, write $overline(B)(0, R) := {h in RR^n : norm(h) <= R}$.
+
+= Lemmas
+
+#lemma[Properties of the orthogonal projection $Pi$ #lean("toEuclideanLin_obsProj") #lean("obsProj_eq_self_of_injective") #lean("norm_obsProj_le") #lean("exists_obsProj_coercive")][
+  Let $A in RR^(m times n)$ and let $Pi : RR^n -> RR^n$ be the orthogonal projection onto $(ker A)^perp$.
+  + *(Kernel invariance)* For every $h in RR^n$, $A(Pi h) = A h$.
+  + *(Injective case)* If $A$ is injective, then $Pi h = h$ for every $h in RR^n$.
+  + *(Non-expansiveness)* For every $h in RR^n$, $norm(Pi h) <= norm(h)$.
+  + *(Coercivity on $(ker A)^perp$)* There exists $sigma > 0$ such that
+    $
+      sigma thin norm(Pi h) <= norm(A h) #h(1.5em) forall h in RR^n.
+    $
+] <lem:obs-proj-properties>
+
+#lemma[Concentration of a PDF on a closed ball #lean("exists_ball_mass_ge_half")][
+  Let $f : RR^n -> RR$ be a measurable PDF. Then there exists $R > 0$ such that
+  $
+    integral_(overline(B)(0, R)) f(h) thin dif h >= 1 / 2.
+  $
+] <lem:ball-mass>
+
+#lemma[Uniform linear growth bound from ball mass #lean("cme_obs_linear_bound_of_ball_mass")][
+  Let $R > 0$. Then there exist constants $kappa > 0$ and $C > 0$ (depending only on $A$, $S$, and $R$) such that for every measurable PDF $g : RR^n -> RR$ satisfying
+  $
+    integral_(overline(B)(0, R)) g(h) thin dif h >= 1 / 4
+  $
+  and every $y in RR^m$, the #cme $hat(h)_g$ associated with $g$ satisfies
+  $
+    norm(Pi hat(h)_g (y)) <= kappa thin norm(y) + C.
+  $
+] <lem:linear-bound-ball>
+
+#lemma[Uniform linear growth bound for the prior sequence #lean("cme_obs_linear_bound_R")][
+  Let $f : RR^n -> RR$ and $f^((K)) : RR^n -> RR$ ($K in NN$) be measurable PDFs such that
+  $
+    lim_(K -> oo) norm(f - f^((K)))_(L^1_w) = 0.
+  $
+  Then there exist $K_0 in NN$ and constants $kappa > 0$, $C > 0$ such that for all $y in RR^m$,
+  $
+    norm(Pi hat(h)(y)) <= kappa thin norm(y) + C,
+  $
+  and for all $K >= K_0$ and all $y in RR^m$,
+  $
+    norm(Pi hat(h)^((K))(y)) <= kappa thin norm(y) + C.
+  $
+] <lem:linear-bound-seq>
+
+#lemma[Finite moments of the observation #lean("isProbabilityMeasure_obsLaw") #lean("integrable_norm_pow_obsLaw")][
+  Let $f : RR^n -> RR$ be a measurable PDF, and let $f_y$ be the induced marginal density on $RR^m$.
+  + $f_y$ is a measurable PDF on $RR^m$ (so the induced observation law is a probability measure).
+  + If $q in NN$ with $q >= 1$ and $integral_(RR^n) norm(h)^q thin f(h) thin dif h < oo$, then
+    $
+      EE[norm(Y)^q] = integral_(RR^m) norm(y)^q thin f_y (y) thin dif y < oo.
+    $
+] <lem:obs-law-moment>
+
+= Main Theorem and Corollaries
+
+#theorem[$L^q$ convergence of the projected CME #lean("cme_obs_Lpow_R")][
+  Let $m, n in NN$, let $S in RR^(m times m)$ be positive definite, let $A in RR^(m times n)$ be an arbitrary matrix, and let $q in NN$ with $q >= 1$. Let $f : RR^n -> RR$ be a measurable PDF with finite first moment and finite $q$-th moment ($integral_(RR^n) norm(h) thin f(h) thin dif h < oo$ and $integral_(RR^n) norm(h)^q thin f(h) thin dif h < oo$), and let $(f^((K)))_(K in NN)$ be a sequence of measurable PDFs on $RR^n$ such that
+  $
+    lim_(K -> oo) norm(f - f^((K)))_(L^1_w) = 0.
+  $
+  Then, with no moment assumptions on $f^((K))$,
+  $
+    lim_(K -> oo) EE[norm(Pi (hat(h)^((K))(Y) - hat(h)(Y)))^q] = 0.
+  $
+] <thm:cme-obs-Lpow-R>
+
+#corollary[$L^2$ convergence of the CME for injective $A$ #lean("cme_L2_R_of_injective")][
+  Under the assumptions of @thm:cme-obs-Lpow-R with $q = 2$, if $A$ is injective, then
+  $
+    lim_(K -> oo) EE[norm(hat(h)^((K))(Y) - hat(h)(Y))^2] = 0.
+  $
+] <cor:cme-L2-injective>
+
+#corollary[$L^2$ convergence of predicted observations #lean("cme_obs_L2_R")][
+  Under the assumptions of @thm:cme-obs-Lpow-R with $q = 2$ (for an arbitrary matrix $A in RR^(m times n)$),
+  $
+    lim_(K -> oo) EE[norm(A (hat(h)^((K))(Y) - hat(h)(Y)))^2] = 0.
+  $
+] <cor:cme-obs-L2>
