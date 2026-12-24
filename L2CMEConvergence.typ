@@ -60,7 +60,7 @@
   #text(size: 9pt, fill: luma(100))[with assistance from Antigravity (Gemini)]
 ]
 
-This note outlines proofs of $L^1$ and $L^2$ convergence of the #cme under weighted $L^1$ convergence of the prior densities (formalized as #lean("cme_obs_L1_R"), #lean("cme_L1_R_of_injective"), #lean("cme_L2_R_of_injective"), and #lean("cme_obs_L2_R") in `Main.lean`), building on the locally uniform convergence established in `LocallyUniformCMEConvergence.pdf` (#lean("cme_uniform_balls_R")).
+This note outlines proofs of $L^1$ and $L^2$ convergence and asymptotic MSE optimality of the #cme under weighted $L^1$ convergence of the prior densities (formalized as #lean("cme_obs_L1_R"), #lean("cme_L1_R_of_injective"), #lean("cme_L2_R_of_injective"), #lean("cme_obs_L2_R"), and #lean("cme_mse_R_of_injective") in `Main.lean`), building on the locally uniform convergence established in `LocallyUniformCMEConvergence.pdf` (#lean("cme_uniform_balls_R")).
 
 = Setup and Notation
 
@@ -85,6 +85,12 @@ Throughout, let $m, n in NN$, let $norm(dot)$ denote the Euclidean norm (on $RR^
     EE[phi(Y)] := integral_(RR^m) phi(y) thin f_y (y) thin dif y.
   $
   (In the Lean formalization, this is represented as integration against the measure $dif P(y) = f_y (y) thin dif y$.)
+
+- *Joint expectation:* Given a measurable PDF $f : RR^n -> RR$, for a measurable function $phi : RR^n times RR^m -> RR$ (nonnegative or integrable against the joint density $f(h) thin p_n (y, h)$), define (#lean("jointLaw"))
+  $
+    EE[phi(H, Y)] := integral_(RR^n times RR^m) phi(h, y) thin f(h) thin p_n (y, h) thin dif h thin dif y.
+  $
+  Notice that by Tonelli's theorem, the marginals of this joint density are $f$ (in $h$) and $f_y$ (in $y$), so this expectation agrees with $EE[phi(Y)]$ when $phi$ depends only on $y$, and with $integral_(RR^n) phi(h) thin f(h) thin dif h$ when $phi$ depends only on $h$.
 
 - *Conditional mean estimator:* Given a measurable PDF $f : RR^n -> RR$, define the #cme $hat(h) : RR^m -> RR^n$ (#lean("cmeR")) by
   $
@@ -471,4 +477,41 @@ Throughout, let $m, n in NN$, let $norm(dot)$ denote the Euclidean norm (on $RR^
       <= norm(A)_("op")^2 thin EE[norm(Pi (hat(h)^((K))(Y) - hat(h)(Y)))^2].
   $
   By @thm:cme-obs-Lpow-R with $q = 2$, the right-hand side converges to $0$ as $K -> oo$. The squeeze theorem yields the claim.
+]
+
+#lemma[Excess MSE identity #lean("cme_excess_mse_R")][
+  Let $f : RR^n -> RR$ be a measurable PDF with finite first and second moments ($integral_(RR^n) norm(h) thin f(h) thin dif h < oo$ and $integral_(RR^n) norm(h)^2 thin f(h) thin dif h < oo$), and let $g : RR^m -> RR^n$ be a measurable estimator satisfying $EE[norm(g(Y))^2] < oo$. Then $EE[norm(hat(h)(Y))^2] < oo$ and
+  $
+    EE[norm(g(Y) - H)^2] - EE[norm(hat(h)(Y) - H)^2] = EE[norm(g(Y) - hat(h)(Y))^2].
+  $
+] <lem:excess-mse>
+
+#proof[
+  This is the standard orthogonal projection (Pythagorean) property of conditional expectation in $L^2$: since $hat(h)(Y) = EE[H mid(|) Y]$ is the $L^2$-orthogonal projection of $H$ onto the subspace of square-integrable $Y$-measurable estimators, we have $EE[norm(hat(h)(Y))^2] <= EE[norm(H)^2] < oo$ and $EE[chevron.l g(Y) - hat(h)(Y), thin H - hat(h)(Y) chevron.r] = 0$, from which the identity follows immediately (formalized from the joint density as #lean("cme_excess_mse_R") in `Main.lean`).
+]
+
+#corollary[Asymptotic MSE optimality for injective $A$ #lean("cme_mse_R_of_injective")][
+  Under the assumptions of @thm:cme-obs-Lpow-R with $q = 2$, if $A$ is injective, then
+  $
+    lim_(K -> oo) EE[norm(hat(h)^((K))(Y) - H)^2] = EE[norm(hat(h)(Y) - H)^2].
+  $
+] <cor:cme-mse-injective>
+
+#proof[
+  As shown in the proof of @thm:cme-obs-Lpow-R, there exists $K_1 in NN$ and constants $kappa > 0$, $C > 0$ such that for all $K >= K_1$, the estimator $hat(h)^((K))$ is well-defined and continuous (hence measurable) on $RR^m$ and satisfies the linear growth bound
+  $
+    norm(hat(h)^((K))(y)) = norm(Pi hat(h)^((K))(y)) <= kappa thin norm(y) + C #h(1.5em) forall y in RR^m,
+  $
+  where the equality uses part 2 of @lem:obs-proj-properties (since $A$ is injective). Squaring and using $(a + b)^2 <= 2(a^2 + b^2)$ together with @lem:obs-law-moment gives
+  $
+    EE[norm(hat(h)^((K))(Y))^2] <= 2 kappa^2 thin EE[norm(Y)^2] + 2 C^2 < oo #h(1.5em) forall K >= K_1.
+  $
+  Therefore @lem:excess-mse applies with $g = hat(h)^((K))$ for every $K >= K_1$, yielding
+  $
+    EE[norm(hat(h)^((K))(Y) - H)^2] - EE[norm(hat(h)(Y) - H)^2] = EE[norm(hat(h)^((K))(Y) - hat(h)(Y))^2].
+  $
+  By @cor:cme-L2-injective, the right-hand side converges to $0$ as $K -> oo$. Hence
+  $
+    lim_(K -> oo) EE[norm(hat(h)^((K))(Y) - H)^2] = EE[norm(hat(h)(Y) - H)^2].
+  $
 ]
