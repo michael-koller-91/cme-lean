@@ -515,3 +515,109 @@ Throughout, let $m, n in NN$, let $norm(dot)$ denote the Euclidean norm (on $RR^
     lim_(K -> oo) EE[norm(hat(h)^((K))(Y) - H)^2] = EE[norm(hat(h)(Y) - H)^2].
   $
 ]
+
+= Clipped CME
+
+When $ker A != {0}$, full-vector $L^1$, $L^2$, and MSE convergence fail in general. However, if the true prior $f$ is supported in a closed ball $overline(B)(0, R)$ ($R >= 0$), radially clipping the approximating estimators restores all three full-vector guarantees for arbitrary rectangular $A in RR^(m times n)$, with no compact-support assumption on $f^((K))$.
+
+For $R >= 0$, define the *radial clipping* map $op("clip")_R : RR^n -> RR^n$ (#lean("ballClip")) by
+$
+  op("clip")_R (x) := cases(
+    x & "if" norm(x) <= R,
+    (R / norm(x)) thin x & "if" norm(x) > R.
+  )
+$
+
+#lemma[Properties of radial clipping #lean("ballClip_eq_self") #lean("norm_ballClip_le") #lean("norm_ballClip_sub_le") #lean("continuous_ballClip")][
+  Let $R >= 0$.
+  + For every $x in RR^n$, $norm(op("clip")_R (x)) <= R$, and $op("clip")_R (x) = x$ whenever $norm(x) <= R$.
+  + For every $x in RR^n$ and every $v in RR^n$ with $norm(v) <= R$,
+    $
+      norm(op("clip")_R (x) - v) <= norm(x - v).
+    $
+  + The map $op("clip")_R : RR^n -> RR^n$ is continuous.
+] <lem:ball-clip-properties>
+
+#proof[
+  + If $norm(x) <= R$, then $op("clip")_R (x) = x$ and the bound holds trivially. If $norm(x) > R$, then $norm(op("clip")_R (x)) = (R slash norm(x)) norm(x) = R$.
+  + If $norm(x) <= R$, then $op("clip")_R (x) = x$ and equality holds. Otherwise $norm(x) > R >= 0$; set $t := R slash norm(x) in [0, 1)$, so $t norm(x) = R$. By Cauchy–Schwarz and $norm(v) <= R$, we have $chevron.l x, v chevron.r <= norm(x) norm(v) <= R norm(x)$. Expanding the squared norms gives
+    $
+      norm(x - v)^2 - norm(t x - v)^2
+        &= (1 - t^2) norm(x)^2 - 2(1 - t) chevron.l x, v chevron.r \
+        &= (1 - t) ((1 + t) norm(x)^2 - 2 chevron.l x, v chevron.r) \
+        &= (1 - t) (norm(x)^2 + R norm(x) - 2 chevron.l x, v chevron.r) \
+        &>= (1 - t) (norm(x)^2 - R norm(x))
+        = (1 - t) norm(x) (norm(x) - R) >= 0.
+    $
+    Taking square roots yields $norm(op("clip")_R (x) - v) <= norm(x - v)$.
+  + If $R = 0$, then $op("clip")_0 equiv 0$ is constant and hence continuous. If $R > 0$, consider the two open sets ${norm(x) < R}$ and ${x != 0}$, which cover $RR^n$. On ${norm(x) < R}$, we have $op("clip")_R (x) = x$, which is continuous. On ${x != 0}$, we have $norm(x) > 0$, so $x |-> R slash norm(x)$ is continuous; since the pointwise minimum of two continuous functions is continuous, $op("clip")_R (x) = min{1, R slash norm(x)} thin x$ is also continuous on ${x != 0}$. Thus $op("clip")_R$ is continuous on all of $RR^n$.
+]
+
+#lemma[Moments and CME bound for bounded-support priors #lean("integrable_norm_pow_of_support_in_ball") #lean("norm_cmeR_le_of_support_in_ball")][
+  Let $R >= 0$ and let $f : RR^n -> RR$ be a measurable PDF such that $f(h) = 0$ for all $h in RR^n$ with $norm(h) > R$.
+  + For every $q in NN$, $integral_(RR^n) norm(h)^q thin f(h) thin dif h < oo$.
+  + For every $y in RR^m$, $norm(hat(h)(y)) <= R$.
+] <lem:bounded-support-cme>
+
+#proof[
+  + Since $f >= 0$ vanishes outside $overline(B)(0, R)$, we have $0 <= norm(h)^q thin f(h) <= R^q thin f(h)$ for all $h in RR^n$. As $f$ is a PDF, $integral_(RR^n) norm(h)^q thin f(h) thin dif h <= R^q < oo$.
+  + Fix $y in RR^m$. Writing $w_y (h) := (p_n (y, h) thin f(h)) / (f_y (y))$ for the posterior PDF (so $w_y >= 0$, $integral_(RR^n) w_y (h) thin dif h = 1$, and $w_y (h) = 0$ whenever $norm(h) > R$), the triangle inequality for integrals gives
+    $
+      norm(hat(h)(y))
+        <= integral_(RR^n) w_y (h) thin norm(h) thin dif h
+        <= R integral_(RR^n) w_y (h) thin dif h
+        = R.
+    $
+]
+
+#theorem[Locally uniform convergence of the clipped CME #lean("clipped_cme_uniform_balls_R")][
+  Let $m, n in NN$, let $S in RR^(m times m)$ be positive definite, let $A in RR^(m times n)$ be an arbitrary matrix, and let $R >= 0$. Let $f : RR^n -> RR$ be a measurable PDF vanishing outside $overline(B)(0, R)$, and let $(f^((K)))_(K in NN)$ be a sequence of measurable PDFs on $RR^n$ with $lim_(K -> oo) norm(f - f^((K)))_(L^1_w) = 0$. Then for every radius $r > 0$,
+  $
+    lim_(K -> oo) sup_(norm(y) <= r) norm(hat(h)(y) - op("clip")_R (hat(h)^((K))(y))) = 0.
+  $
+] <thm:clipped-cme-uniform-balls>
+
+#proof[
+  By @lem:bounded-support-cme, $f$ has finite first moment and $norm(hat(h)(y)) <= R$ for all $y in RR^m$. Therefore, part 2 of @lem:ball-clip-properties gives, for every $K in NN$ and every $y in RR^m$,
+  $
+    norm(hat(h)(y) - op("clip")_R (hat(h)^((K))(y))) <= norm(hat(h)(y) - hat(h)^((K))(y)).
+  $
+  Taking the supremum over $norm(y) <= r$ and applying Theorem 3.1 of `LocallyUniformCMEConvergence.pdf` (#lean("cme_uniform_balls_R")) yields the claim.
+]
+
+#corollary[Full-vector $L^1$ and $L^2$ convergence of the clipped CME #lean("clipped_cme_L1_R") #lean("clipped_cme_L2_R")][
+  Under the assumptions of @thm:clipped-cme-uniform-balls (for an arbitrary matrix $A in RR^(m times n)$),
+  $
+    lim_(K -> oo) EE[norm(op("clip")_R (hat(h)^((K))(Y)) - hat(h)(Y))] = 0
+    #h(1.5em) "and" #h(1.5em)
+    lim_(K -> oo) EE[norm(op("clip")_R (hat(h)^((K))(Y)) - hat(h)(Y))^2] = 0.
+  $
+] <cor:clipped-cme-L1-L2>
+
+#proof[
+  Let $q in {1, 2}$, and set $G_K (y) := norm(op("clip")_R (hat(h)^((K))(y)) - hat(h)(y))^q$. Since $op("clip")_R$ is continuous (part 3 of @lem:ball-clip-properties) and $hat(h)^((K))$ and $hat(h)$ are measurable (with $hat(h)$ continuous since $f$ has finite first moment by @lem:bounded-support-cme), each $y |-> G_K (y) thin f_y (y)$ is measurable.
+
+  By part 1 of @lem:ball-clip-properties and part 2 of @lem:bounded-support-cme, every $y in RR^m$ satisfies
+  $
+    0 <= norm(op("clip")_R (hat(h)^((K))(y)) - hat(h)(y))
+      <= norm(op("clip")_R (hat(h)^((K))(y))) + norm(hat(h)(y))
+      <= 2 R,
+  $
+  so $0 <= G_K (y) thin f_y (y) <= (2 R)^q thin f_y (y)$, which is integrable on $RR^m$ since $f_y$ is a PDF (part 1 of @lem:obs-law-moment). Moreover, for every fixed $y in RR^m$, @thm:clipped-cme-uniform-balls (applied on the ball of radius $norm(y) + 1$) implies $lim_(K -> oo) G_K (y) thin f_y (y) = 0$. The dominated convergence theorem then gives $lim_(K -> oo) EE[G_K (Y)] = 0$.
+]
+
+#corollary[Asymptotic MSE optimality of the clipped CME #lean("clipped_cme_mse_R")][
+  Under the assumptions of @thm:clipped-cme-uniform-balls (for an arbitrary matrix $A in RR^(m times n)$),
+  $
+    lim_(K -> oo) EE[norm(op("clip")_R (hat(h)^((K))(Y)) - H)^2] = EE[norm(hat(h)(Y) - H)^2].
+  $
+] <cor:clipped-cme-mse>
+
+#proof[
+  By part 1 of @lem:bounded-support-cme, $f$ has finite first and second moments. For every $K in NN$, the estimator $g_K := op("clip")_R compose hat(h)^((K))$ is measurable and satisfies $norm(g_K (y)) <= R$ for all $y in RR^m$ (part 1 of @lem:ball-clip-properties), so $EE[norm(g_K (Y))^2] <= R^2 < oo$. Applying @lem:excess-mse to $g_K$ gives
+  $
+    EE[norm(op("clip")_R (hat(h)^((K))(Y)) - H)^2] - EE[norm(hat(h)(Y) - H)^2]
+      = EE[norm(op("clip")_R (hat(h)^((K))(Y)) - hat(h)(Y))^2],
+  $
+  which converges to $0$ as $K -> oo$ by @cor:clipped-cme-L1-L2.
+]
