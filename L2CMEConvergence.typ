@@ -100,6 +100,31 @@ Throughout, let $m, n in NN$, let $norm(dot)$ denote the Euclidean norm (on $RR^
     $
 ] <lem:obs-proj-properties>
 
+#proof[
+  + Since $RR^n = ker A plus.o (ker A)^perp$ is an orthogonal direct sum, every $h in RR^n$ decomposes as $h = h_0 + Pi h$ with $h_0 in ker A$ and $Pi h in (ker A)^perp$. Applying $A$ yields
+    $
+      A h = A h_0 + A(Pi h) = 0 + A(Pi h) = A(Pi h).
+    $
+
+  + If $A$ is injective, then $ker A = {0}$, so $(ker A)^perp = RR^n$. Therefore the orthogonal projection $Pi$ onto $(ker A)^perp$ is the identity map, i.e., $Pi h = h$ for every $h in RR^n$.
+
+  + Using the orthogonal decomposition $h = h_0 + Pi h$ with $h_0 in ker A$ and $Pi h in (ker A)^perp$ from part 1, the Pythagorean theorem gives
+    $
+      norm(h)^2 = norm(h_0)^2 + norm(Pi h)^2 >= norm(Pi h)^2.
+    $
+    Taking square roots yields $norm(Pi h) <= norm(h)$.
+
+  + Let $U := (ker A)^perp subset.eq RR^n$. If $U = {0}$, then $Pi h = 0$ for every $h in RR^n$, so the claim holds trivially with $sigma = 1$.
+
+    Otherwise, $U != {0}$, so the unit sphere $S_U := {u in U : norm(u) = 1}$ is nonempty and compact. Since $u |-> norm(A u)$ is continuous, the extreme value theorem implies that it attains its minimum on $S_U$ at some $u_0 in S_U$. Set $sigma := norm(A u_0)$. Notice that $sigma > 0$: if $A u_0 = 0$, then $u_0 in ker A inter (ker A)^perp = {0}$, contradicting $norm(u_0) = 1$.
+
+    Now fix any $h in RR^n$. If $Pi h = 0$, then $sigma thin norm(Pi h) = 0 <= norm(A h)$. If $Pi h != 0$, then $u := (Pi h) / norm(Pi h)$ lies in $S_U$. By minimality of $u_0$ and part 1 ($A(Pi h) = A h$),
+    $
+      sigma <= norm(A u) = norm(A(Pi h)) / norm(Pi h) = norm(A h) / norm(Pi h),
+    $
+    and multiplying both sides by $norm(Pi h)$ yields $sigma thin norm(Pi h) <= norm(A h)$.
+]
+
 #lemma[Concentration of a PDF on a closed ball #lean("exists_ball_mass_ge_half")][
   Let $f : RR^n -> RR$ be a measurable PDF. Then there exists $R > 0$ such that
   $
