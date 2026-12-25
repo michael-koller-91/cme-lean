@@ -886,12 +886,41 @@ With @lem:invertible-bounds in hand, verifying the hypotheses of @lem:unified-ba
 
 = Analytical Preliminaries <app:preliminaries>
 
-*TODO: State and briefly explain the following standard results used throughout the proofs:*
+For completeness and ease of reference, we collect here the standard measure-theoretic and analytical results invoked in our proofs.
 
-- *Continuity under the integral sign:* Parametric integrals $y |-> integral F(y, h) thin dif h$ are continuous under pointwise continuity in $y$ and an integrable dominating function independent of $y$.
-- *Tonelli's theorem:* Interchange of order of integration for nonnegative measurable functions on product spaces.
-- *Dominated convergence theorem:* Interchange of limits and integrals under pointwise convergence and an integrable dominating function.
-- *Elementary power inequality:* $(a + b)^q <= 2^q (a^q + b^q)$ for all $a, b >= 0$ and $q in NN$.
-- *Fernique's theorem (Gaussian moments):* Every multivariate Gaussian distribution has finite moments of all orders, i.e., $integral_(RR^d) norm(z)^q thin g_(0, Sigma)(z) thin dif z < oo$ for all $q in NN$.
+- *Dominated convergence theorem:* Let $(F_k)_(k in NN)$ be a sequence of measurable functions $F_k : RR^d -> RR^p$ (or $RR$) that converges pointwise almost everywhere to a measurable function $F$. If there exists an integrable function $B : RR^d -> [0, oo)$ such that $norm(F_k (x)) <= B(x)$ for all $k in NN$ and almost every $x in RR^d$, then each $F_k$ and $F$ are integrable and
+  $
+    lim_(k -> oo) integral_(RR^d) F_k (x) thin dif x = integral_(RR^d) F(x) thin dif x.
+  $
+  The same conclusion holds when the family $(F_t)$ depends on a continuous parameter (such as $R -> oo$ or $sigma -> 0^+$): if $F_t -> F$ pointwise almost everywhere and $norm(F_t (x)) <= B(x)$ uniformly in $t$, then $lim integral_(RR^d) F_t (x) thin dif x = integral_(RR^d) F(x) thin dif x$.
+
+- *Continuity under the integral sign:* Let $F : RR^m times RR^n -> RR^p$ (or $RR$) satisfy:
+  + $h |-> F(y, h)$ is measurable for every $y in RR^m$;
+  + $y |-> F(y, h)$ is continuous on $RR^m$ for every $h in RR^n$;
+  + there exists an integrable function $B : RR^n -> [0, oo)$ such that $norm(F(y, h)) <= B(h)$ for all $y in RR^m$ and $h in RR^n$.
+  Then the parametric integral
+  $
+    y |-> integral_(RR^n) F(y, h) thin dif h
+  $
+  is continuous on $RR^m$.
+
+- *Tonelli's theorem:* Let $F : RR^(d_1) times RR^(d_2) -> [0, oo]$ be a nonnegative measurable function on the product space $RR^(d_1) times RR^(d_2)$. Then the slice functions $x |-> integral_(RR^(d_2)) F(x, y) thin dif y$ and $y |-> integral_(RR^(d_1)) F(x, y) thin dif x$ are measurable, and the double and iterated integrals agree:
+  $
+    integral_(RR^(d_1) times RR^(d_2)) F(x, y) thin dif x thin dif y
+      = integral_(RR^(d_1)) (integral_(RR^(d_2)) F(x, y) thin dif y) dif x
+      = integral_(RR^(d_2)) (integral_(RR^(d_1)) F(x, y) thin dif x) dif y,
+  $
+  with all three quantities either finite and equal or all equal to $+oo$. In our proofs, Tonelli's theorem is primarily used to justify interchanging the order of integration for nonnegative integrands.
+
+- *Elementary power inequality:* For all $a, b >= 0$ and every $q in NN$,
+  $
+    (a + b)^q <= 2^q (a^q + b^q).
+  $
+  Indeed, $a + b <= 2 max {a, b}$, so $(a + b)^q <= 2^q (max {a, b})^q = 2^q max {a^q, b^q} <= 2^q (a^q + b^q)$.
+
+- *Fernique's theorem (finite moments of Gaussians):* Let $d in NN$ and let $Sigma in RR^(d times d)$ be symmetric positive definite. Then the centered multivariate Gaussian PDF $g_(0, Sigma)$ has finite moments of all orders:
+  $
+    integral_(RR^d) norm(z)^q thin g_(0, Sigma)(z) thin dif z < oo #h(1.5em) forall q in NN.
+  $
 
 #bibliography("refs.bib")
