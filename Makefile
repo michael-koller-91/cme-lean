@@ -1,5 +1,5 @@
 .PHONY: all
-all: summary WeightedL1ApproxByGMM LocallyUniformCMEConvergence LpAndMSECMEConvergence
+all: summary WeightedL1ApproxByGMM LocallyUniformCMEConvergence LpAndMSECMEConvergence paper
 
 summary: summary.typ
 	typst compile summary.typ
@@ -12,3 +12,12 @@ LocallyUniformCMEConvergence: LocallyUniformCMEConvergence.typ
 
 LpAndMSECMEConvergence: LpAndMSECMEConvergence.typ
 	typst compile LpAndMSECMEConvergence.typ
+
+paper: paper.typ
+	typst compile paper.typ
+
+slides: slides.typ
+	typst compile slides.typ
+
+fmt: slides.typ
+	typstyle -i slides.typ
