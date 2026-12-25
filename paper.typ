@@ -132,7 +132,7 @@ The definitions below establish the notation used throughout the paper; each is 
     c_0 := ((2 pi)^(m slash 2) sqrt(det S))^(-1) > 0.
   $
 
-  This model covers general underdetermined, overdetermined, and rank-deficient linear inverse problems under additive Gaussian noise, and its likelihood is uniformly bounded and strictly positive ($0 < p_n (y, h) <= c_0$) throughout $RR^m times RR^n$.
+  This model covers general underdetermined, overdetermined, and rank-deficient linear inverse problems under additive Gaussian noise, and its likelihood is uniformly bounded and strictly positive ($0 < p_n (y, h) <= c_0$; see part 1 of @lem:fy-properties) throughout $RR^m times RR^n$.
 
 - *Marginal density and expectations:* Given a measurable PDF $f : RR^n -> RR$, define the induced *marginal observation density* on $RR^m$ by
   $
@@ -464,20 +464,381 @@ We now prove @thm:gmm-density-weighted-L1 by chaining the three approximation st
 
 = Locally Uniform Convergence of the CME <sec:loc-unif>
 
-== Properties of the Noise and Marginal Densities
-- Pointwise bounds $0 < p_n (y, h) <= c_0$, strict positivity $f_y (y) > 0$, continuity of $f_y$, positive local lower bound $f_y (y) >= m' > 0$ on $overline(B)(0, r)$, and $integral_(RR^m) f_y (y) thin dif y = 1$.
+In this section, we prove locally uniform convergence of the #cme on every closed ball $overline(B)(0, r) subset.eq RR^m$ in two complementary regimes: under weighted $L^1$ convergence of the prior densities for arbitrary observation matrices $A in RR^(m times n)$ (@thm:cme-uniform-balls-R), and under uniform convergence of continuous prior densities for square invertible $A in RR^(n times n)$ with no moment assumptions (@thm:cme-uniform-balls-inv, recovering the result of @koller2022). Both theorems are deduced from a single unified two-term decomposition and convergence criterion established in @sec:unified-decomp.
 
-== Unified Two-Term Decomposition and Criterion
-- Two-term algebraic decomposition of $tilde(h)(y) - hat(h)(y)$.
-- Abstract locally uniform convergence criterion on $overline(B)(0, r)$ in terms of bounds $(alpha_K, beta_K, J_r)$.
+== Properties of the Noise and Marginal Densities
+
+We begin by collecting the basic regularity, positivity, and normalization properties of $p_n$ and $f_y$.
+
+#lemma[Properties of the noise and marginal densities][
+  Let $f : RR^n -> RR$ be a measurable PDF.
+  + *(Pointwise bounds)* For all $y in RR^m$ and $h in RR^n$,
+    $
+      0 < p_n (y, h) <= c_0.
+    $
+  + *(Strict positivity)* For every $y in RR^m$, $f_y (y) > 0$.
+  + *(Continuity)* The function $y |-> f_y (y)$ is continuous on $RR^m$.
+  + *(Local lower bound)* For every $r > 0$, there exists $m' > 0$ such that
+    $
+      f_y (y) >= m' #h(1.5em) forall y in overline(B)(0, r).
+    $
+  + *(Normalization)* $f_y$ is a measurable PDF on $RR^m$, i.e., $integral_(RR^m) f_y (y) thin dif y = 1$.
+] <lem:fy-properties>
+
+#proof[
+  + Since $S$ is positive definite, we have $det S > 0$ and thus $c_0 = ((2 pi)^(m slash 2) sqrt(det S))^(-1) > 0$. Because the exponential function is strictly positive on $RR$, it follows immediately that
+    $
+      p_n (y, h) = c_0 thin exp(- 1/2 (y - A h)^top S^(-1) (y - A h)) > 0
+    $
+    for all $y in RR^m$ and $h in RR^n$.
+
+    For the upper bound, note that $S^(-1)$ is positive semidefinite: since $S$ is symmetric and positive definite, for every $u in RR^m$ we have
+    $
+      u^top S^(-1) u = (S (S^(-1) u))^top (S^(-1) u) = (S^(-1) u)^top S (S^(-1) u) >= 0.
+    $
+    Applying this to $u = y - A h$ gives $- 1/2 (y - A h)^top S^(-1) (y - A h) <= 0$, so
+    $
+      exp(- 1/2 (y - A h)^top S^(-1) (y - A h)) <= 1.
+    $
+    Multiplying by $c_0 > 0$ yields $p_n (y, h) <= c_0$.
+
+  + Fix $y in RR^m$. Because $f$ is a measurable PDF ($f >= 0$ and $integral_(RR^n) f(h) thin dif h = 1$) and $h |-> p_n (y, h)$ is continuous (hence measurable) with $0 < p_n (y, h) <= c_0$ by part 1, the integrand $h |-> p_n (y, h) thin f(h)$ is measurable, nonnegative, and satisfies
+    $
+      0 <= p_n (y, h) thin f(h) <= c_0 thin f(h) #h(1.5em) forall h in RR^n.
+    $
+    Since $c_0 thin f in L^1 (RR^n)$, the integrand is integrable and $f_y (y) = integral_(RR^n) p_n (y, h) thin f(h) thin dif h >= 0$.
+
+    Suppose for the sake of contradiction that $f_y (y) = 0$. Because the integrand is nonnegative and integrable, it must vanish almost everywhere: $p_n (y, h) thin f(h) = 0$ for Lebesgue-almost every $h in RR^n$. Since $p_n (y, h) > 0$ for every $h in RR^n$ by part 1, this forces $f(h) = 0$ almost everywhere on $RR^n$. Hence
+    $
+      integral_(RR^n) f(h) thin dif h = 0,
+    $
+    contradicting that $f$ is a PDF. Therefore $f_y (y) > 0$.
+
+  + To show that $f_y (y) = integral_(RR^n) p_n (y, h) thin f(h) thin dif h$ is continuous on $RR^m$, we apply continuity under the integral sign (@app:preliminaries):
+    - For each fixed $y in RR^m$, the map $h |-> p_n (y, h) thin f(h)$ is measurable.
+    - For each fixed $h in RR^n$, the Gaussian density $y |-> p_n (y, h) = c_0 thin exp(- 1/2 (y - A h)^top S^(-1) (y - A h))$ is continuous on $RR^m$, and hence so is $y |-> p_n (y, h) thin f(h)$.
+    - By part 1 and $f >= 0$, we have the uniform domination
+      $
+        |p_n (y, h) thin f(h)| = p_n (y, h) thin f(h) <= c_0 thin f(h) #h(1.5em) forall y in RR^m, thin forall h in RR^n,
+      $
+      where $h |-> c_0 thin f(h)$ is integrable on $RR^n$ because $f$ is a PDF.
+
+    Hence $y |-> f_y (y)$ is continuous on $RR^m$.
+
+  + Fix $r > 0$. The closed ball $overline(B)(0, r) subset.eq RR^m$ is nonempty (since $0 in overline(B)(0, r)$) and compact. Because $f_y$ is continuous on $RR^m$ by part 3, the extreme value theorem implies that $f_y$ attains its minimum on $overline(B)(0, r)$ at some point $y_0 in overline(B)(0, r)$. Setting $m' := f_y (y_0)$, part 2 yields $m' > 0$, and by minimality $f_y (y) >= m'$ for all $y in overline(B)(0, r)$.
+
+  + By parts 2 and 3, $f_y$ is strictly positive and continuous (hence measurable) on $RR^m$. Applying Tonelli's theorem (@app:preliminaries) and the translation substitution $z = y - A h$ gives
+    $
+      integral_(RR^m) f_y (y) thin dif y
+        &= integral_(RR^n) f(h) (integral_(RR^m) g_(0, S)(y - A h) thin dif y) dif h \
+        &= integral_(RR^n) f(h) (integral_(RR^m) g_(0, S)(z) thin dif z) dif h
+        = integral_(RR^n) f(h) thin dif h
+        = 1,
+    $
+    where we used that both $g_(0, S)$ and $f$ are PDFs. Thus $f_y$ is a measurable PDF on $RR^m$.
+]
+
+== Unified Two-Term Decomposition and Criterion <sec:unified-decomp>
+
+To compare two #cme;s $hat(h)$ and $tilde(h)$, we first isolate the error arising from the posterior numerator and the error arising from the marginal denominator in a simple two-term identity (@lem:cme-decomp). Combined with the local lower bound on $f_y$ from @lem:fy-properties, this yields a general locally uniform convergence criterion (@lem:unified-balls) that we will instantiate for both convergence regimes in Sections 4.3 and 4.4.
+
+#lemma[Two-term decomposition of the CME difference][
+  Let $f, tilde(f) : RR^n -> RR$ be measurable PDFs, and let $f_y, tilde(f)_y$ and $hat(h), tilde(h)$ denote the corresponding marginal densities and #cme;s. Fix $y in RR^m$ with $f_y (y) != 0$ and $tilde(f)_y (y) != 0$, and assume that the vector-valued maps
+  $
+    h |-> p_n (y, h) thin f(h) thin h
+    #h(1.5em) "and" #h(1.5em)
+    h |-> p_n (y, h) thin tilde(f)(h) thin h
+  $ <eq:decomp-integrable>
+  are integrable on $RR^n$. Then the integrals defining $hat(h)(y)$, $tilde(h)(y)$, and the difference term below all exist, and
+  $
+    tilde(h)(y) - hat(h)(y)
+      = 1 / (tilde(f)_y (y)) integral_(RR^n) p_n (y, h) thin (tilde(f)(h) - f(h)) thin h thin dif h
+        + (f_y (y) - tilde(f)_y (y)) / (tilde(f)_y (y) thin f_y (y)) integral_(RR^n) p_n (y, h) thin f(h) thin h thin dif h.
+  $
+  In particular, the integrability hypothesis @eq:decomp-integrable holds whenever $f$ has finite first moment and $norm(f - tilde(f))_(L^1_w) < oo$.
+] <lem:cme-decomp>
+
+#proof[
+  Since $h |-> p_n (y, h) thin f(h) thin h$ and $h |-> p_n (y, h) thin tilde(f)(h) thin h$ are integrable on $RR^n$ and $f_y (y), tilde(f)_y (y) != 0$, scaling by $1 / (f_y (y))$ and $1 / (tilde(f)_y (y))$ shows that the integrands defining $hat(h)(y)$ and $tilde(h)(y)$ are integrable, and subtracting shows that $h |-> p_n (y, h) thin (tilde(f)(h) - f(h)) thin h$ is integrable as well.
+
+  Subtracting and adding $(p_n (y, h) thin f(h)) / (tilde(f)_y (y))$ gives, for every $h in RR^n$,
+  $
+    (p_n (y, h) thin tilde(f)(h)) / (tilde(f)_y (y)) - (p_n (y, h) thin f(h)) / (f_y (y))
+      = 1 / (tilde(f)_y (y)) thin p_n (y, h) thin (tilde(f)(h) - f(h))
+        + (f_y (y) - tilde(f)_y (y)) / (tilde(f)_y (y) thin f_y (y)) thin p_n (y, h) thin f(h).
+  $
+  Multiplying by $h$, integrating over $RR^n$, and applying linearity of the integral (justified by the integrability above) yields
+  $
+    tilde(h)(y) - hat(h)(y)
+      &= integral_(RR^n) ((p_n (y, h) thin tilde(f)(h)) / (tilde(f)_y (y)) - (p_n (y, h) thin f(h)) / (f_y (y))) thin h thin dif h \
+      &= 1 / (tilde(f)_y (y)) integral_(RR^n) p_n (y, h) thin (tilde(f)(h) - f(h)) thin h thin dif h
+        + (f_y (y) - tilde(f)_y (y)) / (tilde(f)_y (y) thin f_y (y)) integral_(RR^n) p_n (y, h) thin f(h) thin h thin dif h.
+  $
+
+  Finally, suppose $f$ has finite first moment and $norm(f - tilde(f))_(L^1_w) < oo$. For every $h in RR^n$, since $tilde(f)(h) <= |tilde(f)(h) - f(h)| + f(h)$ and $norm(h) <= 1 + norm(h)$, we have
+  $
+    0 <= norm(h) thin tilde(f)(h)
+      <= (1 + norm(h)) thin |f(h) - tilde(f)(h)| + norm(h) thin f(h).
+  $
+  The right-hand side is integrable on $RR^n$, so $tilde(f)$ also has finite first moment. By part 1 of @lem:fy-properties ($0 < p_n (y, h) <= c_0$),
+  $
+    norm(p_n (y, h) thin f(h) thin h) <= c_0 thin norm(h) thin f(h)
+    #h(1.5em) "and" #h(1.5em)
+    norm(p_n (y, h) thin tilde(f)(h) thin h) <= c_0 thin norm(h) thin tilde(f)(h),
+  $
+  so both measurable integrands are integrable on $RR^n$.
+]
+
+The next lemma packages @lem:cme-decomp into a somewhat technical, abstract criterion on $overline(B)(0, r)$: its hypotheses simply encode uniform control of the denominator error ($alpha_K$), the numerator error ($beta_K$), and the true posterior numerator ($J_r$), which we verify directly for each regime in Sections 4.3 and 4.4.
+
+#lemma[Unified locally uniform convergence criterion][
+  Let $f : RR^n -> RR$ and $f^((K)) : RR^n -> RR$ ($K in NN$) be measurable PDFs, and fix $r > 0$. By part 4 of @lem:fy-properties, choose $m' > 0$ such that $f_y (y) >= m'$ for all $y in overline(B)(0, r)$. Suppose there exist a constant $J_r >= 0$, an index $K_0 in NN$, and nonnegative sequences $(alpha_K)_(K in NN)$, $(beta_K)_(K in NN)$ with $lim_(K -> oo) alpha_K = lim_(K -> oo) beta_K = 0$ such that for all $K >= K_0$ and all $y in overline(B)(0, r)$:
+  + the integrands $h |-> p_n (y, h) thin f(h) thin h$ and $h |-> p_n (y, h) thin f^((K))(h) thin h$ are integrable on $RR^n$;
+  + $|f_y (y) - f_y^((K))(y)| <= alpha_K$;
+  + $norm(integral_(RR^n) p_n (y, h) thin (f^((K))(h) - f(h)) thin h thin dif h) <= beta_K$;
+  + $norm(integral_(RR^n) p_n (y, h) thin f(h) thin h thin dif h) <= J_r$.
+
+  Then $hat(h)^((K))$ converges uniformly to $hat(h)$ on $overline(B)(0, r)$:
+  $
+    lim_(K -> oo) sup_(y in overline(B)(0, r)) norm(hat(h)(y) - hat(h)^((K))(y)) = 0.
+  $
+] <lem:unified-balls>
+
+#proof[
+  Set $M_1 := m' slash 2 > 0$. Since $alpha_K -> 0$, choose $K_1 >= K_0$ such that $alpha_K <= m' slash 2$ for all $K >= K_1$. Fix any $K >= K_1$ and any $y in overline(B)(0, r)$. By hypothesis (2),
+  $
+    f_y^((K))(y)
+      >= f_y (y) - |f_y (y) - f_y^((K))(y)|
+      >= m' - alpha_K
+      >= m' - m' / 2
+      = M_1 > 0.
+  $
+  Using hypothesis (1), $f_y (y) >= m' > 0$, and $f_y^((K))(y) >= M_1 > 0$, @lem:cme-decomp gives
+  $
+    hat(h)^((K))(y) - hat(h)(y) = T_1 + T_2,
+  $
+  where
+  $
+    T_1 &:= 1 / (f_y^((K))(y)) integral_(RR^n) p_n (y, h) thin (f^((K))(h) - f(h)) thin h thin dif h, \
+    T_2 &:= (f_y (y) - f_y^((K))(y)) / (f_y^((K))(y) thin f_y (y)) integral_(RR^n) p_n (y, h) thin f(h) thin h thin dif h.
+  $
+  By hypotheses (2)–(4) and the lower bounds $f_y (y) >= m'$ and $f_y^((K))(y) >= M_1$,
+  $
+    norm(T_1) <= beta_K / M_1
+    #h(1.5em) "and" #h(1.5em)
+    norm(T_2) <= (alpha_K) / (M_1 m') thin J_r.
+  $
+  The triangle inequality therefore yields, for every $y in overline(B)(0, r)$,
+  $
+    norm(hat(h)(y) - hat(h)^((K))(y))
+      <= norm(T_1) + norm(T_2)
+      <= beta_K / M_1 + (J_r) / (M_1 m') thin alpha_K.
+  $
+  Taking the supremum over $y in overline(B)(0, r)$ and letting $K -> oo$ (since $alpha_K, beta_K -> 0$), we conclude that
+  $
+    lim_(K -> oo) sup_(y in overline(B)(0, r)) norm(hat(h)(y) - hat(h)^((K))(y)) = 0.
+  $
+]
 
 == Weighted $L^1$ Prior Convergence (Arbitrary $A$)
-- Uniform convergence of marginal densities $f_y^((K)) -> f_y$ and uniform posterior moment bound.
-- Theorem: Locally uniform convergence on every closed ball $overline(B)(0, r)$ for arbitrary $A in RR^(m times n)$ and finite first moment of $f$ (with explicit $O(norm(f - f^((K)))_(L^1_w))$ rate on each ball).
+
+We now verify the hypotheses of @lem:unified-balls under weighted $L^1$ prior convergence for an arbitrary observation matrix $A in RR^(m times n)$. This allows us to apply @lem:unified-balls and obtain locally uniform #cme convergence in @thm:cme-uniform-balls-R.
+
+#lemma[Uniform convergence of marginal densities][
+  Let $f : RR^n -> RR$ and $f^((K)) : RR^n -> RR$ ($K in NN$) be measurable PDFs such that
+  $
+    lim_(K -> oo) norm(f - f^((K)))_(L^1_w) = 0.
+  $
+  Then for every $epsilon > 0$, there exists $K_0 in NN$ such that for all $K >= K_0$ and all $y in RR^m$,
+  $
+    |f_y (y) - f_y^((K))(y)| <= c_0 thin epsilon.
+  $
+] <lem:fy-uniform-conv>
+
+#proof[
+  Fix $epsilon > 0$. Since $lim_(K -> oo) norm(f - f^((K)))_(L^1_w) = 0$, there exists $K_0 in NN$ such that $norm(f - f^((K)))_(L^1_w) < epsilon$ for all $K >= K_0$.
+
+  Now fix any $K >= K_0$ and any $y in RR^m$. Because $f$ and $f^((K))$ are measurable PDFs and $0 < p_n (y, h) <= c_0$ by part 1 of @lem:fy-properties, the functions $h |-> p_n (y, h) thin f(h)$ and $h |-> p_n (y, h) thin f^((K))(h)$ are integrable on $RR^n$ (dominated by $c_0 thin f$ and $c_0 thin f^((K))$, respectively). Likewise, $h |-> |f(h) - f^((K))(h)|$ is integrable because $|f(h) - f^((K))(h)| <= f(h) + f^((K))(h)$, and $h |-> (1 + norm(h)) thin |f(h) - f^((K))(h)|$ is integrable because $norm(f - f^((K)))_(L^1_w) < epsilon < oo$.
+
+  By linearity of the integral, the triangle inequality for integrals, the bound $0 < p_n (y, h) <= c_0$ from @lem:fy-properties, and $1 <= 1 + norm(h)$, we obtain
+  $
+    |f_y (y) - f_y^((K))(y)|
+      &= abs(integral_(RR^n) p_n (y, h) thin (f(h) - f^((K))(h)) thin dif h) \
+      &<= integral_(RR^n) p_n (y, h) thin |f(h) - f^((K))(h)| thin dif h \
+      &<= c_0 integral_(RR^n) |f(h) - f^((K))(h)| thin dif h \
+      &<= c_0 integral_(RR^n) (1 + norm(h)) thin |f(h) - f^((K))(h)| thin dif h \
+      &= c_0 thin norm(f - f^((K)))_(L^1_w)
+      <= c_0 thin epsilon.
+  $
+]
+
+@lem:fy-uniform-conv verifies condition (2) of @lem:unified-balls; the next lemma provides the uniform posterior numerator bound needed for condition (4).
+
+#lemma[Uniform posterior moment bound][
+  Let $f : RR^n -> RR$ be a measurable PDF with finite first moment ($integral_(RR^n) norm(h) thin f(h) thin dif h < oo$). Then for every $y in RR^m$,
+  $
+    norm(integral_(RR^n) p_n (y, h) thin f(h) thin h thin dif h)
+      <= c_0 integral_(RR^n) norm(h) thin f(h) thin dif h.
+  $
+] <lem:posterior-moment-bound>
+
+#proof[
+  Fix $y in RR^m$. Since $f >= 0$ and $0 < p_n (y, h) <= c_0$ by part 1 of @lem:fy-properties, for every $h in RR^n$ we have
+  $
+    norm(p_n (y, h) thin f(h) thin h)
+      = p_n (y, h) thin f(h) thin norm(h)
+      <= c_0 thin norm(h) thin f(h).
+  $
+  Because $f$ has finite first moment, $h |-> c_0 thin norm(h) thin f(h)$ is integrable on $RR^n$; hence the measurable integrand $h |-> p_n (y, h) thin f(h) thin h$ is also integrable. By the triangle inequality for integrals and monotonicity,
+  $
+    norm(integral_(RR^n) p_n (y, h) thin f(h) thin h thin dif h)
+      <= integral_(RR^n) norm(p_n (y, h) thin f(h) thin h) thin dif h
+      <= c_0 integral_(RR^n) norm(h) thin f(h) thin dif h.
+  $
+]
+
+Combining @lem:fy-uniform-conv and @lem:posterior-moment-bound with direct verification of the remaining hypotheses of @lem:unified-balls yields the first main theorem of this section.
+
+#theorem[Locally uniform convergence under weighted $L^1$ prior convergence][
+  Let $m, n in NN$, let $S in RR^(m times m)$ be symmetric positive definite, and let $A in RR^(m times n)$ be an arbitrary matrix. Let $f : RR^n -> RR$ be a measurable PDF with finite first moment ($integral_(RR^n) norm(h) thin f(h) thin dif h < oo$), and let $(f^((K)))_(K in NN)$ be a sequence of measurable PDFs on $RR^n$ converging to $f$ in weighted $L^1$:
+  $
+    lim_(K -> oo) norm(f - f^((K)))_(L^1_w) = lim_(K -> oo) integral_(RR^n) (1 + norm(h)) thin |f(h) - f^((K))(h)| thin dif h = 0.
+  $
+  Then $hat(h)^((K))$ converges locally uniformly to $hat(h)$ on $RR^m$: for every radius $r > 0$,
+  $
+    lim_(K -> oo) sup_(y in overline(B)(0, r)) norm(hat(h)(y) - hat(h)^((K))(y)) = 0.
+  $
+] <thm:cme-uniform-balls-R>
+
+#proof[
+  Fix $r > 0$. Since $lim_(K -> oo) norm(f - f^((K)))_(L^1_w) = 0$, choose $K_0 in NN$ such that $norm(f - f^((K)))_(L^1_w) < oo$ for all $K >= K_0$. We verify the hypotheses of @lem:unified-balls with
+  $
+    alpha_K := c_0 thin norm(f - f^((K)))_(L^1_w),
+    #h(1.5em)
+    beta_K := c_0 thin norm(f - f^((K)))_(L^1_w),
+    #h(1.5em)
+    J_r := c_0 integral_(RR^n) norm(h) thin f(h) thin dif h
+  $
+  for $K >= K_0$ (clearly $alpha_K, beta_K -> 0$ as $K -> oo$):
+  + Integrability holds by the last sentence of @lem:cme-decomp, since $f$ has finite first moment and $norm(f - f^((K)))_(L^1_w) < oo$.
+  + As in the proof of @lem:fy-uniform-conv, $|f_y (y) - f_y^((K))(y)| <= c_0 thin norm(f - f^((K)))_(L^1_w) = alpha_K$ for all $y in RR^m$.
+  + By the triangle inequality, $0 < p_n (y, h) <= c_0$ (part 1 of @lem:fy-properties), and $norm(h) <= 1 + norm(h)$,
+    $
+      norm(integral_(RR^n) p_n (y, h) thin (f^((K))(h) - f(h)) thin h thin dif h)
+        &<= c_0 integral_(RR^n) norm(h) thin |f(h) - f^((K))(h)| thin dif h \
+        &<= c_0 integral_(RR^n) (1 + norm(h)) thin |f(h) - f^((K))(h)| thin dif h
+        = beta_K.
+    $
+  + By @lem:posterior-moment-bound, $norm(integral_(RR^n) p_n (y, h) thin f(h) thin h thin dif h) <= J_r$ for all $y in RR^m$.
+
+  Applying @lem:unified-balls yields the claim.
+]
 
 == Uniform Prior Convergence (Square Invertible $A$, No Moments)
-- Gaussian noise integral and uniform noise/posterior moment bounds on balls for invertible $A$.
-- Theorem: Locally uniform convergence on every closed ball for continuous priors with $f^((K)) -> f$ uniformly on $RR^n$ and no moment assumptions.
+
+When $m = n$ and $A in RR^(n times n)$ is invertible, the Gaussian likelihood $p_n (y, h)$ itself provides integrability and moment control in $h$, allowing us to drop all moment assumptions on the priors and obtain locally uniform #cme convergence from uniform prior convergence (recovering @koller2022 via @lem:unified-balls).
+
+The following lemma collects the three Gaussian bounds needed to verify the hypotheses of @lem:unified-balls in this regime: part 1 controls the marginal density difference, part 2 bounds the posterior numerator difference under uniform prior convergence, and part 3 ensures integrability and a uniform posterior numerator bound with no moment assumption on $f$.
+
+#lemma[Gaussian moment bounds for invertible $A$][
+  Suppose $m = n$ and $A in RR^(n times n)$ is invertible. Let $r > 0$.
+  + *(Noise integral)* For every $y in RR^n$,
+    $
+      integral_(RR^n) p_n (y, h) thin dif h = 1 / (|det A|).
+    $
+  + *(Uniform noise first moment on balls)* There exists a constant $M_r >= 0$ (depending only on $n$, $S$, $A$, and $r$) such that for every $y in overline(B)(0, r)$,
+    $
+      integral_(RR^n) norm(h) thin p_n (y, h) thin dif h <= M_r.
+    $
+  + *(Uniform posterior numerator bound on balls)* There exists a constant $C_r >= 0$ (depending only on $n$, $S$, $A$, and $r$) such that for every $y in overline(B)(0, r)$ and every $h in RR^n$,
+    $
+      norm(h) thin p_n (y, h) <= C_r.
+    $
+    In particular, for every measurable PDF $f : RR^n -> RR$ (with no moment assumption) and every $y in overline(B)(0, r)$, the integrand $h |-> p_n (y, h) thin f(h) thin h$ is integrable on $RR^n$ and satisfies
+    $
+      norm(integral_(RR^n) p_n (y, h) thin f(h) thin h thin dif h) <= C_r.
+    $
+] <lem:invertible-bounds>
+
+#proof[
+  Write $p_n (y, h) = g_(0, S)(y - A h)$.
+
+  + Applying the affine change of variables $z = y - A h$ (so $dif z = |det A| thin dif h$) and using that $g_(0, S)$ is a PDF gives
+    $
+      integral_(RR^n) p_n (y, h) thin dif h
+        = 1 / (|det A|) integral_(RR^n) g_(0, S)(z) thin dif z
+        = 1 / (|det A|).
+    $
+
+  + Let $I_G := integral_(RR^n) norm(z) thin g_(0, S)(z) thin dif z < oo$ denote the finite first moment of the centered Gaussian PDF $g_(0, S)$ (by Fernique's theorem; see @app:preliminaries). With the same substitution $z = y - A h$, we have $h = A^(-1)(y - z)$ and hence $norm(h) <= norm(A^(-1))_("op") (norm(y) + norm(z))$. For every $y in overline(B)(0, r)$,
+    $
+      integral_(RR^n) norm(h) thin p_n (y, h) thin dif h
+        &= 1 / (|det A|) integral_(RR^n) norm(A^(-1)(y - z)) thin g_(0, S)(z) thin dif z \
+        &<= (norm(A^(-1))_("op")) / (|det A|) integral_(RR^n) (r + norm(z)) thin g_(0, S)(z) thin dif z
+        = (norm(A^(-1))_("op")) / (|det A|) (r + I_G) =: M_r.
+    $
+
+  + Since $S^(-1)$ is symmetric and positive definite, its smallest eigenvalue satisfies $alpha > 0$ and $u^top S^(-1) u >= alpha thin norm(u)^2$ for all $u in RR^n$. Using the elementary inequality $t thin e^(-c t^2) <= 1 / (2 sqrt(c))$ (for $t >= 0, c > 0$, following from $e^(c t^2) >= 1 + c t^2 = (sqrt(c) thin t - 1)^2 + 2 sqrt(c) thin t >= 2 sqrt(c) thin t$) with $c = alpha slash 2$ and $t = norm(u)$ gives
+    $
+      norm(u) thin g_(0, S)(u)
+        <= c_0 thin norm(u) thin exp(- alpha / 2 thin norm(u)^2)
+        <= c_0 / sqrt(2 alpha) =: D_0 #h(1.5em) forall u in RR^n.
+    $
+    For any $y in overline(B)(0, r)$ and $h in RR^n$, set $u := y - A h$, so $h = A^(-1)(y - u)$ and $norm(h) <= norm(A^(-1))_("op") (r + norm(u))$. Together with $g_(0, S)(u) <= c_0$ (part 1 of @lem:fy-properties), this yields
+    $
+      norm(h) thin p_n (y, h)
+        <= norm(A^(-1))_("op") (r thin g_(0, S)(u) + norm(u) thin g_(0, S)(u))
+        <= norm(A^(-1))_("op") (r thin c_0 + D_0) =: C_r.
+    $
+    For any measurable PDF $f$ and any $y in overline(B)(0, r)$, it follows that $norm(p_n (y, h) thin f(h) thin h) <= C_r thin f(h) in L^1 (RR^n)$, so the integrand is integrable and the triangle inequality gives
+    $
+      norm(integral_(RR^n) p_n (y, h) thin f(h) thin h thin dif h)
+        <= integral_(RR^n) C_r thin f(h) thin dif h
+        = C_r.
+    $
+]
+
+With @lem:invertible-bounds in hand, verifying the hypotheses of @lem:unified-balls immediately yields the second locally uniform convergence theorem.
+
+#theorem[Locally uniform convergence under uniform prior convergence for invertible $A$][
+  Let $n in NN$, let $S in RR^(n times n)$ be symmetric positive definite, and let $A in RR^(n times n)$ be invertible. Let $f : RR^n -> RR$ and $f^((K)) : RR^n -> RR$ ($K in NN$) be continuous PDFs (with no moment assumption on $f$ or $f^((K))$) such that $f^((K)) -> f$ uniformly on $RR^n$:
+  $
+    lim_(K -> oo) epsilon_K = 0, #h(1.5em) "where" #h(1.5em) epsilon_K := sup_(h in RR^n) |f(h) - f^((K))(h)|.
+  $
+  Then $hat(h)^((K))$ converges locally uniformly to $hat(h)$ on $RR^m$: for every radius $r > 0$,
+  $
+    lim_(K -> oo) sup_(y in overline(B)(0, r)) norm(hat(h)(y) - hat(h)^((K))(y)) = 0.
+  $
+] <thm:cme-uniform-balls-inv>
+
+#proof[
+  Fix $r > 0$. Since $epsilon_K -> 0$, choose $K_0 in NN$ such that $epsilon_K < oo$ for all $K >= K_0$. Let $M_r >= 0$ and $C_r >= 0$ be the constants from parts 2 and 3 of @lem:invertible-bounds. We verify the hypotheses of @lem:unified-balls with
+  $
+    alpha_K := epsilon_K / (|det A|),
+    #h(1.5em)
+    beta_K := epsilon_K thin M_r,
+    #h(1.5em)
+    J_r := C_r
+  $
+  for $K >= K_0$ (clearly $alpha_K, beta_K -> 0$ as $K -> oo$):
+  + Integrability of both $h |-> p_n (y, h) thin f(h) thin h$ and $h |-> p_n (y, h) thin f^((K))(h) thin h$ for all $y in overline(B)(0, r)$ follows directly from part 3 of @lem:invertible-bounds.
+  + Using $|f(h) - f^((K))(h)| <= epsilon_K$ and part 1 of @lem:invertible-bounds,
+    $
+      |f_y (y) - f_y^((K))(y)|
+        <= integral_(RR^n) p_n (y, h) thin |f(h) - f^((K))(h)| thin dif h
+        <= epsilon_K integral_(RR^n) p_n (y, h) thin dif h
+        = epsilon_K / (|det A|) = alpha_K.
+    $
+  + By the triangle inequality, $|f^((K))(h) - f(h)| <= epsilon_K$, and part 2 of @lem:invertible-bounds,
+    $
+      norm(integral_(RR^n) p_n (y, h) thin (f^((K))(h) - f(h)) thin h thin dif h)
+        <= epsilon_K integral_(RR^n) norm(h) thin p_n (y, h) thin dif h
+        <= epsilon_K thin M_r = beta_K.
+    $
+  + By part 3 of @lem:invertible-bounds, $norm(integral_(RR^n) p_n (y, h) thin f(h) thin h thin dif h) <= C_r = J_r$ for all $y in overline(B)(0, r)$.
+
+  Applying @lem:unified-balls yields the claim.
+]
 
 = $L^q$ Convergence and Asymptotic MSE Optimality <sec:lq-mse>
 
