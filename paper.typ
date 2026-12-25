@@ -55,10 +55,33 @@
 
 = Introduction and Main Results
 
-- *Motivation:* Linear Gaussian observation model $Y = A H + N$ with $H ~ f$ on $RR^n$, $N ~ cal(N)(0, S)$ on $RR^m$, and arbitrary $A in RR^(m times n)$. The MMSE-optimal #cme $hat(h)(y) = EE[H mid(|) Y = y]$ is intractable for general priors $f$, whereas a #gmm prior $f^((K))$ yields a closed-form #cme $hat(h)^((K))$.
-- *Unifying bridge:* Weighted $L^1$ convergence $norm(f - f^((K)))_(L^1_w) -> 0$ connects universal prior approximation by #gmm;s to locally uniform, $L^q$, and MSE convergence of the induced #cme;s.
-- *Summary of contributions:* Overview of the main theorems (universal weighted $L^1$ #gmm approximation, locally uniform #cme convergence in two regimes, $L^q$/MSE convergence for arbitrary and injective $A$, full-vector convergence via radial clipping, and end-to-end #gmm–#cme universality corollaries).
-- *Formal verification:* Brief note that all results are machine-checked in Lean 4.
+Consider the linear Gaussian inverse problem of estimating an unknown random vector $H in RR^n$ with prior probability density function (PDF) $f$ from a noisy observation
+$
+  Y = A H + N,
+$
+where $A in RR^(m times n)$ is an arbitrary observation matrix (possibly rectangular or rank-deficient) and $N ~ cal(N)(0, S)$ is independent additive Gaussian noise with symmetric positive definite covariance $S in RR^(m times m)$. Whenever $H$ has a finite second moment, the estimator minimizing the mean squared error (MSE) $EE[norm(g(Y) - H)^2]$ is the #cme $hat(h)(y) = EE[H mid(|) Y = y]$. For general priors $f$, however, $hat(h)(y)$ requires evaluating intractable high-dimensional posterior integrals.
+
+A tractable approach is to approximate the unknown prior $f$ by a #gmm PDF $f^((K))$ and use the resulting #cme $hat(h)^((K))$ as a surrogate estimator @koller2022. For a #gmm prior $f^((K))$, the resulting #cme $hat(h)^((K))(y)$ is available in closed form as a convex combination of linear MMSE estimators. This strategy raises two fundamental theoretical questions:
++ *Prior approximation:* In what topology can arbitrary prior densities $f$ be universally approximated by #gmm PDFs?
++ *Estimator stability:* When does convergence of a sequence of prior densities $f^((K)) -> f$ guarantee convergence of the induced #cme;s $hat(h)^((K)) -> hat(h)$?
+
+Classical universal approximation results for mixture models (such as @nguyen2020) establish density in unweighted $L^p$ or $C_0$ spaces, which alone do not control first-moment posterior integrals for general matrices $A$. The central theme of this paper is that *weighted $L^1$ convergence*,
+$
+  norm(f - f^((K)))_(L^1_w) := integral_(RR^n) (1 + norm(h)) thin |f(h) - f^((K))(h)| thin dif h -> 0,
+$
+provides a clean, unifying bridge between universal #gmm density approximation and the #cme convergence guarantees.
+
+== Summary of Contributions
+
+After establishing our notation in Section 2, we develop the theory in five steps:
+
+- *Universal weighted $L^1$ approximation by GMMs (@sec:gmm):* We prove that every measurable PDF $f$ on $RR^n$ with finite first moment is the $L^1_w$-limit of a sequence of #gmm PDFs (@thm:gmm-density-weighted-L1).
+- *Locally uniform CME convergence (@sec:loc-unif):* Using a single unified two-term decomposition, we prove locally uniform convergence $hat(h)^((K)) -> hat(h)$ on every closed ball $overline(B)(0, r) subset.eq RR^m$ in two regimes: under weighted $L^1$ prior convergence for arbitrary $A in RR^(m times n)$ and finite-first-moment priors, and under uniform convergence of continuous priors for square invertible $A in RR^(n times n)$ with no moment assumptions (the latter recovering the result of @koller2022 within the same unified proof).
+- *$L^q$ convergence and asymptotic MSE optimality (@sec:lq-mse):* Under weighted $L^1$ prior convergence and a finite $q$-th prior moment ($q >= 1$), we prove $lim_(K -> oo) EE[norm(Pi (hat(h)^((K))(Y) - hat(h)(Y)))^q] = 0$ for arbitrary $A in RR^(m times n)$, where $Pi$ is the orthogonal projection onto $(ker A)^perp$. As corollaries, we obtain $EE[norm(A (hat(h)^((K))(Y) - hat(h)(Y)))^2] -> 0$ for arbitrary $A$, and full-vector $L^1$, $L^2$, and MSE convergence ($EE[norm(hat(h)^((K))(Y) - H)^2] -> EE[norm(hat(h)(Y) - H)^2]$) whenever $A$ is injective.
+- *Full-vector convergence via radial clipping (@sec:clipped):* For arbitrary $A in RR^(m times n)$ and priors supported in $overline(B)(0, R)$, radially clipping $hat(h)^((K))$ to $overline(B)(0, R)$ restores full-vector locally uniform, $L^1$, $L^2$, and MSE convergence without requiring compactly supported $f^((K))$.
+- *End-to-end GMM–CME universality (@sec:end-to-end):* Combining @sec:gmm with @sec:loc-unif–@sec:clipped yields end-to-end guarantees that closed-form #gmm;-based #cme;s achieve all of the above convergence modes.
+
+All theorems, lemmas, and proofs presented in this paper have been formally machine-checked in the Lean 4 proof assistant using Mathlib, ensuring complete rigor across all measurability, integrability, and dominated-convergence arguments. Standard analytical tools invoked along the way are collected in @app:preliminaries.
 
 = Problem Setup and Notation
 
