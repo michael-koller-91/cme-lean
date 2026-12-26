@@ -1579,13 +1579,13 @@ For completeness and ease of reference, we collect here the standard measure-the
     \end{equation}
     Indeed, $a + b \le 2 \max\{a, b\}$, so $(a + b)^q \le 2^q (\max\{a, b\})^q = 2^q \max\{a^q, b^q\} \le 2^q (a^q + b^q)$.
 
-  \item \textbf{Dominated convergence theorem~\cite{folland1999}:} Let $(F_k)_{k \in \N}$ be a sequence of measurable functions $F_k : \R^d \to \R^p$ (or $\R$) that converges pointwise almost everywhere to a measurable function $F$. If there exists an integrable function $B : \R^d \to [0, \infty)$ such that $\norm{F_k(x)} \le B(x)$ for all $k \in \N$ and almost every $x \in \R^d$, then each $F_k$ and $F$ are integrable and
+  \item \textbf{Dominated convergence theorem}~\cite{folland1999}: Let $(F_k)_{k \in \N}$ be a sequence of measurable functions $F_k : \R^d \to \R^p$ (or $\R$) that converges pointwise almost everywhere to a measurable function $F$. If there exists an integrable function $B : \R^d \to [0, \infty)$ such that $\norm{F_k(x)} \le B(x)$ for all $k \in \N$ and almost every $x \in \R^d$, then each $F_k$ and $F$ are integrable and
     \begin{equation}
       \lim_{k \to \infty} \int_{\R^d} F_k(x) \dd x = \int_{\R^d} F(x) \dd x.
     \end{equation}
     The same conclusion holds when the family $(F_t)$ depends on a continuous parameter (such as $R \to \infty$ or $\sigma \to 0^+$): if $F_t \to F$ pointwise almost everywhere and $\norm{F_t(x)} \le B(x)$ uniformly in $t$, then $\lim \int_{\R^d} F_t(x) \dd x = \int_{\R^d} F(x) \dd x$.
 
-  \item \textbf{Continuity under the integral sign~\cite{folland1999}:} Let $F : \R^m \times \R^n \to \R^p$ (or $\R$) satisfy:
+  \item \textbf{Continuity under the integral sign}~\cite{folland1999}: Let $F : \R^m \times \R^n \to \R^p$ (or $\R$) satisfy:
     \begin{enumerate}
       \item $h \mapsto F(y, h)$ is measurable for every $y \in \R^m$;
       \item $y \mapsto F(y, h)$ is continuous on $\R^m$ for every $h \in \R^n$;
@@ -1597,7 +1597,7 @@ For completeness and ease of reference, we collect here the standard measure-the
     \end{equation}
     is continuous on $\R^m$.
 
-  \item \textbf{Tonelli's theorem~\cite{folland1999}:} Let $F : \R^{d_1} \times \R^{d_2} \to [0, \infty]$ be a nonnegative measurable function on the product space $\R^{d_1} \times \R^{d_2}$. Then the slice functions $x \mapsto \int_{\R^{d_2}} F(x, y) \dd y$ and $y \mapsto \int_{\R^{d_1}} F(x, y) \dd x$ are measurable, and the double and iterated integrals agree:
+  \item \textbf{Tonelli's theorem}~\cite{folland1999}: Let $F : \R^{d_1} \times \R^{d_2} \to [0, \infty]$ be a nonnegative measurable function on the product space $\R^{d_1} \times \R^{d_2}$. Then the slice functions $x \mapsto \int_{\R^{d_2}} F(x, y) \dd y$ and $y \mapsto \int_{\R^{d_1}} F(x, y) \dd x$ are measurable, and the double and iterated integrals agree:
     \begin{equation}
       \int_{\R^{d_1} \times \R^{d_2}} F(x, y) \dd x \dd y
         = \int_{\R^{d_1}} \biggl(\int_{\R^{d_2}} F(x, y) \dd y\biggr) \dd x
@@ -1605,7 +1605,7 @@ For completeness and ease of reference, we collect here the standard measure-the
     \end{equation}
     with all three quantities either finite and equal or all equal to $+\infty$. In our proofs, Tonelli's theorem is primarily used to justify interchanging the order of integration for nonnegative integrands.
 
-  \item \textbf{Fernique's theorem (finite moments of Gaussians)~\cite{bogachev1998}:} Let $d \in \N$ and let $\Sigma \in \R^{d \times d}$ be symmetric positive definite. Then the centered multivariate Gaussian \ac{PDF} $g_{0, \Sigma}$ has finite moments of all orders:
+  \item \textbf{Fernique's theorem (finite moments of Gaussians)}~\cite{bogachev1998}: Let $d \in \N$ and let $\Sigma \in \R^{d \times d}$ be symmetric positive definite. Then the centered multivariate Gaussian \ac{PDF} $g_{0, \Sigma}$ has finite moments of all orders:
     \begin{equation}
       \int_{\R^d} \norm{z}^q g_{0, \Sigma}(z) \dd z < \infty \qquad \forall q \in \N.
     \end{equation}
