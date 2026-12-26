@@ -57,8 +57,18 @@
 #set document(title: "Universal GMM Approximation and Convergence of the Conditional Mean Estimator", author: "Michael Koller")
 #align(center)[
   Michael Koller
-  #text(size: 9pt, fill: luma(100))[with assistance from Antigravity (Gemini)]
 ]
+
+#v(0.8em)
+#pad(x: 1.5em)[
+  #align(center)[*Abstract*]
+  #v(0.2em)
+  #set text(size: 9.5pt)
+  We study the approximation of the conditional mean estimator (CME) $hat(h)(y) = EE[H mid(|) Y = y]$ in linear Gaussian inverse problems $Y = A H + N$ by replacing an arbitrary prior density $f$ on $RR^n$ with a Gaussian mixture model (GMM) density $f^((K))$, whose induced CME $hat(h)^((K))$ is available in closed form. Using the weighted $L^1$ norm $norm(g)_(L^1_w) = integral_(RR^n) (1 + norm(h)) thin |g(h)| thin dif h$ as a unifying bridge, we first prove a universal approximation theorem showing that every measurable prior PDF with finite first moment is the $L^1_w$-limit of a sequence of GMM PDFs. We then establish a unified stability framework showing that weighted $L^1$ prior convergence implies: (i) locally uniform convergence of $hat(h)^((K))$ to $hat(h)$ on every closed ball in $RR^m$ for arbitrary rectangular matrices $A in RR^(m times n)$; (ii) $L^q$ convergence ($q >= 1$) on the observable subspace $(ker A)^perp$ and for predicted observations $A hat(h)^((K))(Y)$ whenever $f$ has finite $q$-th moment, upgrading to full-vector $L^q$ convergence and asymptotic mean squared error (MSE) optimality whenever $A$ is injective; and (iii) full-vector locally uniform, $L^q$, and MSE convergence for arbitrary $A$ and bounded-support priors via radial clipping of $hat(h)^((K))$, without requiring compactly supported approximating priors. Combining these results yields end-to-end universal convergence guarantees for closed-form GMM-based CMEs.
+
+  *AI Disclaimer.* All results and proofs in this paper are the joint work of discussions with Antigravity (Gemini). The manuscript has been read and verified by the human author, and the theorems and proofs have additionally been formally machine-checked in the Lean 4 proof assistant using Mathlib.
+]
+#v(0.8em)
 
 = Introduction and Main Results
 
@@ -88,7 +98,7 @@ After establishing our notation in Section 2, we develop the theory in five step
 - *Full-vector convergence via radial clipping (@sec:clipped):* For arbitrary $A in RR^(m times n)$ and priors supported in $overline(B)(0, R)$, radially clipping $hat(h)^((K))$ to $overline(B)(0, R)$ restores full-vector locally uniform, $L^1$, $L^2$, and MSE convergence without requiring compactly supported $f^((K))$.
 - *End-to-end GMM–CME universality (@sec:end-to-end):* Combining @sec:gmm with @sec:loc-unif–@sec:clipped yields end-to-end guarantees that closed-form #gmm;-based #cme;s achieve all of the above convergence modes.
 
-All theorems, lemmas, and proofs presented in this paper have been formally machine-checked in the Lean 4 proof assistant using Mathlib, ensuring complete rigor across all measurability, integrability, and dominated-convergence arguments. Standard analytical tools invoked along the way are collected in @app:preliminaries.
+Standard analytical tools invoked along the way are collected in @app:preliminaries.
 
 = Problem Setup and Notation
 
@@ -1428,9 +1438,13 @@ When the true prior $f$ has bounded support, combining @thm:gmm-density-weighted
 
 = Conclusion and Future Work
 
-- Brief summary of the unified framework.
-- Quantitative convergence rates (stability rates in $norm(f - f^((K)))_(L^1_w)$ vs. approximation rates in the number of #gmm components under extra tail/regularity assumptions).
-- Generalizing the noise and observation model (finite #gmm noise, exponential-tail/non-Gaussian additive noise, and general bounded continuous likelihoods / nonlinear forward models).
+We have established a unified theoretical framework for #gmm;-based approximation of the #cme in linear Gaussian inverse problems $Y = A H + N$. The weighted $L^1$ norm $norm(dot)_(L^1_w)$ serves as the central link: in @sec:gmm, we proved that every measurable PDF with finite first moment can be approximated arbitrarily closely in $L^1_w (RR^n)$ by #gmm PDFs; in @sec:loc-unif–@sec:clipped, we showed that weighted $L^1$ prior convergence implies locally uniform #cme convergence on every closed ball for arbitrary $A in RR^(m times n)$, $L^q$ convergence on the observable subspace $(ker A)^perp$ and for predicted observations $A hat(h)^((K))(Y)$, full-vector $L^q$ convergence and asymptotic MSE optimality for injective $A$, and—for bounded-support priors—full-vector locally uniform, $L^q$, and MSE convergence for arbitrary $A$ via radial clipping. Combined in @sec:end-to-end, these results show that closed-form #gmm #cme;s are universally consistent across all of these convergence modes.
+
+Two natural directions for future work emerge directly from our analysis:
+
+- *Quantitative convergence rates:* Under moment assumptions alone, no universal convergence rate in the number of #gmm components $M$ can hold, since both the truncation tail and the weighted translation modulus $G_f (u)$ in @sec:gmm can decay arbitrarily slowly. It is therefore natural to separate quantitative rates into two layers. First, obtaining explicit prior-approximation rates for $norm(f - f^((K)))_(L^1_w)$ in terms of $M$ requires additional tail-decay and regularity assumptions on $f$. Second, for the stability of the #cme in terms of $epsilon_K := norm(f - f^((K)))_(L^1_w)$, the two-term decomposition in @lem:unified-balls already yields a linear $O(epsilon_K)$ bound on every fixed ball $overline(B)(0, r)$, whereas upgrading this to sharp global $L^q$ or MSE rates requires either balancing the ball radius against the observation tail or developing a direct global stability argument.
+
+- *Generalizing the noise and observation model:* Inspecting which properties of the Gaussian likelihood $p_n (y, h) = g_(0, S)(y - A h)$ are used in our proofs suggests three tiers of generalization. First, replacing Gaussian noise by a #gmm noise distribution preserves closed-form #cme;s and all analytical properties used in @sec:loc-unif–@sec:clipped, opening the door to approximating both the prior and the noise density by #gmm;s. Second, for general additive non-Gaussian noise $Y = A H + N$ with density $rho$, our locally uniform and clipped-#cme proofs require only that $rho$ be continuous, strictly positive, and uniformly bounded (covering even heavy-tailed noise without moment assumptions), while the unclipped $L^q$ and MSE results extend naturally to finite-moment, exponential-tail densities (such as generalized Gaussian or Laplace noise) via a tail-ratio bound analogous to @lem:linear-bound-ball. Third, for general likelihoods $p(y mid(|) h)$—including nonlinear forward models $Y = Phi(H) + N$ and heteroscedastic noise (signal-dependent noise covariance)—the locally uniform and clipped-#cme results carry over whenever $p(y mid(|) h)$ is continuous in $y$, measurable in $h$, strictly positive, and uniformly bounded, whereas extending unclipped $L^q$ convergence would require replacing linear coercivity (@lem:obs-proj-properties) by a nonlinear coercivity condition on $Phi$.
 
 #counter(heading).update(0)
 #set heading(numbering: "A.")
