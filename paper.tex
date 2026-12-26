@@ -939,7 +939,7 @@ In \cref{sec:loc-unif}, we established locally uniform convergence $\hat{h}^{(K)
 
 \begin{theorem}[$L^q$ convergence of the projected \ac{CME}]
 \label{thm:cme-obs-Lpow-R}
-  Let $m, n \in \N$, let $S \in \R^{m \times m}$ be symmetric positive definite, let $A \in \R^{m \times n}$ be an arbitrary matrix with observable projection $\Pi : \R^n \to \R^n$ onto $(\ker A)^\perp$ (\cref{def:proj-clip}), and let $q \in \N$ with $q \ge 1$. Let $f : \R^n \to \R$ be a measurable \ac{PDF} with finite first moment and finite $q$-th moment ($\int_{\R^n} \norm{h} f(h) \dd h < \infty$ and $\int_{\R^n} \norm{h}^q f(h) \dd h < \infty$), and let $(f^{(K)})_{K \in \N}$ be a sequence of measurable \acp{PDF} on $\R^n$ such that
+  Let $m, n \in \N$, let $S \in \R^{m \times m}$ be symmetric positive definite, let $A \in \R^{m \times n}$ be an arbitrary matrix with observable projection $\Pi : \R^n \to \R^n$ onto $(\ker A)^\perp$ (\cref{def:proj-clip}), and let $q \in \N$. Let $f : \R^n \to \R$ be a measurable \ac{PDF} with finite $q$-th moment ($\int_{\R^n} \norm{h}^q f(h) \dd h < \infty$), and let $(f^{(K)})_{K \in \N}$ be a sequence of measurable \acp{PDF} on $\R^n$ such that
   \begin{equation}
     \lim_{K \to \infty} \norm{f - f^{(K)}}_{\Lw} = 0.
   \end{equation}
@@ -999,7 +999,7 @@ We first collect the basic geometric properties of the orthogonal projection $\P
 
 \begin{lemma}[Finite moments of the observation]
 \label{lem:obs-law-moment}
-  Let $f : \R^n \to \R$ be a measurable \ac{PDF}, and let $q \in \N$ with $q \ge 1$. If $\int_{\R^n} \norm{h}^q f(h) \dd h < \infty$, then
+  Let $f : \R^n \to \R$ be a measurable \ac{PDF}, and let $q \in \N$. If $\int_{\R^n} \norm{h}^q f(h) \dd h < \infty$, then
   \begin{equation}
     \E[\norm{Y}^q] = \int_{\R^m} \norm{y}^q f_y(y) \dd y < \infty.
   \end{equation}
@@ -1045,7 +1045,7 @@ The key analytical ingredient for applying the dominated convergence theorem in 
 \end{lemma}
 
 \begin{proof}
-  For each integer $k \ge 1$, define $F_k(h) := f(h) \ind_{\overline{B}(0, k)}(h)$. Each $F_k$ is measurable, and since $f \ge 0$, we have $0 \le F_k(h) \le f(h)$ for all $k \ge 1$ and all $h \in \R^n$, with $f \in L^1(\R^n)$. Moreover, every $h \in \R^n$ lies in $\overline{B}(0, k)$ once $k \ge \norm{h}$, so $\lim_{k \to \infty} F_k(h) = f(h)$ pointwise on $\R^n$.
+  For each $k \in \N$, define $F_k(h) := f(h) \ind_{\overline{B}(0, k)}(h)$. Each $F_k$ is measurable, and since $f \ge 0$, we have $0 \le F_k(h) \le f(h)$ for all $k \in \N$ and all $h \in \R^n$, with $f \in L^1(\R^n)$. Moreover, every $h \in \R^n$ lies in $\overline{B}(0, k)$ once $k \ge \norm{h}$, so $\lim_{k \to \infty} F_k(h) = f(h)$ pointwise on $\R^n$.
 
   By the dominated convergence theorem (\cref{app:preliminaries}),
   \begin{equation}
@@ -1054,7 +1054,7 @@ The key analytical ingredient for applying the dominated convergence theorem in 
       = \int_{\R^n} f(h) \dd h
       = 1.
   \end{equation}
-  In particular, there exists an integer $k \ge 1$ such that $\int_{\overline{B}(0, k)} f(h) \dd h \ge 1/2$; setting $R := k > 0$ proves the claim.
+  In particular, there exists $k \in \N$ such that $\int_{\overline{B}(0, k)} f(h) \dd h \ge 1/2$; setting $R := k > 0$ proves the claim.
 \end{proof}
 
 \begin{lemma}[Uniform linear growth bound from ball mass]
@@ -1215,7 +1215,7 @@ Once $f$ places mass at least $1/2$ on some ball $\overline{B}(0, R)$ (\cref{lem
 We now prove \cref{thm:cme-obs-Lpow-R} by combining the locally uniform convergence from \cref{thm:cme-uniform-balls-R} with the uniform linear growth bound from \cref{lem:linear-bound-seq} and the observation moment bound from \cref{lem:obs-law-moment}.
 
 \begin{proof}[Proof of \cref{thm:cme-obs-Lpow-R}]
-  Since $\lim_{K \to \infty} \norm{f - f^{(K)}}_{\Lw} = 0$, there exists $K_{\mathrm{mom}} \in \N$ such that $\norm{f - f^{(K)}}_{\Lw} < \infty$ for all $K \ge K_{\mathrm{mom}}$. Because $f$ has finite first moment and
+  Since $\lim_{K \to \infty} \norm{f - f^{(K)}}_{\Lw} = 0$, there exists $K_{\mathrm{mom}} \in \N$ such that $\norm{f - f^{(K)}}_{\Lw} < \infty$ for all $K \ge K_{\mathrm{mom}}$. Because $\norm{h} \le 1 + \norm{h}^q$ and $f$ is a \ac{PDF} with finite $q$-th moment, $f$ also has finite first moment; combined with
   \begin{equation}
     \norm{h} f^{(K)}(h) \le (1 + \norm{h}) \abs{f(h) - f^{(K)}(h)} + \norm{h} f(h),
   \end{equation}
@@ -1274,7 +1274,7 @@ First, applying the observation matrix $A$ to the estimates gives the \emph{pred
 
 \begin{corollary}[$L^q$ convergence of predicted observations]
 \label{cor:cme-obs-Lq}
-  Under the assumptions of \cref{thm:cme-obs-Lpow-R} (for an arbitrary matrix $A \in \R^{m \times n}$ and any integer $q \ge 1$),
+  Under the assumptions of \cref{thm:cme-obs-Lpow-R} (for an arbitrary matrix $A \in \R^{m \times n}$ and any $q \in \N$),
   \begin{equation}
     \lim_{K \to \infty} \E\bigl[\norm{A(\hat{h}^{(K)}(Y) - \hat{h}(Y))}^q\bigr] = 0.
   \end{equation}
@@ -1297,7 +1297,7 @@ When $A$ is injective, $\Pi$ reduces to the identity map (part~2 of \cref{lem:ob
 
 \begin{corollary}[Full-vector $L^q$ convergence of the \ac{CME} for injective $A$]
 \label{cor:cme-Lq-injective}
-  Under the assumptions of \cref{thm:cme-obs-Lpow-R} (for any integer $q \ge 1$), if $A \in \R^{m \times n}$ is injective, then
+  Under the assumptions of \cref{thm:cme-obs-Lpow-R} (for any $q \in \N$), if $A \in \R^{m \times n}$ is injective, then
   \begin{equation}
     \lim_{K \to \infty} \E\bigl[\norm{\hat{h}^{(K)}(Y) - \hat{h}(Y)}^q\bigr] = 0.
   \end{equation}
@@ -1316,7 +1316,7 @@ To convert $L^2$ convergence of the estimator into convergence of the mean squar
 
 \begin{lemma}[Excess \ac{MSE} identity]
 \label{lem:excess-mse}
-  Let $f : \R^n \to \R$ be a measurable \ac{PDF} with finite first and second moments ($\int_{\R^n} \norm{h} f(h) \dd h < \infty$ and $\int_{\R^n} \norm{h}^2 f(h) \dd h < \infty$), and let $g : \R^m \to \R^n$ be a measurable estimator satisfying $\E[\norm{g(Y)}^2] < \infty$. Then $\E[\norm{\hat{h}(Y)}^2] < \infty$ and
+  Let $f : \R^n \to \R$ be a measurable \ac{PDF} with finite second moment ($\int_{\R^n} \norm{h}^2 f(h) \dd h < \infty$), and let $g : \R^m \to \R^n$ be a measurable estimator satisfying $\E[\norm{g(Y)}^2] < \infty$. Then $\E[\norm{\hat{h}(Y)}^2] < \infty$ and
   \begin{equation}
     \E\bigl[\norm{g(Y) - H}^2\bigr] - \E\bigl[\norm{\hat{h}(Y) - H}^2\bigr] = \E\bigl[\norm{g(Y) - \hat{h}(Y)}^2\bigr].
   \end{equation}
@@ -1337,7 +1337,7 @@ Combining \cref{lem:excess-mse} with the full-vector $L^2$ convergence from \cre
 \end{corollary}
 
 \begin{proof}
-  As shown in the proof of \cref{thm:cme-obs-Lpow-R}, there exists $K_1 \in \N$ and constants $\kappa > 0$, $C > 0$ such that for all $K \ge K_1$, the estimator $\hat{h}^{(K)}$ is well-defined and continuous (hence measurable) on $\R^m$ and satisfies the linear growth bound
+  As shown in the proof of \cref{thm:cme-obs-Lpow-R}, there exist $K_1 \in \N$ and constants $\kappa > 0$, $C > 0$ such that for all $K \ge K_1$, the estimator $\hat{h}^{(K)}$ is well-defined and continuous (hence measurable) on $\R^m$ and satisfies the linear growth bound
   \begin{equation}
     \norm{\hat{h}^{(K)}(y)} = \norm{\Pi \hat{h}^{(K)}(y)} \le \kappa \norm{y} + C \qquad \forall y \in \R^m,
   \end{equation}
