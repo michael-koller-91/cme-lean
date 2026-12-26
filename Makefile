@@ -13,8 +13,8 @@ LocallyUniformCMEConvergence: LocallyUniformCMEConvergence.typ
 LpAndMSECMEConvergence: LpAndMSECMEConvergence.typ
 	typst compile LpAndMSECMEConvergence.typ
 
-paper: paper.typ
-	typst compile paper.typ
+paper: paper.tex refs.bib
+	tectonic paper.tex
 
 slides: slides.typ
 	typst compile slides.typ
