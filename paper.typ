@@ -1,6 +1,13 @@
 #import "@preview/theorion:0.6.1": *
 #import "@preview/equate:0.3.2": equate
 #show: show-theorion
+#let (corollary-counter, corollary-box, corollary, show-corollary) = make-frame(
+  "corollary",
+  theorion-i18n-map.at("corollary"),
+  counter: theorem-counter,
+  render: render-fn,
+)
+#show: show-corollary
 #show: equate.with(breakable: true, sub-numbering: false)
 
 #set page(
@@ -1371,8 +1378,53 @@ We now combine @lem:ball-clip-properties and @lem:bounded-support-cme with @thm:
 
 = End-to-End GMM–CME Universality Corollaries <sec:end-to-end>
 
-- *General priors:* Combining Section 3 with Sections 4 and 5 yields, for any prior $f$ with finite first (or $q$-th) moment, a sequence of #gmm priors whose closed-form #cme;s converge locally uniformly on every ball, in $L^q$ on $(ker A)^perp$, in $L^2$ for predicted observations $A hat(h)^((K))(Y)$, and (for injective $A$) in full-vector $L^1$, $L^2$, and MSE.
-- *Bounded-support priors:* Combining Section 3 with Section 6 yields radially clipped #gmm #cme;s achieving full-vector locally uniform, $L^1$, $L^2$, and MSE convergence for arbitrary rectangular $A$.
+We now bring together the universal #gmm approximation theorem of @sec:gmm and the #cme convergence results of @sec:loc-unif–@sec:clipped. Because @thm:gmm-density-weighted-L1 produces a single sequence of #gmm PDFs $(f^((K)))_(K in NN)$ converging to $f$ in $L^1_w (RR^n)$, the corresponding closed-form #gmm #cme;s $hat(h)^((K))$ simultaneously inherit all convergence guarantees established in @sec:loc-unif–@sec:clipped.
+
+#corollary[End-to-end GMM–CME universality for general priors][
+  Let $m, n in NN$, let $S in RR^(m times m)$ and $Sigma_0 in RR^(n times n)$ be symmetric positive definite, and let $A in RR^(m times n)$ be an arbitrary matrix. Let $f : RR^n -> RR$ be a measurable PDF with finite first moment ($integral_(RR^n) norm(h) thin f(h) thin dif h < oo$). Then there exists a sequence of #gmm PDFs $(f^((K)))_(K in NN)$ on $RR^n$ (whose component covariances are positive scalar multiples of $Sigma_0$) such that:
+  + *(Locally uniform convergence)* For every radius $r > 0$,
+    $
+      lim_(K -> oo) sup_(y in overline(B)(0, r)) norm(hat(h)^((K))(y) - hat(h)(y)) = 0.
+    $
+  + *(Predicted-observation $L^q$ convergence)* For every integer $q >= 1$ such that $integral_(RR^n) norm(h)^q thin f(h) thin dif h < oo$,
+    $
+      lim_(K -> oo) EE[norm(A (hat(h)^((K))(Y) - hat(h)(Y)))^q] = 0.
+    $
+  + *(Full-vector $L^q$ and MSE convergence for injective $A$)* If $A$ is injective, then for every integer $q >= 1$ with $integral_(RR^n) norm(h)^q thin f(h) thin dif h < oo$,
+    $
+      lim_(K -> oo) EE[norm(hat(h)^((K))(Y) - hat(h)(Y))^q] = 0,
+    $
+    and whenever $integral_(RR^n) norm(h)^2 thin f(h) thin dif h < oo$,
+    $
+      lim_(K -> oo) EE[norm(hat(h)^((K))(Y) - H)^2] = EE[norm(hat(h)(Y) - H)^2].
+    $
+] <cor:gmm-cme-general>
+
+#proof[
+  By @thm:gmm-density-weighted-L1, there exists a sequence of #gmm PDFs $(f^((K)))_(K in NN)$ on $RR^n$ with component covariances proportional to $Sigma_0$ such that $lim_(K -> oo) norm(f - f^((K)))_(L^1_w) = 0$. Part 1 then follows directly from @thm:cme-uniform-balls-R, part 2 follows from @cor:cme-obs-Lq, and part 3 follows from @cor:cme-Lq-injective and @cor:cme-mse-injective.
+]
+
+When the true prior $f$ has bounded support, combining @thm:gmm-density-weighted-L1 with @thm:clipped-cme-main yields radially clipped #gmm #cme;s with full-vector convergence for arbitrary rectangular matrices $A in RR^(m times n)$.
+
+#corollary[End-to-end GMM–CME universality for bounded-support priors][
+  Let $m, n in NN$, let $S in RR^(m times m)$ and $Sigma_0 in RR^(n times n)$ be symmetric positive definite, let $A in RR^(m times n)$ be an arbitrary matrix, and let $R >= 0$. Let $f : RR^n -> RR$ be a measurable PDF vanishing outside $overline(B)(0, R)$. Then there exists a sequence of #gmm PDFs $(f^((K)))_(K in NN)$ on $RR^n$ (whose component covariances are positive scalar multiples of $Sigma_0$) such that the radially clipped #gmm #cme;s $op("clip")_R compose hat(h)^((K))$ satisfy:
+  + *(Locally uniform convergence)* For every radius $r > 0$,
+    $
+      lim_(K -> oo) sup_(y in overline(B)(0, r)) norm(op("clip")_R (hat(h)^((K))(y)) - hat(h)(y)) = 0.
+    $
+  + *(Full-vector $L^q$ convergence)* For every integer $q >= 1$,
+    $
+      lim_(K -> oo) EE[norm(op("clip")_R (hat(h)^((K))(Y)) - hat(h)(Y))^q] = 0.
+    $
+  + *(Asymptotic MSE optimality)*
+    $
+      lim_(K -> oo) EE[norm(op("clip")_R (hat(h)^((K))(Y)) - H)^2] = EE[norm(hat(h)(Y) - H)^2].
+    $
+] <cor:gmm-cme-clipped>
+
+#proof[
+  By part 1 of @lem:bounded-support-cme, $f$ has finite first moment. Applying @thm:gmm-density-weighted-L1 yields a sequence of #gmm PDFs $(f^((K)))_(K in NN)$ on $RR^n$ with component covariances proportional to $Sigma_0$ such that $lim_(K -> oo) norm(f - f^((K)))_(L^1_w) = 0$. All three claims now follow immediately from @thm:clipped-cme-main.
+]
 
 = Conclusion and Future Work
 
