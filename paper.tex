@@ -373,7 +373,7 @@ While the three-step truncation, smoothing, and quantization blueprint is a clas
       = \int_{\R^n} \psi_\sigma(u) \dd u
       = 1,
   \end{equation}
-  where we used translation invariance of Lebesgue measure and the fact that both $g$ and $\psi_\sigma$ are \acp{PDF}. Hence $g_\sigma$ is a measurable \ac{PDF} (and in particular finite almost everywhere).
+  where we used translation invariance of Lebesgue measure and the fact that both $g$ and $\psi_\sigma$ are \acp{PDF}. Hence $g_\sigma$ is a measurable \ac{PDF} (and in fact finite everywhere, since $\psi_\sigma$ is bounded and $g$ integrates to $1$).
 
   To check $g_\sigma \in \Lw(\R^n)$, apply Tonelli's theorem again, substitute $z = h - u$, and use $1 + \norm{z + u} \le (1 + \norm{u})(1 + \norm{z})$:
   \begin{align}
@@ -384,7 +384,7 @@ While the three-step truncation, smoothing, and quantization blueprint is a clas
       = \norm{\psi_\sigma}_{\Lw} \norm{g}_{\Lw} < \infty.
   \end{align}
 
-  For the convergence, since $\int_{\R^n} \psi_\sigma(u) \dd u = 1$, for almost every $h \in \R^n$ we may write
+  For the convergence, since $\int_{\R^n} \psi_\sigma(u) \dd u = 1$ and $g_\sigma$ is finite everywhere, for every $h \in \R^n$ we may write
   \begin{equation}
     g_\sigma(h) - g(h) = \int_{\R^n} \psi_\sigma(u) \bigl(g(h - u) - g(h)\bigr) \dd u.
   \end{equation}
@@ -464,7 +464,7 @@ While the three-step truncation, smoothing, and quantization blueprint is a clas
   \end{align}
   In the inner integral, substitute $z = h - t$ (so $h = z + t$ and $h - h_{N, k} = z - (h_{N, k} - t)$) and use $1 + \norm{z + t} \le (1 + \norm{t})(1 + \norm{z})$:
   \begin{align}
-    &\int_{\R^n} (1 + \norm{h}) \abs{\psi_\sigma(h - h_{N, k}) - \psi_\sigma(h - t)} \dd h \\
+    &\int_{\R^n} (1 + \norm{h}) \abs{\psi_\sigma(h - h_{N, k}) - \psi_\sigma(h - t)} \dd h \nonumber \\
       &\quad = \int_{\R^n} (1 + \norm{z + t}) \abs{\psi_\sigma(z - (h_{N, k} - t)) - \psi_\sigma(z)} \dd z \\
       &\quad \le (1 + \norm{t}) \int_{\R^n} (1 + \norm{z}) \abs{\psi_\sigma(z - (h_{N, k} - t)) - \psi_\sigma(z)} \dd z \\
       &\quad = (1 + \norm{t}) \, G_{\psi_\sigma}(h_{N, k} - t).
@@ -523,9 +523,9 @@ We now prove \cref{thm:gmm-density-weighted-L1} by chaining the three approximat
       &< \frac{\epsilon}{3} + \frac{\epsilon}{3} + \frac{\epsilon}{3} = \epsilon.
   \end{align}
 
-  Finally, for each $K \in \N$, applying this construction with $\epsilon_K := 1 / (K + 1) > 0$ yields a \ac{GMM} \ac{PDF} $f^{(K)}$ with common covariance $\sigma_K^2 \Sigma_0$ (for some $\sigma_K > 0$) satisfying
+  Finally, for each $K \in \N$, applying this construction with $\epsilon_K := 1 / K > 0$ yields a \ac{GMM} \ac{PDF} $f^{(K)}$ with common covariance $\sigma_K^2 \Sigma_0$ (for some $\sigma_K > 0$) satisfying
   \begin{equation}
-    0 \le \norm{f - f^{(K)}}_{\Lw} < \frac{1}{K + 1}.
+    0 \le \norm{f - f^{(K)}}_{\Lw} < \frac{1}{K}.
   \end{equation}
   Letting $K \to \infty$ gives $\lim_{K \to \infty} \norm{f - f^{(K)}}_{\Lw} = 0$.
 \end{proof}
