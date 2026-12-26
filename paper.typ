@@ -66,8 +66,11 @@
   #set text(size: 9.5pt)
   We study the approximation of the conditional mean estimator (CME) $hat(h)(y) = EE[H mid(|) Y = y]$ in linear Gaussian inverse problems $Y = A H + N$ by replacing an arbitrary prior density $f$ on $RR^n$ with a Gaussian mixture model (GMM) density $f^((K))$, whose induced CME $hat(h)^((K))$ is available in closed form. Using the weighted $L^1$ norm $norm(g)_(L^1_w) = integral_(RR^n) (1 + norm(h)) thin |g(h)| thin dif h$ as a unifying bridge, we first prove a universal approximation theorem showing that every measurable prior PDF with finite first moment is the $L^1_w$-limit of a sequence of GMM PDFs. We then establish a unified stability framework showing that weighted $L^1$ prior convergence implies: (i) locally uniform convergence of $hat(h)^((K))$ to $hat(h)$ on every closed ball in $RR^m$ for arbitrary rectangular matrices $A in RR^(m times n)$; (ii) $L^q$ convergence ($q >= 1$) on the observable subspace $(ker A)^perp$ and for predicted observations $A hat(h)^((K))(Y)$ whenever $f$ has finite $q$-th moment, upgrading to full-vector $L^q$ convergence and asymptotic mean squared error (MSE) optimality whenever $A$ is injective; and (iii) full-vector locally uniform, $L^q$, and MSE convergence for arbitrary $A$ and bounded-support priors via radial clipping of $hat(h)^((K))$, without requiring compactly supported approximating priors. Combining these results yields end-to-end universal convergence guarantees for closed-form GMM-based CMEs.
 
-  *AI Disclaimer.* All results and proofs in this paper are the joint work of discussions with Antigravity (Gemini). The manuscript has been read and verified by the human author, and the theorems and proofs have additionally been formally machine-checked in the Lean 4 proof assistant using Mathlib.
+  *AI Disclaimer.* All results and proofs in this paper are the joint work of discussions with Antigravity (Gemini). The manuscript has been read and verified by the human author, and the theorems and proofs have additionally been formally machine-checked in the Lean 4 proof assistant.
 ]
+#v(0.8em)
+
+#outline(depth: 1, indent: auto)
 #v(0.8em)
 
 = Introduction and Main Results
@@ -1453,13 +1456,19 @@ Two natural directions for future work emerge directly from our analysis:
 
 For completeness and ease of reference, we collect here the standard measure-theoretic and analytical results invoked in our proofs.
 
-- *Dominated convergence theorem:* Let $(F_k)_(k in NN)$ be a sequence of measurable functions $F_k : RR^d -> RR^p$ (or $RR$) that converges pointwise almost everywhere to a measurable function $F$. If there exists an integrable function $B : RR^d -> [0, oo)$ such that $norm(F_k (x)) <= B(x)$ for all $k in NN$ and almost every $x in RR^d$, then each $F_k$ and $F$ are integrable and
+- *Elementary power inequality:* For all $a, b >= 0$ and every $q in NN$,
+  $
+    (a + b)^q <= 2^q (a^q + b^q).
+  $
+  Indeed, $a + b <= 2 max {a, b}$, so $(a + b)^q <= 2^q (max {a, b})^q = 2^q max {a^q, b^q} <= 2^q (a^q + b^q)$.
+
+- *Dominated convergence theorem* @folland1999: Let $(F_k)_(k in NN)$ be a sequence of measurable functions $F_k : RR^d -> RR^p$ (or $RR$) that converges pointwise almost everywhere to a measurable function $F$. If there exists an integrable function $B : RR^d -> [0, oo)$ such that $norm(F_k (x)) <= B(x)$ for all $k in NN$ and almost every $x in RR^d$, then each $F_k$ and $F$ are integrable and
   $
     lim_(k -> oo) integral_(RR^d) F_k (x) thin dif x = integral_(RR^d) F(x) thin dif x.
   $
   The same conclusion holds when the family $(F_t)$ depends on a continuous parameter (such as $R -> oo$ or $sigma -> 0^+$): if $F_t -> F$ pointwise almost everywhere and $norm(F_t (x)) <= B(x)$ uniformly in $t$, then $lim integral_(RR^d) F_t (x) thin dif x = integral_(RR^d) F(x) thin dif x$.
 
-- *Continuity under the integral sign:* Let $F : RR^m times RR^n -> RR^p$ (or $RR$) satisfy:
+- *Continuity under the integral sign* @folland1999: Let $F : RR^m times RR^n -> RR^p$ (or $RR$) satisfy:
   + $h |-> F(y, h)$ is measurable for every $y in RR^m$;
   + $y |-> F(y, h)$ is continuous on $RR^m$ for every $h in RR^n$;
   + there exists an integrable function $B : RR^n -> [0, oo)$ such that $norm(F(y, h)) <= B(h)$ for all $y in RR^m$ and $h in RR^n$.
@@ -1469,7 +1478,7 @@ For completeness and ease of reference, we collect here the standard measure-the
   $
   is continuous on $RR^m$.
 
-- *Tonelli's theorem:* Let $F : RR^(d_1) times RR^(d_2) -> [0, oo]$ be a nonnegative measurable function on the product space $RR^(d_1) times RR^(d_2)$. Then the slice functions $x |-> integral_(RR^(d_2)) F(x, y) thin dif y$ and $y |-> integral_(RR^(d_1)) F(x, y) thin dif x$ are measurable, and the double and iterated integrals agree:
+- *Tonelli's theorem* @folland1999: Let $F : RR^(d_1) times RR^(d_2) -> [0, oo]$ be a nonnegative measurable function on the product space $RR^(d_1) times RR^(d_2)$. Then the slice functions $x |-> integral_(RR^(d_2)) F(x, y) thin dif y$ and $y |-> integral_(RR^(d_1)) F(x, y) thin dif x$ are measurable, and the double and iterated integrals agree:
   $
     integral_(RR^(d_1) times RR^(d_2)) F(x, y) thin dif x thin dif y
       = integral_(RR^(d_1)) (integral_(RR^(d_2)) F(x, y) thin dif y) dif x
@@ -1477,13 +1486,7 @@ For completeness and ease of reference, we collect here the standard measure-the
   $
   with all three quantities either finite and equal or all equal to $+oo$. In our proofs, Tonelli's theorem is primarily used to justify interchanging the order of integration for nonnegative integrands.
 
-- *Elementary power inequality:* For all $a, b >= 0$ and every $q in NN$,
-  $
-    (a + b)^q <= 2^q (a^q + b^q).
-  $
-  Indeed, $a + b <= 2 max {a, b}$, so $(a + b)^q <= 2^q (max {a, b})^q = 2^q max {a^q, b^q} <= 2^q (a^q + b^q)$.
-
-- *Fernique's theorem (finite moments of Gaussians):* Let $d in NN$ and let $Sigma in RR^(d times d)$ be symmetric positive definite. Then the centered multivariate Gaussian PDF $g_(0, Sigma)$ has finite moments of all orders:
+- *Fernique's theorem (finite moments of Gaussians)* @bogachev1998: Let $d in NN$ and let $Sigma in RR^(d times d)$ be symmetric positive definite. Then the centered multivariate Gaussian PDF $g_(0, Sigma)$ has finite moments of all orders:
   $
     integral_(RR^d) norm(z)^q thin g_(0, Sigma)(z) thin dif z < oo #h(1.5em) forall q in NN.
   $
