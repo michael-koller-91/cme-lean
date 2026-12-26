@@ -396,7 +396,7 @@ While the three-step truncation, smoothing, and quantization blueprint is a clas
       &= \int_{\R^n} \psi_\sigma(u) G_g(u) \dd u.
   \end{align}
 
-  Fix an arbitrary $\epsilon > 0$. By part~1 of \cref{lem:weighted-translation-continuity}, there exists $\delta > 0$ such that $G_g(u) < \epsilon / 2$ for all $u \in \R^n$ with $\norm{u} < \delta$. Splitting the domain into $\{\norm{u} < \delta\}$ and $\{\norm{u} \ge \delta\}$, we obtain
+  Fix an arbitrary $\varepsilon > 0$. By part~1 of \cref{lem:weighted-translation-continuity}, there exists $\delta > 0$ such that $G_g(u) < \varepsilon / 2$ for all $u \in \R^n$ with $\norm{u} < \delta$. Splitting the domain into $\{\norm{u} < \delta\}$ and $\{\norm{u} \ge \delta\}$, we obtain
   \begin{equation}
     \norm{g_\sigma - g}_{\Lw}
       \le \int_{\norm{u} < \delta} \psi_\sigma(u) G_g(u) \dd u
@@ -405,8 +405,8 @@ While the three-step truncation, smoothing, and quantization blueprint is a clas
   The first term is bounded by
   \begin{equation}
     \int_{\norm{u} < \delta} \psi_\sigma(u) G_g(u) \dd u
-      \le \frac{\epsilon}{2} \int_{\R^n} \psi_\sigma(u) \dd u
-      = \frac{\epsilon}{2}.
+      \le \frac{\varepsilon}{2} \int_{\R^n} \psi_\sigma(u) \dd u
+      = \frac{\varepsilon}{2}.
   \end{equation}
   For the second term, apply part~2 of \cref{lem:weighted-translation-continuity} and substitute $u = \sigma v$ (noting that $\psi_\sigma(\sigma v) \sigma^n = g_{0, \Sigma_0}(v) = \psi_1(v)$). For every $\sigma \in (0, 1]$, this yields
   \begin{align}
@@ -415,7 +415,7 @@ While the three-step truncation, smoothing, and quantization blueprint is a clas
       &= \norm{g}_{\Lw} \int_{\norm{v} \ge \delta / \sigma} (2 + \sigma \norm{v}) \psi_1(v) \dd v \\
       &\le \norm{g}_{\Lw} \int_{\norm{v} \ge \delta / \sigma} (2 + \norm{v}) \psi_1(v) \dd v.
   \end{align}
-  Because $\psi_1 \in \Lw(\R^n)$, the integrand $(2 + \norm{v}) \psi_1(v)$ lies in $L^1(\R^n)$. Since $\delta / \sigma \to \infty$ as $\sigma \to 0^+$, the indicators $\ind_{\{\norm{v} \ge \delta / \sigma\}}(v)$ converge pointwise to $0$, so the dominated convergence theorem implies that this tail integral tends to $0$ as $\sigma \to 0^+$. Hence there exists $\sigma_0 \in (0, 1]$ such that the second term is strictly less than $\epsilon / 2$ for all $\sigma \in (0, \sigma_0)$. Combining both bounds gives $\norm{g_\sigma - g}_{\Lw} < \epsilon$ for all $\sigma \in (0, \sigma_0)$, proving $\lim_{\sigma \to 0^+} \norm{g_\sigma - g}_{\Lw} = 0$.
+  Because $\psi_1 \in \Lw(\R^n)$, the integrand $(2 + \norm{v}) \psi_1(v)$ lies in $L^1(\R^n)$. Since $\delta / \sigma \to \infty$ as $\sigma \to 0^+$, the indicators $\ind_{\{\norm{v} \ge \delta / \sigma\}}(v)$ converge pointwise to $0$, so the dominated convergence theorem implies that this tail integral tends to $0$ as $\sigma \to 0^+$. Hence there exists $\sigma_0 \in (0, 1]$ such that the second term is strictly less than $\varepsilon / 2$ for all $\sigma \in (0, \sigma_0)$. Combining both bounds gives $\norm{g_\sigma - g}_{\Lw} < \varepsilon$ for all $\sigma \in (0, \sigma_0)$, proving $\lim_{\sigma \to 0^+} \norm{g_\sigma - g}_{\Lw} = 0$.
 \end{proof}
 
 \begin{lemma}[Lattice quantization of a smoothed compactly supported \ac{PDF}]
@@ -471,16 +471,16 @@ While the three-step truncation, smoothing, and quantization blueprint is a clas
   \end{align}
   For every $k \in \mathcal{I}_N$ and every $t \in Q_{N, k}$, we have $t \in Q_R = [-R, R)^n$ so $\norm{t} \le \sqrt{n} R$, and $0 \le t_i - (h_{N, k})_i < \delta_N$ for each coordinate $i \in \{1, \dots, n\}$, so $\norm{h_{N, k} - t} \le \sqrt{n} \delta_N = (\sqrt{n} R) / N$.
 
-  Now fix an arbitrary $\epsilon > 0$. Since $\psi_\sigma \in \Lw(\R^n)$, part~1 of \cref{lem:weighted-translation-continuity} yields $\eta > 0$ such that
+  Now fix an arbitrary $\varepsilon > 0$. Since $\psi_\sigma \in \Lw(\R^n)$, part~1 of \cref{lem:weighted-translation-continuity} yields $\eta > 0$ such that
   \begin{equation}
-    G_{\psi_\sigma}(u) < \frac{\epsilon}{1 + \sqrt{n} R} \qquad \text{for all } u \in \R^n \text{ with } \norm{u} < \eta.
+    G_{\psi_\sigma}(u) < \frac{\varepsilon}{1 + \sqrt{n} R} \qquad \text{for all } u \in \R^n \text{ with } \norm{u} < \eta.
   \end{equation}
   For every integer $N \ge 1$ with $(\sqrt{n} R) / N < \eta$ (i.e., $N > (\sqrt{n} R) / \eta$), every $k \in \mathcal{I}_N$ and every $t \in Q_{N, k}$ satisfy $\norm{h_{N, k} - t} < \eta$, and therefore
   \begin{align}
     \norm{\tilde{g}_{\sigma, N} - g_\sigma}_{\Lw}
       &\le \sum_{k \in \mathcal{I}_N} \int_{Q_{N, k}} g(t) (1 + \sqrt{n} R) G_{\psi_\sigma}(h_{N, k} - t) \dd t \\
-      &< (1 + \sqrt{n} R) \cdot \frac{\epsilon}{1 + \sqrt{n} R} \sum_{k \in \mathcal{I}_N} \int_{Q_{N, k}} g(t) \dd t
-      = \epsilon \cdot 1 = \epsilon.
+      &< (1 + \sqrt{n} R) \cdot \frac{\varepsilon}{1 + \sqrt{n} R} \sum_{k \in \mathcal{I}_N} \int_{Q_{N, k}} g(t) \dd t
+      = \varepsilon \cdot 1 = \varepsilon.
   \end{align}
   (The strict inequality holds because $\sum_k \int_{Q_{N, k}} g(t) \dd t = 1 > 0$.) Thus $\lim_{N \to \infty} \norm{\tilde{g}_{\sigma, N} - g_\sigma}_{\Lw} = 0$.
 \end{proof}
@@ -497,22 +497,22 @@ We now prove \cref{thm:gmm-density-weighted-L1} by chaining the three approximat
   \end{equation}
   so $f \in \Lw(\R^n)$.
 
-  Fix an arbitrary $\epsilon > 0$. We construct a \ac{GMM} \ac{PDF} $\tilde{f}$ with common covariance $\sigma^2 \Sigma_0$ (for some $\sigma > 0$) satisfying $\norm{\tilde{f} - f}_{\Lw} < \epsilon$ in three sequential steps:
+  Fix an arbitrary $\varepsilon > 0$. We construct a \ac{GMM} \ac{PDF} $\tilde{f}$ with common covariance $\sigma^2 \Sigma_0$ (for some $\sigma > 0$) satisfying $\norm{\tilde{f} - f}_{\Lw} < \varepsilon$ in three sequential steps:
   \begin{enumerate}
     \item By \cref{lem:truncation}, $\lim_{R \to \infty} \norm{f_R - f}_{\Lw} = 0$. Choose and fix $R > 0$ large enough that $\int_{Q_R} f(h) \dd h > 0$ and
       \begin{equation}
-        \norm{f_R - f}_{\Lw} < \frac{\epsilon}{3}.
+        \norm{f_R - f}_{\Lw} < \frac{\varepsilon}{3}.
       \end{equation}
       The truncated density $f_R$ is a measurable \ac{PDF} supported in $Q_R$, and in particular $f_R \in \Lw(\R^n)$.
 
     \item Applying \cref{lem:gaussian-smoothing} to $g = f_R$, we have $\lim_{\sigma \to 0^+} \norm{f_{R, \sigma} - f_R}_{\Lw} = 0$, where $f_{R, \sigma} := \psi_\sigma * f_R$. Choose and fix $\sigma > 0$ small enough that
       \begin{equation}
-        \norm{f_{R, \sigma} - f_R}_{\Lw} < \frac{\epsilon}{3}.
+        \norm{f_{R, \sigma} - f_R}_{\Lw} < \frac{\varepsilon}{3}.
       \end{equation}
 
     \item Applying \cref{lem:lattice-quantization} to $g = f_R$ with the fixed parameters $R > 0$ and $\sigma > 0$, we have $\lim_{N \to \infty} \norm{\tilde{f}_{R, \sigma, N} - f_{R, \sigma}}_{\Lw} = 0$. Choose and fix an integer $N \ge 1$ large enough that
       \begin{equation}
-        \norm{\tilde{f}_{R, \sigma, N} - f_{R, \sigma}}_{\Lw} < \frac{\epsilon}{3}.
+        \norm{\tilde{f}_{R, \sigma, N} - f_{R, \sigma}}_{\Lw} < \frac{\varepsilon}{3}.
       \end{equation}
   \end{enumerate}
 
@@ -520,10 +520,10 @@ We now prove \cref{thm:gmm-density-weighted-L1} by chaining the three approximat
   \begin{align}
     \norm{\tilde{f} - f}_{\Lw}
       &\le \norm{\tilde{f} - f_{R, \sigma}}_{\Lw} + \norm{f_{R, \sigma} - f_R}_{\Lw} + \norm{f_R - f}_{\Lw} \\
-      &< \frac{\epsilon}{3} + \frac{\epsilon}{3} + \frac{\epsilon}{3} = \epsilon.
+      &< \frac{\varepsilon}{3} + \frac{\varepsilon}{3} + \frac{\varepsilon}{3} = \varepsilon.
   \end{align}
 
-  Finally, for each $K \in \N$, applying this construction with $\epsilon_K := 1 / K > 0$ yields a \ac{GMM} \ac{PDF} $f^{(K)}$ with common covariance $\sigma_K^2 \Sigma_0$ (for some $\sigma_K > 0$) satisfying
+  Finally, for each $K \in \N$, applying this construction with $\varepsilon_K := 1 / K > 0$ yields a \ac{GMM} \ac{PDF} $f^{(K)}$ with common covariance $\sigma_K^2 \Sigma_0$ (for some $\sigma_K > 0$) satisfying
   \begin{equation}
     0 \le \norm{f - f^{(K)}}_{\Lw} < \frac{1}{K}.
   \end{equation}
@@ -733,16 +733,16 @@ We now verify the hypotheses of \cref{lem:unified-balls} under weighted $L^1$ pr
   \begin{equation}
     \lim_{K \to \infty} \norm{f - f^{(K)}}_{\Lw} = 0.
   \end{equation}
-  Then for every $\epsilon > 0$, there exists $K_0 \in \N$ such that for all $K \ge K_0$ and all $y \in \R^m$,
+  Then for every $\varepsilon > 0$, there exists $K_0 \in \N$ such that for all $K \ge K_0$ and all $y \in \R^m$,
   \begin{equation}
-    \abs{f_y(y) - f_y^{(K)}(y)} \le c_0 \epsilon.
+    \abs{f_y(y) - f_y^{(K)}(y)} \le c_0 \varepsilon.
   \end{equation}
 \end{lemma}
 
 \begin{proof}
-  Fix $\epsilon > 0$. Since $\lim_{K \to \infty} \norm{f - f^{(K)}}_{\Lw} = 0$, there exists $K_0 \in \N$ such that $\norm{f - f^{(K)}}_{\Lw} < \epsilon$ for all $K \ge K_0$.
+  Fix $\varepsilon > 0$. Since $\lim_{K \to \infty} \norm{f - f^{(K)}}_{\Lw} = 0$, there exists $K_0 \in \N$ such that $\norm{f - f^{(K)}}_{\Lw} < \varepsilon$ for all $K \ge K_0$.
 
-  Now fix any $K \ge K_0$ and any $y \in \R^m$. Because $f$ and $f^{(K)}$ are measurable \acp{PDF} and $0 < p_n(y, h) \le c_0$ by part~1 of \cref{lem:fy-properties}, the functions $h \mapsto p_n(y, h) f(h)$ and $h \mapsto p_n(y, h) f^{(K)}(h)$ are integrable on $\R^n$ (dominated by $c_0 f$ and $c_0 f^{(K)}$, respectively). Likewise, $h \mapsto \abs{f(h) - f^{(K)}(h)}$ is integrable because $\abs{f(h) - f^{(K)}(h)} \le f(h) + f^{(K)}(h)$, and $h \mapsto (1 + \norm{h}) \abs{f(h) - f^{(K)}(h)}$ is integrable because $\norm{f - f^{(K)}}_{\Lw} < \epsilon < \infty$.
+  Now fix any $K \ge K_0$ and any $y \in \R^m$. Because $f$ and $f^{(K)}$ are measurable \acp{PDF} and $0 < p_n(y, h) \le c_0$ by part~1 of \cref{lem:fy-properties}, the functions $h \mapsto p_n(y, h) f(h)$ and $h \mapsto p_n(y, h) f^{(K)}(h)$ are integrable on $\R^n$ (dominated by $c_0 f$ and $c_0 f^{(K)}$, respectively). Likewise, $h \mapsto \abs{f(h) - f^{(K)}(h)}$ is integrable because $\abs{f(h) - f^{(K)}(h)} \le f(h) + f^{(K)}(h)$, and $h \mapsto (1 + \norm{h}) \abs{f(h) - f^{(K)}(h)}$ is integrable because $\norm{f - f^{(K)}}_{\Lw} < \varepsilon < \infty$.
 
   By linearity of the integral, the triangle inequality for integrals, the bound $0 < p_n(y, h) \le c_0$ from \cref{lem:fy-properties}, and $1 \le 1 + \norm{h}$, we obtain
   \begin{align}
@@ -752,7 +752,7 @@ We now verify the hypotheses of \cref{lem:unified-balls} under weighted $L^1$ pr
       &\le c_0 \int_{\R^n} \abs{f(h) - f^{(K)}(h)} \dd h \\
       &\le c_0 \int_{\R^n} (1 + \norm{h}) \abs{f(h) - f^{(K)}(h)} \dd h \\
       &= c_0 \norm{f - f^{(K)}}_{\Lw}
-      \le c_0 \epsilon. \qedhere
+      \le c_0 \varepsilon. \qedhere
   \end{align}
 \end{proof}
 
@@ -897,7 +897,7 @@ With \cref{lem:invertible-bounds} in hand, verifying the hypotheses of \cref{lem
 \label{thm:cme-uniform-balls-inv}
   Let $n \in \N$, let $S \in \R^{n \times n}$ be symmetric positive definite, and let $A \in \R^{n \times n}$ be invertible. Let $f : \R^n \to \R$ and $f^{(K)} : \R^n \to \R$ ($K \in \N$) be continuous \acp{PDF} (with no moment assumption on $f$ or $f^{(K)}$) such that $f^{(K)} \to f$ uniformly on $\R^n$:
   \begin{equation}
-    \lim_{K \to \infty} \epsilon_K = 0, \qquad \text{where} \qquad \epsilon_K := \sup_{h \in \R^n} \abs{f(h) - f^{(K)}(h)}.
+    \lim_{K \to \infty} \varepsilon_K = 0, \qquad \text{where} \qquad \varepsilon_K := \sup_{h \in \R^n} \abs{f(h) - f^{(K)}(h)}.
   \end{equation}
   Then $\hat{h}^{(K)}$ converges locally uniformly to $\hat{h}$ on $\R^n$: for every radius $r > 0$,
   \begin{equation}
@@ -906,29 +906,29 @@ With \cref{lem:invertible-bounds} in hand, verifying the hypotheses of \cref{lem
 \end{theorem}
 
 \begin{proof}
-  Fix $r > 0$. Since $\epsilon_K \to 0$, choose $K_0 \in \N$ such that $\epsilon_K < \infty$ for all $K \ge K_0$. Let $M_r \ge 0$ and $C_r \ge 0$ be the constants from parts~2 and~3 of \cref{lem:invertible-bounds}. We verify the hypotheses of \cref{lem:unified-balls} with
+  Fix $r > 0$. Since $\varepsilon_K \to 0$, choose $K_0 \in \N$ such that $\varepsilon_K < \infty$ for all $K \ge K_0$. Let $M_r \ge 0$ and $C_r \ge 0$ be the constants from parts~2 and~3 of \cref{lem:invertible-bounds}. We verify the hypotheses of \cref{lem:unified-balls} with
   \begin{equation}
-    \alpha_K := \frac{\epsilon_K}{\abs{\det A}},
+    \alpha_K := \frac{\varepsilon_K}{\abs{\det A}},
     \qquad
-    \beta_K := \epsilon_K M_r,
+    \beta_K := \varepsilon_K M_r,
     \qquad
     J_r := C_r
   \end{equation}
   for $K \ge K_0$ (clearly $\alpha_K, \beta_K \to 0$ as $K \to \infty$):
   \begin{enumerate}
     \item Integrability of both $h \mapsto p_n(y, h) f(h) h$ and $h \mapsto p_n(y, h) f^{(K)}(h) h$ for all $y \in \overline{B}(0, r)$ follows directly from part~3 of \cref{lem:invertible-bounds}.
-    \item Using $\abs{f(h) - f^{(K)}(h)} \le \epsilon_K$ and part~1 of \cref{lem:invertible-bounds},
+    \item Using $\abs{f(h) - f^{(K)}(h)} \le \varepsilon_K$ and part~1 of \cref{lem:invertible-bounds},
       \begin{equation}
         \abs{f_y(y) - f_y^{(K)}(y)}
           \le \int_{\R^n} p_n(y, h) \abs{f(h) - f^{(K)}(h)} \dd h
-          \le \epsilon_K \int_{\R^n} p_n(y, h) \dd h
-          = \frac{\epsilon_K}{\abs{\det A}} = \alpha_K.
+          \le \varepsilon_K \int_{\R^n} p_n(y, h) \dd h
+          = \frac{\varepsilon_K}{\abs{\det A}} = \alpha_K.
       \end{equation}
-    \item By the triangle inequality, $\abs{f^{(K)}(h) - f(h)} \le \epsilon_K$, and part~2 of \cref{lem:invertible-bounds},
+    \item By the triangle inequality, $\abs{f^{(K)}(h) - f(h)} \le \varepsilon_K$, and part~2 of \cref{lem:invertible-bounds},
       \begin{equation}
         \norm[\bigg]{\int_{\R^n} p_n(y, h) (f^{(K)}(h) - f(h)) h \dd h}
-          \le \epsilon_K \int_{\R^n} \norm{h} p_n(y, h) \dd h
-          \le \epsilon_K M_r = \beta_K.
+          \le \varepsilon_K \int_{\R^n} \norm{h} p_n(y, h) \dd h
+          \le \varepsilon_K M_r = \beta_K.
       \end{equation}
     \item By part~3 of \cref{lem:invertible-bounds}, $\norm[\big]{\int_{\R^n} p_n(y, h) f(h) h \dd h} \le C_r = J_r$ for all $y \in \overline{B}(0, r)$.
   \end{enumerate}
@@ -1564,7 +1564,7 @@ We have established a unified theoretical framework for \ac{GMM}-based approxima
 
 Two natural directions for future work emerge directly from our analysis:
 \begin{itemize}
-  \item \textbf{Quantitative convergence rates:} Under moment assumptions alone, no universal convergence rate in the number of \ac{GMM} components $M$ can hold, since both the truncation tail and the weighted translation modulus $G_f(u)$ in \cref{sec:gmm} can decay arbitrarily slowly. It is therefore natural to separate quantitative rates into two layers. First, obtaining explicit prior-approximation rates for $\norm{f - f^{(K)}}_{\Lw}$ in terms of $M$ requires additional tail-decay and regularity assumptions on $f$. Second, for the stability of the \ac{CME} in terms of $\epsilon_K := \norm{f - f^{(K)}}_{\Lw}$, the two-term decomposition in \cref{lem:unified-balls} already yields a linear $O(\epsilon_K)$ bound on every fixed ball $\overline{B}(0, r)$, whereas upgrading this to sharp global $L^q$ or \ac{MSE} rates requires either balancing the ball radius against the observation tail or developing a direct global stability argument.
+  \item \textbf{Quantitative convergence rates:} Under moment assumptions alone, no universal convergence rate in the number of \ac{GMM} components $M$ can hold, since both the truncation tail and the weighted translation modulus $G_f(u)$ in \cref{sec:gmm} can decay arbitrarily slowly. It is therefore natural to separate quantitative rates into two layers. First, obtaining explicit prior-approximation rates for $\norm{f - f^{(K)}}_{\Lw}$ in terms of $M$ requires additional tail-decay and regularity assumptions on $f$. Second, for the stability of the \ac{CME} in terms of $\varepsilon_K := \norm{f - f^{(K)}}_{\Lw}$, the two-term decomposition in \cref{lem:unified-balls} already yields a linear $O(\varepsilon_K)$ bound on every fixed ball $\overline{B}(0, r)$, whereas upgrading this to sharp global $L^q$ or \ac{MSE} rates requires either balancing the ball radius against the observation tail or developing a direct global stability argument.
 
   \item \textbf{Generalizing the noise and observation model:} Inspecting which properties of the Gaussian likelihood $p_n(y, h) = g_{0, S}(y - A h)$ are used in our proofs suggests three tiers of generalization. First, replacing Gaussian noise by a \ac{GMM} noise distribution preserves closed-form \acp{CME} and all analytical properties used in \cref{sec:loc-unif,sec:lq-mse,sec:clipped}, opening the door to approximating both the prior and the noise density by \acp{GMM}. Second, for general additive non-Gaussian noise $Y = A H + N$ with density $\rho$, our locally uniform and clipped-\ac{CME} proofs require only that $\rho$ be continuous, strictly positive, and uniformly bounded (covering even heavy-tailed noise without moment assumptions), while the unclipped $L^q$ and \ac{MSE} results extend naturally to finite-moment, exponential-tail densities (such as generalized Gaussian or Laplace noise) via a tail-ratio bound analogous to \cref{lem:linear-bound-ball}. Third, for general likelihoods $p(y \mid h)$---including nonlinear forward models $Y = \Phi(H) + N$ and heteroscedastic noise (signal-dependent noise covariance)---the locally uniform and clipped-\ac{CME} results carry over whenever $p(y \mid h)$ is continuous in $y$, measurable in $h$, strictly positive, and uniformly bounded, whereas extending unclipped $L^q$ convergence would require replacing linear coercivity (\cref{lem:obs-proj-properties}) by a nonlinear coercivity condition on $\Phi$.
 \end{itemize}
