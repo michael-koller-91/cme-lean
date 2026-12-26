@@ -55,7 +55,7 @@
 \maketitle
 
 \begin{abstract}
-  We study the approximation of the conditional mean estimator (CME) $\hat{h}(y) = \E[H \mid Y = y]$ in linear Gaussian inverse problems $Y = A H + N$ by replacing an arbitrary prior density $f$ on $\R^n$ with a Gaussian mixture model (GMM) density $f^{(K)}$, whose induced CME $\hat{h}^{(K)}$ is available in closed form. Using the weighted $L^1$ norm $\norm{g}_{\Lw} = \int_{\R^n} (1 + \norm{h}) \abs{g(h)} \dd h$ as a unifying bridge, we first prove a universal approximation theorem showing that every measurable prior PDF with finite first moment is the $\Lw$-limit of a sequence of GMM PDFs. We then establish a unified stability framework showing that weighted $L^1$ prior convergence implies: (i)~locally uniform convergence of $\hat{h}^{(K)}$ to $\hat{h}$ on every closed ball in $\R^m$ for arbitrary rectangular matrices $A \in \R^{m \times n}$; (ii)~$L^q$ convergence ($q \ge 1$) on the observable subspace $(\ker A)^\perp$ and for predicted observations $A \hat{h}^{(K)}(Y)$ whenever $f$ has finite $q$-th moment, upgrading to full-vector $L^q$ convergence and asymptotic mean squared error (MSE) optimality whenever $A$ is injective; and (iii)~full-vector locally uniform, $L^q$, and MSE convergence for arbitrary $A$ and bounded-support priors via radial clipping of $\hat{h}^{(K)}$, without requiring compactly supported approximating priors. Combining these results yields end-to-end universal convergence guarantees for closed-form GMM-based CMEs.
+  We study the approximation of the conditional mean estimator (CME) $\hat{h}(y) = \E[H \mid Y = y]$ in linear Gaussian inverse problems $Y = A H + N$ by replacing an arbitrary prior density $f$ on $\R^n$ with a Gaussian mixture model (GMM) density $f^{(K)}$, whose induced CME $\hat{h}^{(K)}$ is available in closed form. Using the weighted $L^1$ norm $\norm{g}_{\Lw} = \int_{\R^n} (1 + \norm{h}) \abs{g(h)} \dd h$ as a unifying bridge, we first prove a universal approximation theorem showing that every measurable prior PDF with finite first moment is the $\Lw$-limit of a sequence of GMM PDFs. We then establish a unified stability framework showing that weighted $L^1$ prior convergence implies: (i)~locally uniform convergence of $\hat{h}^{(K)}$ to $\hat{h}$ on every closed ball in $\R^m$ for arbitrary rectangular matrices $A \in \R^{m \times n}$; (ii)~$L^q$ convergence (integer $q \ge 1$) on the observable subspace $(\ker A)^\perp$ and for predicted observations $A \hat{h}^{(K)}(Y)$ whenever $f$ has finite $q$-th moment, upgrading to full-vector $L^q$ convergence and asymptotic mean squared error (MSE) optimality whenever $A$ is injective; and (iii)~full-vector locally uniform, $L^q$, and MSE convergence for arbitrary $A$ and bounded-support priors via radial clipping of $\hat{h}^{(K)}$, without requiring compactly supported approximating priors. Combining these results yields end-to-end universal convergence guarantees for closed-form GMM-based CMEs.
 \end{abstract}
 
 \medskip
@@ -64,38 +64,41 @@
 \tableofcontents
 
 % ============================================================================
-\section{Introduction and Main Results}
+\section{Introduction}
 \label{sec:intro}
 
 Consider the linear Gaussian inverse problem of estimating an unknown random vector $H \in \R^n$ with prior probability density function (PDF) $f$ from a noisy observation
 \begin{equation*}
   Y = A H + N,
 \end{equation*}
-where $A \in \R^{m \times n}$ is an arbitrary observation matrix (possibly rectangular or rank-deficient) and $N \sim \mathcal{N}(0, S)$ is independent additive Gaussian noise with symmetric positive definite covariance $S \in \R^{m \times m}$. Whenever $H$ has a finite second moment, the estimator minimizing the mean squared error (MSE) $\E[\norm{g(Y) - H}^2]$ is the Conditional Mean Estimator (CME) $\hat{h}(y) = \E[H \mid Y = y]$. For general priors $f$, however, $\hat{h}(y)$ requires evaluating intractable high-dimensional posterior integrals.
+where $A \in \R^{m \times n}$ is an arbitrary observation matrix (possibly rectangular or rank-deficient) and $N \sim \mathcal{N}(0, S)$ is independent additive Gaussian noise with symmetric positive definite covariance $S \in \R^{m \times m}$. Whenever $H$ has a finite second moment, the estimator $g$ minimizing the mean squared error (MSE) $\E[\norm{g(Y) - H}^2]$ is the conditional mean estimator (CME) $\hat{h}(y) = \E[H \mid Y = y]$. For general priors $f$, however, $\hat{h}(y)$ requires evaluating intractable high-dimensional posterior integrals.
 
-A tractable approach is to approximate the unknown prior $f$ by a Gaussian Mixture Model (GMM) PDF $f^{(K)}$ and use the resulting CME $\hat{h}^{(K)}$ as a surrogate estimator~\cite{koller2022}. For a GMM prior $f^{(K)}$, the resulting CME $\hat{h}^{(K)}(y)$ is available in closed form as a convex combination of linear MMSE estimators. This strategy raises two fundamental theoretical questions:
+A tractable approach is to approximate the unknown prior $f$ by a Gaussian mixture model (GMM) PDF $f^{(K)}$ and use the resulting CME $\hat{h}^{(K)}$ as a surrogate estimator~\cite{koller2022}. For a GMM prior $f^{(K)}$, the resulting CME $\hat{h}^{(K)}(y)$ is available in closed form as a convex combination of affine Gaussian CMEs. This strategy raises two fundamental theoretical questions:
 \begin{enumerate}
   \item \textbf{Prior approximation:} In what topology can arbitrary prior densities $f$ be universally approximated by GMM PDFs?
   \item \textbf{Estimator stability:} When does convergence of a sequence of prior densities $f^{(K)} \to f$ guarantee convergence of the induced CMEs $\hat{h}^{(K)} \to \hat{h}$?
 \end{enumerate}
 
-Classical universal approximation results for mixture models (such as~\cite{nguyen2020}) establish approximation in unweighted $L^p$ or $C_0$ spaces, which alone does not control first-moment posterior integrals for general matrices $A$. The central theme of this paper is that \emph{weighted $L^1$ convergence},
+Existing theoretical results leave several important gaps. Classical universal approximation theorems for mixture models (such as~\cite{nguyen2020}) establish approximation in unweighted $L^p$ or $C_0$ spaces, while prior CME stability guarantees~\cite{koller2022} establish locally uniform convergence under uniform convergence of continuous priors for square invertible observation matrices $A \in \R^{n \times n}$. Extending these guarantees to general measurable (possibly discontinuous) priors, arbitrary rectangular or rank-deficient matrices $A \in \R^{m \times n}$, and global $L^q$ or asymptotic MSE convergence poses two new challenges: when $\ker A \ne \{0\}$, the Gaussian likelihood is constant along $\ker A$, so unweighted $L^p$ or $C_0$ prior convergence cannot control first-moment posterior integrals; and upgrading locally uniform convergence on balls to global $L^q$ and MSE convergence requires uniform control of the estimator's growth as $\norm{y} \to \infty$.
+
+The central theme of this paper is that \emph{weighted $L^1$ convergence},
 \begin{equation*}
   \norm{f - f^{(K)}}_{\Lw} := \int_{\R^n} (1 + \norm{h}) \abs{f(h) - f^{(K)}(h)} \dd h \to 0,
 \end{equation*}
-provides a clean, unifying bridge between universal GMM density approximation and the CME convergence guarantees.
+provides a clean, unifying bridge between universal GMM density approximation and CME convergence guarantees.
 
 \subsection{Summary of Contributions}
 
 After establishing our notation in \cref{sec:setup}, we develop the theory in five steps:
 \begin{itemize}
   \item \textbf{Universal weighted $L^1$ approximation by GMMs (\cref{sec:gmm}):} We prove that every measurable PDF $f$ on $\R^n$ with finite first moment is the $\Lw$-limit of a sequence of GMM PDFs (\cref{thm:gmm-density-weighted-L1}).
-  \item \textbf{Locally uniform CME convergence (\cref{sec:loc-unif}):} Using a single unified two-term decomposition, we prove locally uniform convergence $\hat{h}^{(K)} \to \hat{h}$ on every closed ball $\overline{B}(0, r) \subseteq \R^m$ in two regimes: under weighted $L^1$ prior convergence for arbitrary $A \in \R^{m \times n}$ and finite-first-moment priors, and under uniform convergence of continuous priors for square invertible $A \in \R^{n \times n}$ with no moment assumptions (the latter recovering the result of~\cite{koller2022} within the same unified proof).
-  \item \textbf{$L^q$ convergence and asymptotic MSE optimality (\cref{sec:lq-mse}):} Under weighted $L^1$ prior convergence and a finite $q$-th prior moment ($q \ge 1$), we prove $\lim_{K \to \infty} \E[\norm{\Pi(\hat{h}^{(K)}(Y) - \hat{h}(Y))}^q] = 0$ for arbitrary $A \in \R^{m \times n}$, where $\Pi$ is the orthogonal projection onto $(\ker A)^\perp$. As corollaries, we obtain $\E[\norm{A(\hat{h}^{(K)}(Y) - \hat{h}(Y))}^q] \to 0$ for arbitrary $A$, and full-vector $L^q$ and MSE convergence ($\E[\norm{\hat{h}^{(K)}(Y) - H}^2] \to \E[\norm{\hat{h}(Y) - H}^2]$) whenever $A$ is injective.
-  \item \textbf{Full-vector convergence via radial clipping (\cref{sec:clipped}):} For arbitrary $A \in \R^{m \times n}$ and priors supported in $\overline{B}(0, R)$, radially clipping $\hat{h}^{(K)}$ to $\overline{B}(0, R)$ restores full-vector locally uniform, $L^q$, and MSE convergence without requiring compactly supported $f^{(K)}$.
-  \item \textbf{End-to-end GMM--CME universality (\cref{sec:end-to-end}):} Combining \cref{sec:gmm} with \cref{sec:loc-unif,sec:lq-mse,sec:clipped} yields end-to-end guarantees that closed-form GMM-based CMEs achieve all of the above convergence modes.
+  \item \textbf{Locally uniform CME convergence (\cref{sec:loc-unif}):} Using a single unified two-term decomposition, we prove locally uniform convergence $\hat{h}^{(K)} \to \hat{h}$ on every closed ball $\overline{B}(0, r) \subseteq \R^m$ in two regimes: under weighted $L^1$ prior convergence for arbitrary $A \in \R^{m \times n}$ and finite-first-moment priors (\cref{thm:cme-uniform-balls-R}), and under uniform convergence of continuous priors for square invertible $A \in \R^{n \times n}$ with no moment assumptions (\cref{thm:cme-uniform-balls-inv}, recovering the result of~\cite{koller2022} within the same unified proof).
+  \item \textbf{$L^q$ convergence and asymptotic MSE optimality (\cref{sec:lq-mse}):} Under weighted $L^1$ prior convergence and a finite $q$-th prior moment (integer $q \ge 1$), we prove $\E[\norm{\Pi(\hat{h}^{(K)}(Y) - \hat{h}(Y))}^q] \to 0$ for arbitrary $A \in \R^{m \times n}$, where $\Pi$ is the orthogonal projection onto $(\ker A)^\perp$ (\cref{thm:cme-obs-Lpow-R}). As corollaries, we obtain $\E[\norm{A(\hat{h}^{(K)}(Y) - \hat{h}(Y))}^q] \to 0$ for arbitrary $A$ (\cref{cor:cme-obs-Lq}), and full-vector $L^q$ and MSE convergence ($\E[\norm{\hat{h}^{(K)}(Y) - H}^2] \to \E[\norm{\hat{h}(Y) - H}^2]$) whenever $A$ is injective (\cref{cor:cme-Lq-injective,cor:cme-mse-injective}).
+  \item \textbf{Full-vector convergence via radial clipping (\cref{sec:clipped}):} For arbitrary $A \in \R^{m \times n}$ and priors supported in $\overline{B}(0, R)$, radially clipping $\hat{h}^{(K)}$ to $\overline{B}(0, R)$ restores full-vector locally uniform, $L^q$, and MSE convergence without compact-support assumptions on $f^{(K)}$ (\cref{thm:clipped-cme-main}).
+  \item \textbf{End-to-end GMM--CME universality (\cref{sec:end-to-end}):} Combining \cref{sec:gmm} with \cref{sec:loc-unif,sec:lq-mse,sec:clipped} yields end-to-end guarantees that closed-form GMM-based CMEs achieve all of the above convergence modes (\cref{cor:gmm-cme-general,cor:gmm-cme-clipped}).
 \end{itemize}
 
+\noindent
 Standard analytical tools invoked along the way are collected in \cref{app:preliminaries}.
 
 % ============================================================================
@@ -196,7 +199,7 @@ The marginal density $f_y$ serves both as the normalizing denominator of the CME
   When emphasizing dependence on a generic prior $g$, we write $f_{y, g}$ and $\hat{h}_g$.
 \end{definition}
 
-For priors $f$ with finite second moment, $\hat{h}$ is the MMSE-optimal estimator of $H$ from $Y$, and the main goal of \cref{sec:loc-unif,sec:lq-mse,sec:clipped,sec:end-to-end} is to determine when $\hat{h}^{(K)}$ (or its clipped counterpart) converges to $\hat{h}$.
+For priors $f$ with finite second moment, $\hat{h}$ is the MSE-optimal estimator of $H$ from $Y$, and the main goal of \cref{sec:loc-unif,sec:lq-mse,sec:clipped,sec:end-to-end} is to determine when $\hat{h}^{(K)}$ (or its clipped counterpart) converges to $\hat{h}$.
 
 \begin{definition}[Observable projection and radial clipping]
 \label{def:proj-clip}
