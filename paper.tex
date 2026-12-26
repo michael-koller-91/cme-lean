@@ -100,7 +100,7 @@ provides a clean, unifying bridge between universal \ac{GMM} density approximati
 After establishing our notation in \cref{sec:setup}, we develop the theory in five steps:
 \begin{itemize}
   \item \textbf{Universal weighted $L^1$ approximation by \acp{GMM} (\cref{sec:gmm}):} We prove that every measurable \ac{PDF} $f$ on $\R^n$ with finite first moment is the $\Lw$-limit of a sequence of \ac{GMM} \acp{PDF} (\cref{thm:gmm-density-weighted-L1}).
-  \item \textbf{Locally uniform \ac{CME} convergence (\cref{sec:loc-unif}):} Using a single unified two-term decomposition, we prove locally uniform convergence $\hat{h}^{(K)} \to \hat{h}$ on every closed ball $\overline{B}(0, r) \subseteq \R^m$ in two regimes: under weighted $L^1$ prior convergence for arbitrary $A \in \R^{m \times n}$ and finite-first-moment priors (\cref{thm:cme-uniform-balls-R}), and under uniform convergence of continuous priors for square invertible $A \in \R^{n \times n}$ with no moment assumptions (\cref{thm:cme-uniform-balls-inv}, recovering the result of~\cite{koller2022} within the same unified proof).
+  \item \textbf{Locally uniform \ac{CME} convergence (\cref{sec:loc-unif}):} Using a single unified two-term decomposition, we prove locally uniform convergence $\hat{h}^{(K)} \to \hat{h}$ on every closed ball $\overline{B}(0, r) \subseteq \R^m$ in two regimes: under weighted $L^1$ prior convergence for arbitrary $A \in \R^{m \times n}$ and finite-first-moment priors (\cref{thm:cme-uniform-balls-R}), and under uniform convergence of measurable priors for square invertible $A \in \R^{n \times n}$ with no moment assumptions (\cref{thm:cme-uniform-balls-inv}, recovering the result of~\cite{koller2022} within the same unified proof).
   \item \textbf{$L^q$ convergence and asymptotic \ac{MSE} optimality (\cref{sec:lq-mse}):} Under weighted $L^1$ prior convergence and a finite $q$-th prior moment (integer $q \ge 1$), we prove $\E[\norm{\Pi(\hat{h}^{(K)}(Y) - \hat{h}(Y))}^q] \to 0$ for arbitrary $A \in \R^{m \times n}$, where $\Pi$ is the orthogonal projection onto $(\ker A)^\perp$ (\cref{thm:cme-obs-Lpow-R}). As corollaries, we obtain $\E[\norm{A(\hat{h}^{(K)}(Y) - \hat{h}(Y))}^q] \to 0$ for arbitrary $A$ (\cref{cor:cme-obs-Lq}), and full-vector $L^q$ and \ac{MSE} convergence ($\E[\norm{\hat{h}^{(K)}(Y) - H}^2] \to \E[\norm{\hat{h}(Y) - H}^2]$) whenever $A$ is injective (\cref{cor:cme-Lq-injective,cor:cme-mse-injective}).
   \item \textbf{Full-vector convergence via radial clipping (\cref{sec:clipped}):} For arbitrary $A \in \R^{m \times n}$ and priors supported in $\overline{B}(0, R)$, radially clipping $\hat{h}^{(K)}$ to $\overline{B}(0, R)$ restores full-vector locally uniform, $L^q$, and \ac{MSE} convergence without compact-support assumptions on $f^{(K)}$ (\cref{thm:clipped-cme-main}).
   \item \textbf{End-to-end \ac{GMM}--\ac{CME} universality (\cref{sec:end-to-end}):} Combining \cref{sec:gmm} with \cref{sec:loc-unif,sec:lq-mse,sec:clipped} yields end-to-end guarantees that closed-form \ac{GMM}-based \acp{CME} achieve all of the above convergence modes (\cref{cor:gmm-cme-general,cor:gmm-cme-clipped}).
@@ -534,7 +534,7 @@ We now prove \cref{thm:gmm-density-weighted-L1} by chaining the three approximat
 \section{Locally Uniform Convergence of the CME}
 \label{sec:loc-unif}
 
-In this section, we prove locally uniform convergence of the \ac{CME} on every closed ball $\overline{B}(0, r) \subseteq \R^m$ in two complementary regimes: under weighted $L^1$ convergence of the prior densities for arbitrary observation matrices $A \in \R^{m \times n}$ (\cref{thm:cme-uniform-balls-R}), and under uniform convergence of continuous prior densities for square invertible $A \in \R^{n \times n}$ with no moment assumptions (\cref{thm:cme-uniform-balls-inv}, recovering the result of~\cite{koller2022}). Both theorems are deduced from a single unified two-term decomposition and convergence criterion established in \cref{sec:unified-decomp}.
+In this section, we prove locally uniform convergence of the \ac{CME} on every closed ball $\overline{B}(0, r) \subseteq \R^m$ in two complementary regimes: under weighted $L^1$ convergence of the prior densities for arbitrary observation matrices $A \in \R^{m \times n}$ (\cref{thm:cme-uniform-balls-R}), and under uniform convergence of measurable prior densities for square invertible $A \in \R^{n \times n}$ with no moment assumptions (\cref{thm:cme-uniform-balls-inv}, recovering the result of~\cite{koller2022}). Both theorems are deduced from a single unified two-term decomposition and convergence criterion established in \cref{sec:unified-decomp}.
 
 \subsection{Properties of the Noise and Marginal Densities}
 
@@ -591,7 +591,7 @@ We begin by collecting the basic regularity, positivity, and normalization prope
     \item To show that $f_y(y) = \int_{\R^n} p_n(y, h) f(h) \dd h$ is continuous on $\R^m$, we apply continuity under the integral sign (\cref{app:preliminaries}):
       \begin{itemize}
         \item For each fixed $y \in \R^m$, the map $h \mapsto p_n(y, h) f(h)$ is measurable.
-        \item For each fixed $h \in \R^n$, the Gaussian density $y \mapsto p_n(y, h) = c_0 \exp\bigl(-\tfrac{1}{2} (y - A h)^\top S^{-1} (y - A h)\bigr)$ is continuous on $\R^m$, and hence so is $y \mapsto p_n(y, h) f(h)$.
+        \item For each fixed $h \in \R^n$, the Gaussian density $y \mapsto p_n(y, h)$ is continuous on $\R^m$, and hence so is $y \mapsto p_n(y, h) f(h)$.
         \item By part~1 and $f \ge 0$, we have the uniform domination
           \begin{equation}
             \abs{p_n(y, h) f(h)} = p_n(y, h) f(h) \le c_0 f(h) \qquad \forall y \in \R^m,\; \forall h \in \R^n,
@@ -729,20 +729,15 @@ We now verify the hypotheses of \cref{lem:unified-balls} under weighted $L^1$ pr
 
 \begin{lemma}[Uniform convergence of marginal densities]
 \label{lem:fy-uniform-conv}
-  Let $f : \R^n \to \R$ and $f^{(K)} : \R^n \to \R$ ($K \in \N$) be measurable \acp{PDF} such that
+  Let $f : \R^n \to \R$ and $f^{(K)} : \R^n \to \R$ ($K \in \N$) be measurable \acp{PDF}. For every $K \in \N$ and every $y \in \R^m$,
   \begin{equation}
-    \lim_{K \to \infty} \norm{f - f^{(K)}}_{\Lw} = 0.
+    \abs{f_y(y) - f_y^{(K)}(y)} \le c_0 \norm{f - f^{(K)}}_{\Lw}.
   \end{equation}
-  Then for every $\varepsilon > 0$, there exists $K_0 \in \N$ such that for all $K \ge K_0$ and all $y \in \R^m$,
-  \begin{equation}
-    \abs{f_y(y) - f_y^{(K)}(y)} \le c_0 \varepsilon.
-  \end{equation}
+  In particular, if $\lim_{K \to \infty} \norm{f - f^{(K)}}_{\Lw} = 0$, then $f_y^{(K)} \to f_y$ uniformly on $\R^m$: for every $\varepsilon > 0$, there exists $K_0 \in \N$ such that $\abs{f_y(y) - f_y^{(K)}(y)} \le c_0 \varepsilon$ for all $K \ge K_0$ and all $y \in \R^m$.
 \end{lemma}
 
 \begin{proof}
-  Fix $\varepsilon > 0$. Since $\lim_{K \to \infty} \norm{f - f^{(K)}}_{\Lw} = 0$, there exists $K_0 \in \N$ such that $\norm{f - f^{(K)}}_{\Lw} < \varepsilon$ for all $K \ge K_0$.
-
-  Now fix any $K \ge K_0$ and any $y \in \R^m$. Because $f$ and $f^{(K)}$ are measurable \acp{PDF} and $0 < p_n(y, h) \le c_0$ by part~1 of \cref{lem:fy-properties}, the functions $h \mapsto p_n(y, h) f(h)$ and $h \mapsto p_n(y, h) f^{(K)}(h)$ are integrable on $\R^n$ (dominated by $c_0 f$ and $c_0 f^{(K)}$, respectively). Likewise, $h \mapsto \abs{f(h) - f^{(K)}(h)}$ is integrable because $\abs{f(h) - f^{(K)}(h)} \le f(h) + f^{(K)}(h)$, and $h \mapsto (1 + \norm{h}) \abs{f(h) - f^{(K)}(h)}$ is integrable because $\norm{f - f^{(K)}}_{\Lw} < \varepsilon < \infty$.
+  Fix $K \in \N$ and $y \in \R^m$. If $\norm{f - f^{(K)}}_{\Lw} = \infty$, the inequality holds trivially. Assume therefore that $\norm{f - f^{(K)}}_{\Lw} < \infty$. Because $f$ and $f^{(K)}$ are measurable \acp{PDF} and $0 < p_n(y, h) \le c_0$ by part~1 of \cref{lem:fy-properties}, the functions $h \mapsto p_n(y, h) f(h)$ and $h \mapsto p_n(y, h) f^{(K)}(h)$ are integrable on $\R^n$ (dominated by $c_0 f$ and $c_0 f^{(K)}$, respectively). Likewise, $h \mapsto \abs{f(h) - f^{(K)}(h)}$ is integrable because $\abs{f(h) - f^{(K)}(h)} \le f(h) + f^{(K)}(h)$, and $h \mapsto (1 + \norm{h}) \abs{f(h) - f^{(K)}(h)}$ is integrable by assumption.
 
   By linearity of the integral, the triangle inequality for integrals, the bound $0 < p_n(y, h) \le c_0$ from \cref{lem:fy-properties}, and $1 \le 1 + \norm{h}$, we obtain
   \begin{align}
@@ -750,13 +745,13 @@ We now verify the hypotheses of \cref{lem:unified-balls} under weighted $L^1$ pr
       &= \abs[\bigg]{\int_{\R^n} p_n(y, h) (f(h) - f^{(K)}(h)) \dd h} \\
       &\le \int_{\R^n} p_n(y, h) \abs{f(h) - f^{(K)}(h)} \dd h \\
       &\le c_0 \int_{\R^n} \abs{f(h) - f^{(K)}(h)} \dd h \\
-      &\le c_0 \int_{\R^n} (1 + \norm{h}) \abs{f(h) - f^{(K)}(h)} \dd h \\
-      &= c_0 \norm{f - f^{(K)}}_{\Lw}
-      \le c_0 \varepsilon. \qedhere
+      &\le c_0 \int_{\R^n} (1 + \norm{h}) \abs{f(h) - f^{(K)}(h)} \dd h
+      = c_0 \norm{f - f^{(K)}}_{\Lw}.
   \end{align}
+  Finally, if $\lim_{K \to \infty} \norm{f - f^{(K)}}_{\Lw} = 0$, then for any $\varepsilon > 0$ choosing $K_0 \in \N$ with $\norm{f - f^{(K)}}_{\Lw} < \varepsilon$ for all $K \ge K_0$ yields $\abs{f_y(y) - f_y^{(K)}(y)} \le c_0 \varepsilon$ for all $K \ge K_0$ and all $y \in \R^m$.
 \end{proof}
 
-\cref{lem:fy-uniform-conv} verifies condition~(2) of \cref{lem:unified-balls}; the next lemma provides the uniform posterior numerator bound needed for condition~(4).
+\Cref{lem:fy-uniform-conv} verifies condition~(2) of \cref{lem:unified-balls}; the next lemma provides the uniform posterior numerator bound needed for condition~(4).
 
 \begin{lemma}[Uniform posterior moment bound]
 \label{lem:posterior-moment-bound}
@@ -808,7 +803,7 @@ Combining \cref{lem:fy-uniform-conv} and \cref{lem:posterior-moment-bound} with 
   for $K \ge K_0$ (clearly $\alpha_K, \beta_K \to 0$ as $K \to \infty$):
   \begin{enumerate}
     \item Integrability holds by the last sentence of \cref{lem:cme-decomp}, since $f$ has finite first moment and $\norm{f - f^{(K)}}_{\Lw} < \infty$.
-    \item As in the proof of \cref{lem:fy-uniform-conv}, $\abs{f_y(y) - f_y^{(K)}(y)} \le c_0 \norm{f - f^{(K)}}_{\Lw} = \alpha_K$ for all $y \in \R^m$.
+    \item By \cref{lem:fy-uniform-conv}, $\abs{f_y(y) - f_y^{(K)}(y)} \le c_0 \norm{f - f^{(K)}}_{\Lw} = \alpha_K$ for all $y \in \R^m$.
     \item By the triangle inequality, $0 < p_n(y, h) \le c_0$ (part~1 of \cref{lem:fy-properties}), and $\norm{h} \le 1 + \norm{h}$,
       \begin{align}
         \norm[\bigg]{\int_{\R^n} p_n(y, h) (f^{(K)}(h) - f(h)) h \dd h}
@@ -895,7 +890,7 @@ With \cref{lem:invertible-bounds} in hand, verifying the hypotheses of \cref{lem
 
 \begin{theorem}[Locally uniform convergence under uniform prior convergence for invertible $A$]
 \label{thm:cme-uniform-balls-inv}
-  Let $n \in \N$, let $S \in \R^{n \times n}$ be symmetric positive definite, and let $A \in \R^{n \times n}$ be invertible. Let $f : \R^n \to \R$ and $f^{(K)} : \R^n \to \R$ ($K \in \N$) be continuous \acp{PDF} (with no moment assumption on $f$ or $f^{(K)}$) such that $f^{(K)} \to f$ uniformly on $\R^n$:
+  Let $n \in \N$, let $S \in \R^{n \times n}$ be symmetric positive definite, and let $A \in \R^{n \times n}$ be invertible. Let $f : \R^n \to \R$ and $f^{(K)} : \R^n \to \R$ ($K \in \N$) be measurable \acp{PDF} (with no moment assumption on $f$ or $f^{(K)}$) such that $f^{(K)} \to f$ uniformly on $\R^n$:
   \begin{equation}
     \lim_{K \to \infty} \varepsilon_K = 0, \qquad \text{where} \qquad \varepsilon_K := \sup_{h \in \R^n} \abs{f(h) - f^{(K)}(h)}.
   \end{equation}
