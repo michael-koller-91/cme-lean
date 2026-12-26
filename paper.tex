@@ -56,10 +56,10 @@
 
 \begin{abstract}
   We study the approximation of the conditional mean estimator (CME) $\hat{h}(y) = \E[H \mid Y = y]$ in linear Gaussian inverse problems $Y = A H + N$ by replacing an arbitrary prior density $f$ on $\R^n$ with a Gaussian mixture model (GMM) density $f^{(K)}$, whose induced CME $\hat{h}^{(K)}$ is available in closed form. Using the weighted $L^1$ norm $\norm{g}_{\Lw} = \int_{\R^n} (1 + \norm{h}) \abs{g(h)} \dd h$ as a unifying bridge, we first prove a universal approximation theorem showing that every measurable prior PDF with finite first moment is the $\Lw$-limit of a sequence of GMM PDFs. We then establish a unified stability framework showing that weighted $L^1$ prior convergence implies: (i)~locally uniform convergence of $\hat{h}^{(K)}$ to $\hat{h}$ on every closed ball in $\R^m$ for arbitrary rectangular matrices $A \in \R^{m \times n}$; (ii)~$L^q$ convergence ($q \ge 1$) on the observable subspace $(\ker A)^\perp$ and for predicted observations $A \hat{h}^{(K)}(Y)$ whenever $f$ has finite $q$-th moment, upgrading to full-vector $L^q$ convergence and asymptotic mean squared error (MSE) optimality whenever $A$ is injective; and (iii)~full-vector locally uniform, $L^q$, and MSE convergence for arbitrary $A$ and bounded-support priors via radial clipping of $\hat{h}^{(K)}$, without requiring compactly supported approximating priors. Combining these results yields end-to-end universal convergence guarantees for closed-form GMM-based CMEs.
-
-  \medskip
-  \noindent\textbf{AI Disclaimer.} All results and proofs in this paper are the joint work of discussions with Antigravity (Gemini). The manuscript has been read and verified by the human author, and the theorems and proofs have additionally been formally machine-checked in the Lean~4 proof assistant.
 \end{abstract}
+
+\medskip
+\noindent\textbf{AI Disclaimer.} All results and proofs in this paper are the joint work of discussions with Antigravity (Gemini). The manuscript has been read and verified by the human author, and the theorems and proofs have additionally been formally machine-checked in the Lean~4 proof assistant.
 
 \tableofcontents
 
