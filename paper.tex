@@ -1375,7 +1375,7 @@ However, when the true prior $f$ is supported in a closed ball $\overline{B}(0, 
       \begin{equation}
         \lim_{K \to \infty} \sup_{y \in \overline{B}(0, r)} \norm{\clip_R(\hat{h}^{(K)}(y)) - \hat{h}(y)} = 0.
       \end{equation}
-    \item \emph{(Full-vector $L^q$ convergence)} For every integer $q \ge 1$,
+    \item \emph{(Full-vector $L^q$ convergence)} For every $q \in \N$,
       \begin{equation}
         \lim_{K \to \infty} \E\bigl[\norm{\clip_R(\hat{h}^{(K)}(Y)) - \hat{h}(Y)}^q\bigr] = 0.
       \end{equation}
@@ -1467,7 +1467,7 @@ We now combine \cref{lem:ball-clip-properties,lem:bounded-support-cme} with \cre
         \lim_{K \to \infty} \sup_{y \in \overline{B}(0, r)} \norm{\clip_R(\hat{h}^{(K)}(y)) - \hat{h}(y)} = 0.
       \end{equation}
 
-    \item \textbf{Full-vector $L^q$ convergence:} Fix any integer $q \ge 1$, and for each $K \ge K_{\mathrm{mom}}$ and $y \in \R^m$ set
+    \item \textbf{Full-vector $L^q$ convergence:} Fix any $q \in \N$, and for each $K \ge K_{\mathrm{mom}}$ and $y \in \R^m$ set
       \begin{equation}
         G_K(y) := \norm{\clip_R(\hat{h}^{(K)}(y)) - \hat{h}(y)}^q.
       \end{equation}
@@ -1536,7 +1536,7 @@ When the true prior $f$ has bounded support, combining \cref{thm:gmm-density-wei
       \begin{equation}
         \lim_{K \to \infty} \sup_{y \in \overline{B}(0, r)} \norm{\clip_R(\hat{h}^{(K)}(y)) - \hat{h}(y)} = 0.
       \end{equation}
-    \item \emph{(Full-vector $L^q$ convergence)} For every integer $q \ge 1$,
+    \item \emph{(Full-vector $L^q$ convergence)} For every $q \in \N$,
       \begin{equation}
         \lim_{K \to \infty} \E\bigl[\norm{\clip_R(\hat{h}^{(K)}(Y)) - \hat{h}(Y)}^q\bigr] = 0.
       \end{equation}
