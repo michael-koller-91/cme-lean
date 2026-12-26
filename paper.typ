@@ -65,7 +65,7 @@ A tractable approach is to approximate the unknown prior $f$ by a #gmm PDF $f^((
 + *Prior approximation:* In what topology can arbitrary prior densities $f$ be universally approximated by #gmm PDFs?
 + *Estimator stability:* When does convergence of a sequence of prior densities $f^((K)) -> f$ guarantee convergence of the induced #cme;s $hat(h)^((K)) -> hat(h)$?
 
-Classical universal approximation results for mixture models (such as @nguyen2020) establish density in unweighted $L^p$ or $C_0$ spaces, which alone do not control first-moment posterior integrals for general matrices $A$. The central theme of this paper is that *weighted $L^1$ convergence*,
+Classical universal approximation results for mixture models (such as @nguyen2020) establish approximation in unweighted $L^p$ or $C_0$ spaces, which alone does not control first-moment posterior integrals for general matrices $A$. The central theme of this paper is that *weighted $L^1$ convergence*,
 $
   norm(f - f^((K)))_(L^1_w) := integral_(RR^n) (1 + norm(h)) thin |f(h) - f^((K))(h)| thin dif h -> 0,
 $
@@ -89,25 +89,30 @@ Throughout this paper, let $m, n in NN$, let $norm(dot)$ and $chevron.l dot, dot
 
 The definitions below establish the notation used throughout the paper; each is followed by a brief note explaining its role in the subsequent sections.
 
-- *Closed balls and boxes:* We reserve $r > 0$ for radii in observation space $RR^m$ and $R >= 0$ for radii or half-widths in signal space $RR^n$, writing
+#definition[Closed balls and boxes][
+  We reserve $r > 0$ for radii in observation space $RR^m$ and $R >= 0$ for radii or half-widths in signal space $RR^n$, writing
   $
     overline(B)(0, r) := {y in RR^m : norm(y) <= r},
     #h(1.5em)
     overline(B)(0, R) := {h in RR^n : norm(h) <= R}, \
     Q_R := [-R, R)^n subset.eq RR^n #h(0.5em) (R > 0).
   $
+] <def:balls-boxes>
 
-  We use $overline(B)(0, r)$ to localize #cme convergence and $overline(B)(0, R)$ and $Q_R$ to localize priors.
+We use $overline(B)(0, r)$ to localize #cme convergence and $overline(B)(0, R)$ and $Q_R$ to localize priors.
 
-- *Probability densities and weighted $L^1$ space:* A *measurable PDF* on $RR^n$ is a measurable function $f : RR^n -> RR$ satisfying $f(h) >= 0$ for all $h in RR^n$ and $integral_(RR^n) f(h) thin dif h = 1$. For a measurable function $g : RR^n -> RR$, define its *weighted $L^1$ norm* by
+#definition[Probability densities and weighted $L^1$ space][
+  A *measurable PDF* on $RR^n$ is a measurable function $f : RR^n -> RR$ satisfying $f(h) >= 0$ for all $h in RR^n$ and $integral_(RR^n) f(h) thin dif h = 1$. For a measurable function $g : RR^n -> RR$, define its *weighted $L^1$ norm* by
   $
     norm(g)_(L^1_w) := integral_(RR^n) (1 + norm(h)) thin |g(h)| thin dif h,
   $
   and write $g in L^1_w (RR^n)$ if $norm(g)_(L^1_w) < oo$. In particular, a measurable PDF $f$ belongs to $L^1_w (RR^n)$ if and only if it has a finite first moment, i.e., $integral_(RR^n) norm(h) thin f(h) thin dif h < oo$.
+] <def:weighted-L1>
 
-  The weighted $L^1$ norm is the central metric of this paper: it simultaneously controls probability-mass and first-moment discrepancies, bridging #gmm prior approximation (@sec:gmm) to #cme convergence (@sec:loc-unif–@sec:clipped).
+The weighted $L^1$ norm is the central metric of this paper: it simultaneously controls probability-mass and first-moment discrepancies, bridging #gmm prior approximation (@sec:gmm) to #cme convergence (@sec:loc-unif–@sec:clipped).
 
-- *Gaussian densities, mollifiers, and GMMs:* For $d in NN$, $mu in RR^d$, and a symmetric positive definite matrix $Sigma in RR^(d times d)$, let $g_(mu, Sigma)$ denote the $d$-dimensional multivariate Gaussian PDF
+#definition[Gaussian densities, mollifiers, and GMMs][
+  For $d in NN$, $mu in RR^d$, and a symmetric positive definite matrix $Sigma in RR^(d times d)$, let $g_(mu, Sigma)$ denote the $d$-dimensional multivariate Gaussian PDF
   $
     g_(mu, Sigma)(x) := ((2 pi)^(d slash 2) sqrt(det Sigma))^(-1) exp(- 1/2 (x - mu)^top Sigma^(-1) (x - mu)), #h(1.5em) x in RR^d.
   $
@@ -120,10 +125,12 @@ The definitions below establish the notation used throughout the paper; each is 
     f_("GMM")(h) = sum_(i=1)^M w_i thin g_(mu_i, Sigma)(h),
   $
   where $M in NN$, $mu_1, dots, mu_M in RR^n$, $w_i >= 0$ for all $i$, and $sum_(i=1)^M w_i = 1$.
+] <def:gmm>
 
-  The mollifier $psi_sigma$ is used in @sec:gmm as a smoothing tool to establish the universal approximation property of #gmm;s; #gmm;s themselves serve as the approximating priors whose induced #cme;s (see @eq:cme below) admit closed-form expressions.
+The mollifier $psi_sigma$ is used in @sec:gmm as a smoothing tool to establish the universal approximation property of #gmm;s; #gmm;s themselves serve as the approximating priors whose induced #cme;s (see @eq:cme below) admit closed-form expressions.
 
-- *Linear Gaussian observation model:* Let $A in RR^(m times n)$ be an arbitrary observation matrix (with no rank assumption unless explicitly stated) and let $S in RR^(m times m)$ be a symmetric positive definite noise covariance matrix. We consider the observation model $Y = A H + N$, where $H ~ f$ and $N ~ cal(N)(0, S)$ are independent. For $y in RR^m$ and $h in RR^n$, define the *Gaussian noise likelihood*
+#definition[Linear Gaussian observation model][
+  Let $A in RR^(m times n)$ be an arbitrary observation matrix (with no rank assumption unless explicitly stated) and let $S in RR^(m times m)$ be a symmetric positive definite noise covariance matrix. We consider the observation model $Y = A H + N$, where $H ~ f$ and $N ~ cal(N)(0, S)$ are independent. For $y in RR^m$ and $h in RR^n$, define the *Gaussian noise likelihood*
   $
     p_n (y, h) := g_(0, S)(y - A h) = c_0 thin exp(- 1/2 (y - A h)^top S^(-1) (y - A h)),
   $
@@ -131,10 +138,12 @@ The definitions below establish the notation used throughout the paper; each is 
   $
     c_0 := ((2 pi)^(m slash 2) sqrt(det S))^(-1) > 0.
   $
+] <def:obs-model>
 
-  This model covers general underdetermined, overdetermined, and rank-deficient linear inverse problems under additive Gaussian noise, and its likelihood is uniformly bounded and strictly positive ($0 < p_n (y, h) <= c_0$; see part 1 of @lem:fy-properties) throughout $RR^m times RR^n$.
+This model covers general underdetermined, overdetermined, and rank-deficient linear inverse problems under additive Gaussian noise, and its likelihood is uniformly bounded and strictly positive ($0 < p_n (y, h) <= c_0$; see part 1 of @lem:fy-properties) throughout $RR^m times RR^n$.
 
-- *Marginal density and expectations:* Given a measurable PDF $f : RR^n -> RR$, define the induced *marginal observation density* on $RR^m$ by
+#definition[Marginal density and expectations][
+  Given a measurable PDF $f : RR^n -> RR$, define the induced *marginal observation density* on $RR^m$ by
   $
     f_y (y) := integral_(RR^n) p_n (y, h) thin f(h) thin dif h, #h(1.5em) y in RR^m.
   $
@@ -147,10 +156,12 @@ The definitions below establish the notation used throughout the paper; each is 
     EE[phi(H, Y)] := integral_(RR^n times RR^m) phi(h, y) thin f(h) thin p_n (y, h) thin dif h thin dif y.
   $
   By Tonelli's theorem (see @app:preliminaries), the marginals of this joint density are $f$ (in $h$) and $f_y$ (in $y$), so $EE[phi(H, Y)]$ agrees with $EE[phi(Y)]$ when $phi$ depends only on $y$, and with $integral_(RR^n) phi(h) thin f(h) thin dif h$ when $phi$ depends only on $h$.
+] <def:marginal-expectations>
 
-  The marginal density $f_y$ serves both as the normalizing denominator of the #cme and as the density defining the observation expectation $EE[phi(Y)]$ used for $L^q$ estimator errors, while the joint expectation defines the mean squared error $EE[norm(g(Y) - H)^2]$ analyzed in @sec:lq-mse and @sec:clipped.
+The marginal density $f_y$ serves both as the normalizing denominator of the #cme and as the density defining the observation expectation $EE[phi(Y)]$ used for $L^q$ estimator errors, while the joint expectation defines the mean squared error $EE[norm(g(Y) - H)^2]$ analyzed in @sec:lq-mse and @sec:clipped.
 
-- *Conditional mean estimator:* Given a measurable PDF $f : RR^n -> RR$, define the #cme $hat(h) : RR^m -> RR^n$ by
+#definition[Conditional mean estimator][
+  Given a measurable PDF $f : RR^n -> RR$, define the #cme $hat(h) : RR^m -> RR^n$ by
   $
     hat(h)(y) := integral_(RR^n) (p_n (y, h) thin f(h)) / (f_y (y)) thin h thin dif h
   $ <eq:cme>
@@ -159,18 +170,21 @@ The definitions below establish the notation used throughout the paper; each is 
     hat(h)^((K))(y) := integral_(RR^n) (p_n (y, h) thin f^((K))(h)) / (f_y^((K))(y)) thin h thin dif h.
   $ <eq:cme-K>
   When emphasizing dependence on a generic prior $g$, we write $f_(y, g)$ and $hat(h)_g$.
+] <def:cme>
 
-  For priors $f$ with finite second moment, $hat(h)$ is the MMSE-optimal estimator of $H$ from $Y$, and the main goal of @sec:loc-unif–@sec:end-to-end is to determine when $hat(h)^((K))$ (or its clipped counterpart) converges to $hat(h)$.
+For priors $f$ with finite second moment, $hat(h)$ is the MMSE-optimal estimator of $H$ from $Y$, and the main goal of @sec:loc-unif–@sec:end-to-end is to determine when $hat(h)^((K))$ (or its clipped counterpart) converges to $hat(h)$.
 
-- *Observable projection and radial clipping:* Let $Pi : RR^n -> RR^n$ denote the orthogonal projection onto $(ker A)^perp subset.eq RR^n$ (in terms of a compact SVD $A = U Sigma V^top$, one has $Pi = V V^top = A^+ A$, where $A^+$ is the Moore–Penrose pseudoinverse). For $R >= 0$, define the *radial clipping* map $op("clip")_R : RR^n -> RR^n$ by
+#definition[Observable projection and radial clipping][
+  Let $Pi : RR^n -> RR^n$ denote the orthogonal projection onto $(ker A)^perp subset.eq RR^n$ (in terms of a compact SVD $A = U Sigma V^top$, one has $Pi = V V^top = A^+ A$, where $A^+$ is the Moore–Penrose pseudoinverse). For $R >= 0$, define the *radial clipping* map $op("clip")_R : RR^n -> RR^n$ by
   $
     op("clip")_R (h) := cases(
       h & "if" norm(h) <= R,
       (R / norm(h)) thin h & "if" norm(h) > R.
     )
   $
+] <def:proj-clip>
 
-  Because observations $Y = A H + N$ carry no direct information along $ker A$, unclipped global $L^q$ convergence is established on the observable subspace $(ker A)^perp$ via $Pi$ (@sec:lq-mse), whereas $op("clip")_R$ restores full-vector $L^q$ and MSE convergence for arbitrary $A$ whenever the true prior is supported in $overline(B)(0, R)$ (@sec:clipped).
+Because observations $Y = A H + N$ carry no direct information along $ker A$, unclipped global $L^q$ convergence is established on the observable subspace $(ker A)^perp$ via $Pi$ (@sec:lq-mse), whereas $op("clip")_R$ restores full-vector $L^q$ and MSE convergence for arbitrary $A$ whenever the true prior is supported in $overline(B)(0, R)$ (@sec:clipped).
 
 = Universal Weighted $L^1$ Approximation by GMMs <sec:gmm>
 
