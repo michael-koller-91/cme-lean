@@ -1,4 +1,4 @@
 - Ask if you want to use `git`. Try to avoid `git`.
 - Write definitions to `./Definitions.lean`.
 - Clean up `lake build` warnings.
-- Use `make` to compile the typst files.
+- Use `make` to compile files.
