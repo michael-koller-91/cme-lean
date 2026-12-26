@@ -175,7 +175,7 @@ The marginal density $f_y$ serves both as the normalizing denominator of the #cm
 For priors $f$ with finite second moment, $hat(h)$ is the MMSE-optimal estimator of $H$ from $Y$, and the main goal of @sec:loc-unif–@sec:end-to-end is to determine when $hat(h)^((K))$ (or its clipped counterpart) converges to $hat(h)$.
 
 #definition[Observable projection and radial clipping][
-  Let $Pi : RR^n -> RR^n$ denote the orthogonal projection onto $(ker A)^perp subset.eq RR^n$ (in terms of a compact SVD $A = U Sigma V^top$, one has $Pi = V V^top = A^+ A$, where $A^+$ is the Moore–Penrose pseudoinverse). For $R >= 0$, define the *radial clipping* map $op("clip")_R : RR^n -> RR^n$ by
+  Let $Pi : RR^n -> RR^n$ denote the orthogonal projection onto $(ker A)^perp subset.eq RR^n$ (in terms of a compact SVD $A = U Sigma V^top$, one has $Pi = V V^top = A^+ A$, where $A^+$ is the Moore–Penrose pseudoinverse). Note that $Pi$ is simply the identity map whenever $A$ is injective (see part 2 of @lem:obs-proj-properties). For $R >= 0$, define the *radial clipping* map $op("clip")_R : RR^n -> RR^n$ by
   $
     op("clip")_R (h) := cases(
       h & "if" norm(h) <= R,
@@ -856,21 +856,399 @@ With @lem:invertible-bounds in hand, verifying the hypotheses of @lem:unified-ba
 
 = $L^q$ Convergence and Asymptotic MSE Optimality <sec:lq-mse>
 
-== Observable Projection and Observation Moments
-- Properties of $Pi$: kernel invariance $A(Pi h) = A h$, $Pi = op("id")$ when $A$ is injective, non-expansiveness, and coercivity $sigma_(min) norm(Pi h) <= norm(A h)$.
-- Finite $q$-th observation moment $EE[norm(Y)^q] < oo$ from finite $q$-th prior moment.
+In @sec:loc-unif, we established locally uniform convergence $hat(h)^((K)) -> hat(h)$ on every closed ball $overline(B)(0, r) subset.eq RR^m$ under weighted $L^1$ prior convergence (@thm:cme-uniform-balls-R), which in particular implies pointwise convergence on $RR^m$. To upgrade pointwise convergence to global $L^q$ convergence—and ultimately to asymptotic MSE optimality—via the dominated convergence theorem, we need a uniform integrable dominating bound on the estimator error. On the observable subspace $(ker A)^perp$, this leads to the following master theorem.
 
-== Uniform Linear Growth of the Projected CME
-- Concentration of a PDF on a closed ball ($integral_(overline(B)(0, R)) f >= 1 slash 2$).
-- Uniform linear growth bound $norm(Pi hat(h)_g (y)) <= kappa norm(y) + C$ from ball mass $>= 1 slash 4$.
-- Uniform linear growth along a $L^1_w$-convergent prior sequence $(f^((K)))$ with no moment assumptions on $f^((K))$.
+#theorem[$L^q$ convergence of the projected CME][
+  Let $m, n in NN$, let $S in RR^(m times m)$ be symmetric positive definite, let $A in RR^(m times n)$ be an arbitrary matrix with observable projection $Pi : RR^n -> RR^n$ onto $(ker A)^perp$ (@def:proj-clip), and let $q in NN$ with $q >= 1$. Let $f : RR^n -> RR$ be a measurable PDF with finite first moment and finite $q$-th moment ($integral_(RR^n) norm(h) thin f(h) thin dif h < oo$ and $integral_(RR^n) norm(h)^q thin f(h) thin dif h < oo$), and let $(f^((K)))_(K in NN)$ be a sequence of measurable PDFs on $RR^n$ such that
+  $
+    lim_(K -> oo) norm(f - f^((K)))_(L^1_w) = 0.
+  $
+  Then, with no moment assumptions on $f^((K))$,
+  $
+    lim_(K -> oo) EE[norm(Pi (hat(h)^((K))(Y) - hat(h)(Y)))^q] = 0.
+  $
+] <thm:cme-obs-Lpow-R>
 
-== Main Theorem and Corollaries
-- Theorem: $L^q$ convergence of the projected #cme $EE[norm(Pi (hat(h)^((K))(Y) - hat(h)(Y)))^q] -> 0$ for arbitrary $A$ and $q >= 1$.
-- Corollaries:
-  - Projected $L^1$ convergence and $L^2$ convergence of predicted observations $A(hat(h)^((K))(Y) - hat(h)(Y))$ for arbitrary $A$.
-  - Full-vector $L^1$ and $L^2$ convergence when $A$ is injective.
-- Excess MSE (Pythagorean) identity and asymptotic MSE optimality for injective $A$.
+We defer the proof of @thm:cme-obs-Lpow-R to @sec:lq-proof-cor, after establishing the needed properties of the observable projection $Pi$ and the observation moments in @sec:obs-proj-moments and the uniform linear growth bound on $Pi hat(h)^((K))$ in @sec:linear-growth. In @sec:lq-proof-cor, we also deduce $L^q$ convergence of predicted observations $A hat(h)^((K))(Y)$ for arbitrary $A$ and full-vector $L^q$ convergence of $hat(h)^((K))(Y)$ itself (without $Pi$ or $A$) for injective $A$. In @sec:mse-opt we establish asymptotic MSE optimality for injective $A$.
+
+== Observable Projection and Observation Moments <sec:obs-proj-moments>
+
+We first collect the basic geometric properties of the orthogonal projection $Pi : RR^n -> RR^n$ onto $(ker A)^perp$ and afterwards show that a finite $q$-th prior moment transfers to a finite $q$-th observation moment.
+
+#lemma[Properties of the orthogonal projection $Pi$][
+  Let $A in RR^(m times n)$ and let $Pi : RR^n -> RR^n$ be the orthogonal projection onto $(ker A)^perp$.
+  + *(Kernel invariance)* For every $h in RR^n$, $A(Pi h) = A h$.
+  + *(Injective case)* If $A$ is injective, then $Pi h = h$ for every $h in RR^n$.
+  + *(Non-expansiveness)* For every $h in RR^n$, $norm(Pi h) <= norm(h)$.
+  + *(Coercivity on $(ker A)^perp$)* There exists $sigma_(min) > 0$ such that
+    $
+      sigma_(min) thin norm(Pi h) <= norm(A h) #h(1.5em) forall h in RR^n.
+    $
+] <lem:obs-proj-properties>
+
+#proof[
+  + Since $RR^n = ker A plus.o (ker A)^perp$ is an orthogonal direct sum, every $h in RR^n$ decomposes as $h = h_0 + Pi h$ with $h_0 in ker A$ and $Pi h in (ker A)^perp$. Applying $A$ yields
+    $
+      A h = A h_0 + A(Pi h) = 0 + A(Pi h) = A(Pi h).
+    $
+
+  + If $A$ is injective, then $ker A = {0}$, so $(ker A)^perp = RR^n$. Therefore the orthogonal projection $Pi$ onto $(ker A)^perp$ is the identity map, i.e., $Pi h = h$ for every $h in RR^n$.
+
+  + Using the orthogonal decomposition $h = h_0 + Pi h$ with $h_0 in ker A$ and $Pi h in (ker A)^perp$ from part 1, the Pythagorean theorem gives
+    $
+      norm(h)^2 = norm(h_0)^2 + norm(Pi h)^2 >= norm(Pi h)^2.
+    $
+    Taking square roots yields $norm(Pi h) <= norm(h)$.
+
+  + Let $U := (ker A)^perp subset.eq RR^n$. If $U = {0}$, then $Pi h = 0$ for every $h in RR^n$, so the claim holds trivially with $sigma_(min) = 1$.
+
+    Otherwise, $U != {0}$, so the unit sphere $S_U := {u in U : norm(u) = 1}$ is nonempty and compact. Since $u |-> norm(A u)$ is continuous, the extreme value theorem implies that it attains its minimum on $S_U$ at some $u_0 in S_U$. Set $sigma_(min) := norm(A u_0)$. Notice that $sigma_(min) > 0$: if $A u_0 = 0$, then $u_0 in ker A inter (ker A)^perp = {0}$, contradicting $norm(u_0) = 1$.
+
+    Now fix any $h in RR^n$. If $Pi h = 0$, then $sigma_(min) thin norm(Pi h) = 0 <= norm(A h)$. If $Pi h != 0$, then $u := (Pi h) / norm(Pi h)$ lies in $S_U$. By minimality of $u_0$ and part 1 ($A(Pi h) = A h$),
+    $
+      sigma_(min) <= norm(A u) = norm(A(Pi h)) / norm(Pi h) = norm(A h) / norm(Pi h),
+    $
+    and multiplying both sides by $norm(Pi h)$ yields $sigma_(min) thin norm(Pi h) <= norm(A h)$.
+]
+
+#lemma[Finite moments of the observation][
+  Let $f : RR^n -> RR$ be a measurable PDF, and let $q in NN$ with $q >= 1$. If $integral_(RR^n) norm(h)^q thin f(h) thin dif h < oo$, then
+  $
+    EE[norm(Y)^q] = integral_(RR^m) norm(y)^q thin f_y (y) thin dif y < oo.
+  $
+] <lem:obs-law-moment>
+
+#proof[
+  By Fernique's theorem (@app:preliminaries), the centered Gaussian $q$-th moment $M_q := integral_(RR^m) norm(z)^q thin g_(0, S)(z) thin dif z$ is finite. Applying Tonelli's theorem (@app:preliminaries) and the translation substitution $z = y - A h$ (so $y = z + A h$) gives
+  $
+    EE[norm(Y)^q]
+      &= integral_(RR^m) norm(y)^q thin f_y (y) thin dif y
+      = integral_(RR^n) f(h) (integral_(RR^m) norm(z + A h)^q thin g_(0, S)(z) thin dif z) dif h.
+  $
+  Using the triangle inequality, the operator-norm bound $norm(A h) <= norm(A)_("op") norm(h)$, and the elementary power inequality $(a + b)^q <= 2^q (a^q + b^q)$ (@app:preliminaries), we obtain
+  $
+    norm(z + A h)^q
+      <= (norm(z) + norm(A)_("op") norm(h))^q
+      <= 2^q (norm(z)^q + norm(A)_("op")^q norm(h)^q).
+  $
+  Substituting this bound into the integral yields
+  $
+    EE[norm(Y)^q]
+      &<= 2^q integral_(RR^n) f(h) (integral_(RR^m) norm(z)^q thin g_(0, S)(z) thin dif z + norm(A)_("op")^q norm(h)^q integral_(RR^m) g_(0, S)(z) thin dif z) dif h \
+      &= 2^q (M_q integral_(RR^n) f(h) thin dif h + norm(A)_("op")^q integral_(RR^n) norm(h)^q thin f(h) thin dif h) \
+      &= 2^q (M_q + norm(A)_("op")^q integral_(RR^n) norm(h)^q thin f(h) thin dif h) < oo.
+  $
+]
+
+== Uniform Linear Growth of the Projected CME <sec:linear-growth>
+
+The key analytical ingredient for applying the dominated convergence theorem in the proof of @thm:cme-obs-Lpow-R is a linear growth bound $norm(Pi hat(h)_g (y)) <= kappa thin norm(y) + C$ whose constants depend only on $A$, $S$, and a single ball containing a fixed fraction of the prior's mass. Remarkably, this bound requires no moment assumptions on $g$. To obtain such a ball for the true prior $f$, we first note that every PDF concentrates at least half of its mass on some closed ball $overline(B)(0, R)$ (@lem:ball-mass).
+
+#lemma[Concentration of a PDF on a closed ball][
+  Let $f : RR^n -> RR$ be a measurable PDF. Then there exists $R > 0$ such that
+  $
+    integral_(overline(B)(0, R)) f(h) thin dif h >= 1 / 2.
+  $
+] <lem:ball-mass>
+
+#proof[
+  For each integer $k >= 1$, define $F_k (h) := f(h) thin bold(1)_(overline(B)(0, k))(h)$. Each $F_k$ is measurable, and since $f >= 0$, we have $0 <= F_k (h) <= f(h)$ for all $k >= 1$ and all $h in RR^n$, with $f in L^1 (RR^n)$. Moreover, every $h in RR^n$ lies in $overline(B)(0, k)$ once $k >= norm(h)$, so $lim_(k -> oo) F_k (h) = f(h)$ pointwise on $RR^n$.
+
+  By the dominated convergence theorem (@app:preliminaries),
+  $
+    lim_(k -> oo) integral_(overline(B)(0, k)) f(h) thin dif h
+      = lim_(k -> oo) integral_(RR^n) F_k (h) thin dif h
+      = integral_(RR^n) f(h) thin dif h
+      = 1.
+  $
+  In particular, there exists an integer $k >= 1$ such that $integral_(overline(B)(0, k)) f(h) thin dif h >= 1 slash 2$; setting $R := k > 0$ proves the claim.
+]
+
+#lemma[Uniform linear growth bound from ball mass][
+  Let $R > 0$. Then there exist constants $kappa > 0$ and $C > 0$ (depending only on $A$, $S$, and $R$) such that for every measurable PDF $g : RR^n -> RR$ satisfying
+  $
+    integral_(overline(B)(0, R)) g(h) thin dif h >= 1 / 4
+  $
+  and every $y in RR^m$ for which the #cme $hat(h)_g (y)$ associated with $g$ is well-defined (i.e., its integrand is integrable), we have
+  $
+    norm(Pi hat(h)_g (y)) <= kappa thin norm(y) + C.
+  $
+] <lem:linear-bound-ball>
+
+#proof[
+  Let $sigma_(min) > 0$ be the constant from part 4 of @lem:obs-proj-properties, so $sigma_(min) thin norm(Pi h) <= norm(A h)$ for all $h in RR^n$. Since $S^(-1)$ is symmetric and positive definite, its smallest and largest eigenvalues satisfy $0 < alpha <= beta$ and
+  $
+    alpha thin norm(v)^2 <= v^top S^(-1) v <= beta thin norm(v)^2 #h(1.5em) forall v in RR^m.
+  $
+  Define the positive constants (depending only on $A$, $S$, and $R$)
+  $
+    kappa := (4 sqrt(beta)) / (sigma_(min) sqrt(alpha)),
+    #h(1.5em)
+    c := (alpha sigma_(min)^2) / 4,
+    #h(1.5em)
+    C_("tail") := 2 / sqrt(c),
+    #h(1.5em)
+    C := kappa thin norm(A)_("op") R + C_("tail").
+  $
+  Note that $alpha <= beta$ implies $kappa >= 4 slash sigma_(min)$.
+
+  Fix any measurable PDF $g : RR^n -> RR$ with $integral_(overline(B)(0, R)) g(h) thin dif h >= 1 slash 4$, and fix any $y in RR^m$. Set
+  $
+    M := kappa (norm(y) + norm(A)_("op") R) >= 0,
+  $
+  so that $M + C_("tail") = kappa thin norm(y) + C$, and write $f_(y, g)(y) := integral_(RR^n) p_n (y, h) thin g(h) thin dif h$.
+
+  *Step 1 (Lower bound on $f_(y, g)(y)$).* For every $h in overline(B)(0, R)$, we have
+  $
+    norm(y - A h) <= norm(y) + norm(A)_("op") norm(h) <= norm(y) + norm(A)_("op") R,
+  $
+  and therefore $(y - A h)^top S^(-1) (y - A h) <= beta (norm(y) + norm(A)_("op") R)^2$. This yields
+  $
+    p_n (y, h) >= c_0 thin exp(- beta / 2 (norm(y) + norm(A)_("op") R)^2) #h(1.5em) forall h in overline(B)(0, R).
+  $
+  Integrating $p_n (y, h) thin g(h)$ over $overline(B)(0, R)$ and using $integral_(overline(B)(0, R)) g(h) thin dif h >= 1 slash 4$ gives
+  $
+    f_(y, g)(y)
+      >= integral_(overline(B)(0, R)) p_n (y, h) thin g(h) thin dif h
+      >= c_0 / 4 thin exp(- beta / 2 (norm(y) + norm(A)_("op") R)^2).
+  $ <eq:den-lb>
+  In particular, $f_(y, g)(y) > 0$. Setting $w(h) := (p_n (y, h) thin g(h)) / (f_(y, g)(y))$ as the posterior density, we have $w(h) >= 0$ and $integral_(RR^n) w(h) thin dif h = 1$.
+
+  *Step 2 (Pointwise bound on $w(h) thin norm(Pi h)$).* We claim that for every $h in RR^n$,
+  $
+    w(h) thin norm(Pi h) <= M thin w(h) + C_("tail") thin g(h).
+  $ <eq:pw-linear-bound>
+  Fix $h in RR^n$. If $norm(Pi h) <= M$, then $w(h) thin norm(Pi h) <= M thin w(h) <= M thin w(h) + C_("tail") thin g(h)$ immediately since $C_("tail") thin g(h) >= 0$.
+
+  Suppose now that $norm(Pi h) > M$. Because $kappa >= 4 slash sigma_(min)$, we have
+  $
+    norm(y) <= norm(y) + norm(A)_("op") R = M / kappa < norm(Pi h) / kappa <= sigma_(min) / 4 thin norm(Pi h).
+  $
+  By the reverse triangle inequality and part 4 of @lem:obs-proj-properties,
+  $
+    norm(y - A h) >= norm(A h) - norm(y) >= sigma_(min) thin norm(Pi h) - sigma_(min) / 4 thin norm(Pi h) = (3 sigma_(min)) / 4 thin norm(Pi h),
+  $
+  and hence
+  $
+    (y - A h)^top S^(-1) (y - A h) >= alpha thin norm(y - A h)^2 >= 9 / 16 thin alpha sigma_(min)^2 thin norm(Pi h)^2.
+  $
+  On the other hand, from $norm(y) + norm(A)_("op") R < norm(Pi h) slash kappa$ and the definition of $kappa$,
+  $
+    beta (norm(y) + norm(A)_("op") R)^2
+      <= beta / kappa^2 thin norm(Pi h)^2
+      = 1 / 16 thin alpha sigma_(min)^2 thin norm(Pi h)^2.
+  $
+  Combining these two inequalities with @eq:den-lb, the normalization constant $c_0$ cancels and we obtain
+  $
+    (p_n (y, h)) / (f_(y, g)(y))
+      &<= 4 thin exp(- 1/2 ((y - A h)^top S^(-1) (y - A h) - beta (norm(y) + norm(A)_("op") R)^2)) \
+      &<= 4 thin exp(- 1/2 (9/16 - 1/16) alpha sigma_(min)^2 thin norm(Pi h)^2)
+      = 4 thin exp(- c thin norm(Pi h)^2).
+  $
+  Now note the elementary inequality $t thin e^(-c t^2) <= 1 / (2 sqrt(c))$ for all $t >= 0$, which follows from
+  $
+    e^(c t^2) >= c t^2 + 1 = (sqrt(c) thin t - 1)^2 + 2 sqrt(c) thin t >= 2 sqrt(c) thin t.
+  $
+  Applying this with $t = norm(Pi h)$ gives
+  $
+    norm(Pi h) thin (p_n (y, h)) / (f_(y, g)(y))
+      <= 4 thin norm(Pi h) thin exp(- c thin norm(Pi h)^2)
+      <= 4 / (2 sqrt(c))
+      = C_("tail").
+  $
+  Multiplying by $g(h) >= 0$ yields $w(h) thin norm(Pi h) <= C_("tail") thin g(h) <= M thin w(h) + C_("tail") thin g(h)$, proving @eq:pw-linear-bound.
+
+  *Step 3 (Integration).* Moving the linear map $Pi$ inside the integral, applying the triangle inequality for integrals, and integrating @eq:pw-linear-bound over $RR^n$ yields
+  $
+    norm(Pi hat(h)_g (y))
+      &= norm(integral_(RR^n) w(h) thin Pi h thin dif h)
+      <= integral_(RR^n) w(h) thin norm(Pi h) thin dif h \
+      &<= M integral_(RR^n) w(h) thin dif h + C_("tail") integral_(RR^n) g(h) thin dif h
+      = M + C_("tail")
+      = kappa thin norm(y) + C.
+  $
+]
+
+Once $f$ places mass at least $1 slash 2$ on some ball $overline(B)(0, R)$ (@lem:ball-mass), every approximating prior $f^((K))$ sufficiently close to $f$ in $L^1_w$ still places mass at least $1 slash 4$ on that same ball. Applying @lem:linear-bound-ball therefore yields a single linear growth bound that holds for $Pi hat(h)$ and for $Pi hat(h)^((K))$ for all sufficiently large $K$.
+
+#lemma[Uniform linear growth bound for the prior sequence][
+  Let $f : RR^n -> RR$ and $f^((K)) : RR^n -> RR$ ($K in NN$) be measurable PDFs such that
+  $
+    lim_(K -> oo) norm(f - f^((K)))_(L^1_w) = 0.
+  $
+  Then there exist $K_0 in NN$ and constants $kappa > 0$, $C > 0$ such that
+  $
+    norm(Pi hat(h)(y)) <= kappa thin norm(y) + C
+  $
+  for all $y in RR^m$ where $hat(h)(y)$ is well-defined, and
+  $
+    norm(Pi hat(h)^((K))(y)) <= kappa thin norm(y) + C
+  $
+  for all $K >= K_0$ and all $y in RR^m$ where $hat(h)^((K))(y)$ is well-defined.
+] <lem:linear-bound-seq>
+
+#proof[
+  By @lem:ball-mass, there exists $R > 0$ such that
+  $
+    integral_(overline(B)(0, R)) f(h) thin dif h >= 1 / 2.
+  $
+  Let $kappa > 0$ and $C > 0$ be the constants given by @lem:linear-bound-ball for this radius $R$. Since $1 slash 2 >= 1 slash 4$, applying @lem:linear-bound-ball to $g = f$ immediately yields $norm(Pi hat(h)(y)) <= kappa thin norm(y) + C$ for every $y in RR^m$ where $hat(h)(y)$ is well-defined.
+
+  Next, because $lim_(K -> oo) norm(f - f^((K)))_(L^1_w) = 0$, choose $K_0 in NN$ such that $norm(f - f^((K)))_(L^1_w) < 1 slash 4$ for all $K >= K_0$. For any $K >= K_0$, using $1 <= 1 + norm(h)$ we obtain
+  $
+    integral_(overline(B)(0, R)) (f(h) - f^((K))(h)) thin dif h
+      &<= integral_(overline(B)(0, R)) |f(h) - f^((K))(h)| thin dif h \
+      &<= integral_(RR^n) |f(h) - f^((K))(h)| thin dif h
+      <= norm(f - f^((K)))_(L^1_w)
+      < 1 / 4.
+  $
+  Using linearity of the integral together with the two bounds above yields
+  $
+    integral_(overline(B)(0, R)) f^((K))(h) thin dif h
+      = integral_(overline(B)(0, R)) f(h) thin dif h - integral_(overline(B)(0, R)) (f(h) - f^((K))(h)) thin dif h
+      >= 1 / 2 - 1 / 4
+      = 1 / 4.
+  $
+  Applying @lem:linear-bound-ball to $g = f^((K))$ yields $norm(Pi hat(h)^((K))(y)) <= kappa thin norm(y) + C$ for all $K >= K_0$ and all $y in RR^m$ where $hat(h)^((K))(y)$ is well-defined.
+]
+
+== Proof of the Main Theorem and Corollaries <sec:lq-proof-cor>
+
+We now prove @thm:cme-obs-Lpow-R by combining the locally uniform convergence from @thm:cme-uniform-balls-R with the uniform linear growth bound from @lem:linear-bound-seq and the observation moment bound from @lem:obs-law-moment.
+
+#proof[
+  Since $lim_(K -> oo) norm(f - f^((K)))_(L^1_w) = 0$, there exists $K_("mom") in NN$ such that $norm(f - f^((K)))_(L^1_w) < oo$ for all $K >= K_("mom")$. Because $f$ has finite first moment and
+  $
+    norm(h) thin f^((K))(h) <= (1 + norm(h)) thin |f(h) - f^((K))(h)| + norm(h) thin f(h),
+  $
+  every $f^((K))$ with $K >= K_("mom")$ also has finite first moment (as in the proof of @lem:cme-decomp). Consequently, for all $K >= K_("mom")$ and all $y in RR^m$, both $hat(h)(y)$ and $hat(h)^((K))(y)$ are well-defined. Moreover, both are continuous (hence measurable) in $y$ by continuity under the integral sign (@app:preliminaries), since $y |-> p_n (y, h) thin f(h) thin h$ is dominated by $c_0 thin norm(h) thin f(h) in L^1 (RR^n)$ and $f_y$ is continuous and strictly positive by @lem:fy-properties (and similarly for $f^((K))$).
+
+  By @lem:linear-bound-seq, there exist $K_0 in NN$ and constants $kappa > 0$, $C > 0$ such that
+  $
+    norm(Pi hat(h)(y)) <= kappa thin norm(y) + C
+    #h(1.5em) "and" #h(1.5em)
+    norm(Pi hat(h)^((K))(y)) <= kappa thin norm(y) + C
+  $
+  for all $K >= K_0$ and all $y in RR^m$ where the respective #cme is well-defined. Set $K_1 := max {K_0, K_("mom")}$, and for every $K >= K_1$ and $y in RR^m$ define
+  $
+    F_K (y) := norm(Pi (hat(h)^((K))(y) - hat(h)(y)))^q,
+    #h(1.5em)
+    B(y) := 2^q ((2 kappa)^q thin norm(y)^q + (2 C)^q).
+  $
+
+  We verify the hypotheses of the dominated convergence theorem (@app:preliminaries) for the sequence $(F_K thin f_y)_(K >= K_1)$:
+  - *Measurability:* For each $K >= K_1$, the function $y |-> F_K (y) thin f_y (y)$ is continuous, hence measurable, on $RR^m$ (since $hat(h)^((K))$, $hat(h)$, $Pi$, and $f_y$ are all continuous).
+  - *Integrable domination:* For every $K >= K_1$ and every $y in RR^m$, linearity of $Pi$ and the triangle inequality give
+    $
+      norm(Pi (hat(h)^((K))(y) - hat(h)(y)))
+        <= norm(Pi hat(h)^((K))(y)) + norm(Pi hat(h)(y))
+        <= 2 kappa thin norm(y) + 2 C.
+    $
+    Raising both sides to the $q$-th power and applying the elementary power inequality $(a + b)^q <= 2^q (a^q + b^q)$ (@app:preliminaries) yields
+    $
+      0 <= F_K (y) <= (2 kappa thin norm(y) + 2 C)^q <= 2^q ((2 kappa)^q thin norm(y)^q + (2 C)^q) = B(y),
+    $
+    and hence $0 <= F_K (y) thin f_y (y) <= B(y) thin f_y (y)$. By part 5 of @lem:fy-properties and @lem:obs-law-moment, $f_y$ is a PDF on $RR^m$ and $EE[norm(Y)^q] < oo$, so
+    $
+      integral_(RR^m) B(y) thin f_y (y) thin dif y
+        = EE[B(Y)]
+        = 2^q ((2 kappa)^q thin EE[norm(Y)^q] + (2 C)^q) < oo.
+    $
+  - *Pointwise convergence:* Fix any $y in RR^m$. Applying @thm:cme-uniform-balls-R on the closed ball $overline(B)(0, norm(y) + 1)$ gives $lim_(K -> oo) norm(hat(h)^((K))(y) - hat(h)(y)) = 0$. By part 3 of @lem:obs-proj-properties ($norm(Pi v) <= norm(v)$),
+    $
+      0 <= F_K (y) <= norm(hat(h)^((K))(y) - hat(h)(y))^q -> 0 #h(1.5em) (K -> oo),
+    $
+    and therefore $lim_(K -> oo) F_K (y) thin f_y (y) = 0$.
+
+  By the dominated convergence theorem,
+  $
+    lim_(K -> oo) EE[norm(Pi (hat(h)^((K))(Y) - hat(h)(Y)))^q]
+      = lim_(K -> oo) integral_(RR^m) F_K (y) thin f_y (y) thin dif y
+      = 0.
+  $
+]
+
+From @thm:cme-obs-Lpow-R, we obtain two immediate consequences that highlight the distinction between arbitrary and injective observation matrices $A in RR^(m times n)$.
+
+First, applying the observation matrix $A$ to the estimates gives the *predicted observations* $A hat(h)(Y)$ and $A hat(h)^((K))(Y)$. Because $A v = A(Pi v)$ depends only on the observable component $Pi v$ (part 1 of @lem:obs-proj-properties), @thm:cme-obs-Lpow-R immediately implies their $L^q$ convergence for arbitrary $A$.
+
+#corollary[$L^q$ convergence of predicted observations][
+  Under the assumptions of @thm:cme-obs-Lpow-R (for an arbitrary matrix $A in RR^(m times n)$ and any integer $q >= 1$),
+  $
+    lim_(K -> oo) EE[norm(A (hat(h)^((K))(Y) - hat(h)(Y)))^q] = 0.
+  $
+] <cor:cme-obs-Lq>
+
+#proof[
+  By part 1 of @lem:obs-proj-properties, every $v in RR^n$ satisfies $A v = A(Pi v)$, and hence
+  $
+    norm(A v)^q = norm(A(Pi v))^q <= norm(A)_("op")^q thin norm(Pi v)^q.
+  $
+  For every sufficiently large $K$ (so that $hat(h)^((K))$ is well-defined and continuous and the expectation below is finite, as shown in the proof of @thm:cme-obs-Lpow-R), applying this inequality to $v = hat(h)^((K))(y) - hat(h)(y)$ and integrating against $f_y (y) thin dif y$ gives
+  $
+    0 <= EE[norm(A (hat(h)^((K))(Y) - hat(h)(Y)))^q]
+      <= norm(A)_("op")^q thin EE[norm(Pi (hat(h)^((K))(Y) - hat(h)(Y)))^q].
+  $
+  By @thm:cme-obs-Lpow-R, the right-hand side converges to $0$ as $K -> oo$. The squeeze theorem yields the claim.
+]
+
+When $A$ is injective, $Pi$ reduces to the identity map (part 2 of @lem:obs-proj-properties), so $A$ is no longer needed inside the error norm and we obtain full-vector $L^q$ convergence.
+
+#corollary[Full-vector $L^q$ convergence of the CME for injective $A$][
+  Under the assumptions of @thm:cme-obs-Lpow-R (for any integer $q >= 1$), if $A in RR^(m times n)$ is injective, then
+  $
+    lim_(K -> oo) EE[norm(hat(h)^((K))(Y) - hat(h)(Y))^q] = 0.
+  $
+] <cor:cme-Lq-injective>
+
+#proof[
+  Because $A$ is injective, part 2 of @lem:obs-proj-properties gives $Pi v = v$ for every $v in RR^n$. Substituting $Pi = I$ directly into @thm:cme-obs-Lpow-R yields the claim.
+]
+
+In practice, the most important instances of @thm:cme-obs-Lpow-R, @cor:cme-obs-Lq, and @cor:cme-Lq-injective are $q = 1$ ($L^1$ convergence, requiring only a finite first moment of $f$) and $q = 2$ ($L^2$ convergence, which we use next in @sec:mse-opt to establish asymptotic MSE optimality).
+
+== Asymptotic MSE Optimality <sec:mse-opt>
+
+To convert $L^2$ convergence of the estimator into convergence of the mean squared error, we recall the standard excess MSE (Pythagorean) identity for the #cme.
+
+#lemma[Excess MSE identity][
+  Let $f : RR^n -> RR$ be a measurable PDF with finite first and second moments ($integral_(RR^n) norm(h) thin f(h) thin dif h < oo$ and $integral_(RR^n) norm(h)^2 thin f(h) thin dif h < oo$), and let $g : RR^m -> RR^n$ be a measurable estimator satisfying $EE[norm(g(Y))^2] < oo$. Then $EE[norm(hat(h)(Y))^2] < oo$ and
+  $
+    EE[norm(g(Y) - H)^2] - EE[norm(hat(h)(Y) - H)^2] = EE[norm(g(Y) - hat(h)(Y))^2].
+  $
+] <lem:excess-mse>
+
+#proof[
+  This is the standard orthogonal projection (Pythagorean) property of conditional expectation in $L^2$: since $hat(h)(Y) = EE[H mid(|) Y]$ is the $L^2$-orthogonal projection of $H$ onto the subspace of square-integrable $Y$-measurable estimators, we have $EE[norm(hat(h)(Y))^2] <= EE[norm(H)^2] < oo$ and $EE[chevron.l g(Y) - hat(h)(Y), thin H - hat(h)(Y) chevron.r] = 0$, from which the identity follows immediately.
+]
+
+Combining @lem:excess-mse with the full-vector $L^2$ convergence from @cor:cme-Lq-injective immediately shows that the approximating estimators $hat(h)^((K))$ achieve the optimal MSE in the limit.
+
+#corollary[Asymptotic MSE optimality for injective $A$][
+  Under the assumptions of @thm:cme-obs-Lpow-R with $q = 2$, if $A$ is injective, then
+  $
+    lim_(K -> oo) EE[norm(hat(h)^((K))(Y) - H)^2] = EE[norm(hat(h)(Y) - H)^2].
+  $
+] <cor:cme-mse-injective>
+
+#proof[
+  As shown in the proof of @thm:cme-obs-Lpow-R, there exists $K_1 in NN$ and constants $kappa > 0$, $C > 0$ such that for all $K >= K_1$, the estimator $hat(h)^((K))$ is well-defined and continuous (hence measurable) on $RR^m$ and satisfies the linear growth bound
+  $
+    norm(hat(h)^((K))(y)) = norm(Pi hat(h)^((K))(y)) <= kappa thin norm(y) + C #h(1.5em) forall y in RR^m,
+  $
+  where the equality uses part 2 of @lem:obs-proj-properties (since $A$ is injective). Squaring and using $(a + b)^2 <= 2(a^2 + b^2)$ together with @lem:obs-law-moment gives
+  $
+    EE[norm(hat(h)^((K))(Y))^2] <= 2 kappa^2 thin EE[norm(Y)^2] + 2 C^2 < oo #h(1.5em) forall K >= K_1.
+  $
+  Therefore @lem:excess-mse applies with $g = hat(h)^((K))$ for every $K >= K_1$, yielding
+  $
+    EE[norm(hat(h)^((K))(Y) - H)^2] - EE[norm(hat(h)(Y) - H)^2] = EE[norm(hat(h)^((K))(Y) - hat(h)(Y))^2].
+  $
+  By @cor:cme-Lq-injective with $q = 2$, the right-hand side converges to $0$ as $K -> oo$. Hence
+  $
+    lim_(K -> oo) EE[norm(hat(h)^((K))(Y) - H)^2] = EE[norm(hat(h)(Y) - H)^2].
+  $
+]
 
 = Full-Vector Convergence for Arbitrary $A$ via Radial Clipping <sec:clipped>
 
