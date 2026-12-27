@@ -79,7 +79,7 @@ Consider the linear Gaussian inverse problem of estimating an unknown random vec
 \begin{equation}
   Y = A H + N,
 \end{equation}
-where $A \in \R^{m \times n}$ is an arbitrary observation matrix (possibly rectangular or rank-deficient) and $N \sim \mathcal{N}(0, S)$ is independent additive Gaussian noise with symmetric positive definite covariance $S \in \R^{m \times m}$. Whenever $H$ has a finite second moment, the estimator $g$ minimizing the \ac{MSE} $\E[\norm{g(Y) - H}^2]$ is the \ac{CME} $\hat{h}(y) = \E[H \mid Y = y]$. For general priors $f$, however, $\hat{h}(y)$ requires evaluating intractable high-dimensional posterior integrals.
+where $A \in \R^{m \times n}$ is an arbitrary observation matrix (possibly rectangular or rank-deficient) and $N \sim \mathcal{N}(0, S)$ is independent additive Gaussian noise with symmetric positive definite covariance $S \in \R^{m \times m}$. Whenever $H$ has a finite second moment, the estimator $g$ minimizing the \ac{MSE} $\E[\norm{g(Y) - H}^2]$ is the \ac{CME} $\hat{h}(y) = \E[H \mid Y = y]$~\cite{durrett2019}. For general priors $f$, however, $\hat{h}(y)$ requires evaluating intractable high-dimensional posterior integrals.
 
 A tractable approach is to approximate the unknown prior $f$ by a \ac{GMM} \ac{PDF} $f^{(K)}$ and use the resulting \ac{CME} $\hat{h}^{(K)}$ as a surrogate estimator~\cite{koller2022}. For a \ac{GMM} prior $f^{(K)}$, the resulting \ac{CME} $\hat{h}^{(K)}(y)$ is available in closed form as a convex combination of affine Gaussian \acp{CME}. This strategy raises two fundamental theoretical questions:
 \begin{enumerate}
