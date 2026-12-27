@@ -1048,6 +1048,8 @@ The key analytical ingredient for applying the dominated convergence theorem in 
   In particular, there exists $k \in \N$ such that $\int_{\overline{B}(0, k)} f(h) \dd h \ge 1/2$; setting $R := k > 0$ proves the claim.
 \end{proof}
 
+Once a fixed ball $\overline{B}(0, R)$ captures at least mass $1/2$ of $f$, every sufficiently close approximating prior $g$ still assigns at least mass $1/4$ to $\overline{B}(0, R)$. The next lemma shows that this single mass lower bound already forces the projected \ac{CME} $\Pi \hat{h}_g(y)$ to grow at most linearly in $\norm{y}$, with constants independent of $g$.
+
 \begin{lemma}[Uniform linear growth bound from ball mass]
 \label{lem:linear-bound-ball}
   Let $R > 0$. Then there exist constants $\kappa > 0$ and $C > 0$ (depending only on $A$, $S$, and $R$) such that for every measurable \ac{PDF} $g : \R^n \to \R$ satisfying
@@ -1210,7 +1212,7 @@ We now prove \cref{thm:cme-obs-Lpow-R} by combining the locally uniform converge
   \begin{equation}
     \norm{h} f^{(K)}(h) \le (1 + \norm{h}) \abs{f(h) - f^{(K)}(h)} + \norm{h} f(h),
   \end{equation}
-  every $f^{(K)}$ with $K \ge K_{\mathrm{mom}}$ also has finite first moment (as in the proof of \cref{lem:cme-decomp}). Consequently, for all $K \ge K_{\mathrm{mom}}$ and all $y \in \R^m$, both $\hat{h}(y)$ and $\hat{h}^{(K)}(y)$ are well-defined. Moreover, both are continuous (hence measurable) in $y$ by continuity under the integral sign (\cref{app:preliminaries}), since $y \mapsto p_n(y, h) f(h) h$ is dominated by $c_0 \norm{h} f(h) \in L^1(\R^n)$ and $f_y$ is continuous and strictly positive by \cref{lem:fy-properties} (and similarly for $f^{(K)}$).
+  every $f^{(K)}$ with $K \ge K_{\mathrm{mom}}$ also has finite first moment. Consequently, for all $K \ge K_{\mathrm{mom}}$ and all $y \in \R^m$, both $\hat{h}(y)$ and $\hat{h}^{(K)}(y)$ are well-defined. Moreover, both are continuous (hence measurable) in $y$ by continuity under the integral sign (\cref{app:preliminaries}), since $y \mapsto p_n(y, h) f(h) h$ is dominated by $c_0 \norm{h} f(h) \in L^1(\R^n)$ and $f_y$ is continuous and strictly positive by \cref{lem:fy-properties} (and similarly for $f^{(K)}$).
 
   By \cref{lem:linear-bound-seq}, there exist $K_0 \in \N$ and constants $\kappa > 0$, $C > 0$ such that
   \begin{equation}
@@ -1314,7 +1316,7 @@ To convert $L^2$ convergence of the estimator into convergence of the mean squar
 \end{lemma}
 
 \begin{proof}
-  This is the standard orthogonal projection (Pythagorean) property of conditional expectation in $L^2$: since $\hat{h}(Y) = \E[H \mid Y]$ is the $L^2$-orthogonal projection of $H$ onto the subspace of square-integrable $Y$-measurable estimators, we have $\E[\norm{\hat{h}(Y)}^2] \le \E[\norm{H}^2] < \infty$ and $\E[\ip{g(Y) - \hat{h}(Y)}{H - \hat{h}(Y)}] = 0$, from which the identity follows immediately.
+  This is the standard orthogonal projection (Pythagorean) property of conditional expectation in $L^2$ (see, e.g.,~\cite{durrett2019}): since $\hat{h}(Y) = \E[H \mid Y]$ is the $L^2$-orthogonal projection of $H$ onto the subspace of square-integrable $Y$-measurable estimators, we have $\E[\norm{\hat{h}(Y)}^2] \le \E[\norm{H}^2] < \infty$ and $\E[\ip{g(Y) - \hat{h}(Y)}{H - \hat{h}(Y)}] = 0$, from which the identity follows immediately.
 \end{proof}
 
 Combining \cref{lem:excess-mse} with the full-vector $L^2$ convergence from \cref{cor:cme-Lq-injective} immediately shows that the approximating estimators $\hat{h}^{(K)}$ achieve the optimal \ac{MSE} in the limit.
