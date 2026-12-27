@@ -266,12 +266,11 @@ The following lemma shows that $G_g$ is continuous at zero and grows at most lin
 
       For any $h, u \in \R^n$, adding and subtracting $(1 + \norm{h - u}) g(h - u) = \tilde{g}(h - u)$ and applying the triangle inequality and reverse triangle inequality yields
       \begin{align}
-        (1 + \norm{h}) \abs{g(h - u) - g(h)}
-          &= \abs{(1 + \norm{h}) g(h - u) - \tilde{g}(h)} \\
-          &\le \abs{(1 + \norm{h}) g(h - u) - (1 + \norm{h - u}) g(h - u)} \nonumber \\
-          &\qquad + \abs{\tilde{g}(h - u) - \tilde{g}(h)} \\
-          &= \abs{\norm{h} - \norm{h - u}} \abs{g(h - u)} + \abs{\tilde{g}(h - u) - \tilde{g}(h)} \\
-          &\le \norm{u} \abs{g(h - u)} + \abs{\tilde{g}(h - u) - \tilde{g}(h)}.
+        &(1 + \norm{h}) \abs{g(h - u) - g(h)} \nonumber \\
+          &\quad = \abs{(1 + \norm{h}) g(h - u) - \tilde{g}(h)} \\
+          &\quad \le \abs{(1 + \norm{h}) g(h - u) - (1 + \norm{h - u}) g(h - u)} + \abs{\tilde{g}(h - u) - \tilde{g}(h)} \\
+          &\quad = \abs{\norm{h} - \norm{h - u}} \abs{g(h - u)} + \abs{\tilde{g}(h - u) - \tilde{g}(h)} \\
+          &\quad \le \norm{u} \abs{g(h - u)} + \abs{\tilde{g}(h - u) - \tilde{g}(h)}.
       \end{align}
       Integrating over $h \in \R^n$ and using translation invariance of Lebesgue measure on the first term, we obtain
       \begin{equation}
@@ -282,7 +281,7 @@ The following lemma shows that $G_g$ is continuous at zero and grows at most lin
       \begin{equation}
         \abs{\phi(h - u) - \phi(h)} < \frac{\eta}{3 \, \lambda(B(0, R + 1))} \qquad \forall h \in \R^n,
       \end{equation}
-      where $0 < \lambda(B(0, R + 1)) < \infty$. Integrating over $B(0, R + 1)$ gives $\norm{\phi(\cdot - u) - \phi}_{L^1} < \eta / 3$ for all $\norm{u} < \delta$. By the triangle inequality and translation invariance of $\lambda$,
+      where $0 < \lambda(B(0, R + 1)) < \infty$ is the Lebesgue measure of $B(0, R + 1)$. Integrating over $B(0, R + 1)$ gives $\norm{\phi(\cdot - u) - \phi}_{L^1} < \eta / 3$ for all $\norm{u} < \delta$. By the triangle inequality and translation invariance of $\lambda$,
       \begin{align}
         \norm{\tilde{g}(\cdot - u) - \tilde{g}}_{L^1}
           &\le \norm{\tilde{g}(\cdot - u) - \phi(\cdot - u)}_{L^1} + \norm{\phi(\cdot - u) - \phi}_{L^1} + \norm{\phi - \tilde{g}}_{L^1} \\
@@ -308,7 +307,7 @@ The following lemma shows that $G_g$ is continuous at zero and grows at most lin
 \subsection{Three-Step Approximation Pipeline}
 \label{sec:gmm-pipeline}
 
-While the three-step truncation, smoothing, and quantization blueprint is a classical strategy for unweighted mixture approximation (see, e.g.,~\cite{nguyen2020}), extending it to the weighted norm $\norm{\cdot}_{\Lw}$ requires accounting for the loss of translation invariance---specifically, the linear growth of the weighted translation modulus (\cref{lem:weighted-translation-continuity}) and its coupling with the truncation radius $R$ during lattice quantization (\cref{lem:lattice-quantization}).
+While the three-step truncation, smoothing, and quantization blueprint is a classical strategy for unweighted mixture approximation (see, e.g.,~\cite{nguyen2020}), extending it to the weighted norm $\norm{\cdot}_{\Lw}$ requires accounting for the loss of translation invariance---specifically, the linear growth of the weighted translation modulus (\cref{lem:weighted-translation-continuity}) and its coupling with the truncation radius $R$ during lattice quantization. The following three technical lemmas carry out these stages in sequence---truncating $f$ to a bounded box (\cref{lem:truncation}), smoothing by Gaussian convolution (\cref{lem:gaussian-smoothing}), and discretizing onto a finite lattice to obtain a \ac{GMM} (\cref{lem:lattice-quantization})---and serve as the main building blocks for the proof of \cref{thm:gmm-density-weighted-L1} in \cref{sec:gmm-proof}.
 
 \begin{lemma}[Truncation to a bounded box]
 \label{lem:truncation}
@@ -373,7 +372,7 @@ While the three-step truncation, smoothing, and quantization blueprint is a clas
       = \int_{\R^n} \psi_\sigma(u) \dd u
       = 1,
   \end{equation}
-  where we used translation invariance of Lebesgue measure and the fact that both $g$ and $\psi_\sigma$ are \acp{PDF}. Hence $g_\sigma$ is a measurable \ac{PDF} (and in fact finite everywhere, since $\psi_\sigma$ is bounded and $g$ integrates to $1$).
+  where we used translation invariance of Lebesgue measure and the fact that both $g$ and $\psi_\sigma$ are \acp{PDF}. Hence $g_\sigma$ is a measurable \ac{PDF} (and in fact finite everywhere, since the Gaussian \ac{PDF} $\psi_\sigma$ is bounded and $g$ integrates to $1$).
 
   To check $g_\sigma \in \Lw(\R^n)$, apply Tonelli's theorem again, substitute $z = h - u$, and use $1 + \norm{z + u} \le (1 + \norm{u})(1 + \norm{z})$:
   \begin{align}
@@ -420,7 +419,7 @@ While the three-step truncation, smoothing, and quantization blueprint is a clas
 
 \begin{lemma}[Lattice quantization of a smoothed compactly supported \ac{PDF}]
 \label{lem:lattice-quantization}
-  Let $\Sigma_0 \in \R^{n \times n}$ be symmetric positive definite, let $R > 0$, let $\sigma > 0$, and let $g : \R^n \to \R$ be a measurable \ac{PDF} supported in $Q_R = [-R, R)^n$. For each integer $N \ge 1$, set $\delta_N := R / N$ and partition $Q_R$ into the $(2N)^n$ disjoint half-open cells
+  Let $\Sigma_0 \in \R^{n \times n}$ be symmetric positive definite, let $R > 0$, let $\sigma > 0$, and let $g : \R^n \to \R$ be a measurable \ac{PDF} supported in $Q_R = [-R, R)^n$ (in particular, $g = f_R$ from \cref{lem:truncation}). For each $N \in \N$, set $\delta_N := R / N$ and partition $Q_R$ into the $(2N)^n$ disjoint half-open cells
   \begin{equation}
     Q_{N, k} := \prod_{i=1}^{n} [k_i \delta_N, \, (k_i + 1) \delta_N), \qquad k \in \{-N, \dots, N - 1\}^n,
   \end{equation}
@@ -454,7 +453,7 @@ While the three-step truncation, smoothing, and quantization blueprint is a clas
     \tilde{g}_{\sigma, N}(h) - g_\sigma(h)
       = \sum_{k \in \mathcal{I}_N} \int_{Q_{N, k}} \bigl(\psi_\sigma(h - h_{N, k}) - \psi_\sigma(h - t)\bigr) g(t) \dd t.
   \end{equation}
-  Note that $g_\sigma(h)$ is finite for every $h \in \R^n$ since $\psi_\sigma$ is bounded and $g$ integrates to $1$, so this difference is well-defined everywhere.
+  Note that $g_\sigma(h)$ is finite for every $h \in \R^n$ since the Gaussian \ac{PDF} $\psi_\sigma$ is bounded and $g$ integrates to $1$, so this difference is well-defined everywhere.
 
   Applying the triangle inequality (for the finite sum and the integral) and Tonelli's theorem, we find
   \begin{align}
@@ -475,14 +474,14 @@ While the three-step truncation, smoothing, and quantization blueprint is a clas
   \begin{equation}
     G_{\psi_\sigma}(u) < \frac{\varepsilon}{1 + \sqrt{n} R} \qquad \text{for all } u \in \R^n \text{ with } \norm{u} < \eta.
   \end{equation}
-  For every integer $N \ge 1$ with $(\sqrt{n} R) / N < \eta$ (i.e., $N > (\sqrt{n} R) / \eta$), every $k \in \mathcal{I}_N$ and every $t \in Q_{N, k}$ satisfy $\norm{h_{N, k} - t} < \eta$, and therefore
+  For every $N \in \N$ with $(\sqrt{n} R) / N < \eta$ (i.e., $N > (\sqrt{n} R) / \eta$), every $k \in \mathcal{I}_N$ and every $t \in Q_{N, k}$ satisfy $\norm{h_{N, k} - t} < \eta$, and therefore
   \begin{align}
     \norm{\tilde{g}_{\sigma, N} - g_\sigma}_{\Lw}
       &\le \sum_{k \in \mathcal{I}_N} \int_{Q_{N, k}} g(t) (1 + \sqrt{n} R) G_{\psi_\sigma}(h_{N, k} - t) \dd t \\
       &< (1 + \sqrt{n} R) \cdot \frac{\varepsilon}{1 + \sqrt{n} R} \sum_{k \in \mathcal{I}_N} \int_{Q_{N, k}} g(t) \dd t
       = \varepsilon \cdot 1 = \varepsilon.
   \end{align}
-  (The strict inequality holds because $\sum_k \int_{Q_{N, k}} g(t) \dd t = 1 > 0$.) Thus $\lim_{N \to \infty} \norm{\tilde{g}_{\sigma, N} - g_\sigma}_{\Lw} = 0$.
+  (The strict inequality holds since $\sum_k \int_{Q_{N, k}} g(t) \dd t = 1 > 0$.) Thus $\lim_{N \to \infty} \norm{\tilde{g}_{\sigma, N} - g_\sigma}_{\Lw} = 0$.
 \end{proof}
 
 \subsection{Proof of the Main Theorem}
@@ -510,7 +509,7 @@ We now prove \cref{thm:gmm-density-weighted-L1} by chaining the three approximat
         \norm{f_{R, \sigma} - f_R}_{\Lw} < \frac{\varepsilon}{3}.
       \end{equation}
 
-    \item Applying \cref{lem:lattice-quantization} to $g = f_R$ with the fixed parameters $R > 0$ and $\sigma > 0$, we have $\lim_{N \to \infty} \norm{\tilde{f}_{R, \sigma, N} - f_{R, \sigma}}_{\Lw} = 0$. Choose and fix an integer $N \ge 1$ large enough that
+    \item Applying \cref{lem:lattice-quantization} to $g = f_R$ with the fixed parameters $R > 0$ and $\sigma > 0$, we have $\lim_{N \to \infty} \norm{\tilde{f}_{R, \sigma, N} - f_{R, \sigma}}_{\Lw} = 0$. Choose and fix $N \in \N$ large enough that
       \begin{equation}
         \norm{\tilde{f}_{R, \sigma, N} - f_{R, \sigma}}_{\Lw} < \frac{\varepsilon}{3}.
       \end{equation}
