@@ -533,7 +533,7 @@ We now prove \cref{thm:gmm-density-weighted-L1} by chaining the three approximat
 \section{Locally Uniform Convergence of the CME}
 \label{sec:loc-unif}
 
-In this section, we prove locally uniform convergence of the \ac{CME} on every closed ball $\overline{B}(0, r) \subseteq \R^m$ in two complementary regimes: under weighted $L^1$ convergence of the prior densities for arbitrary observation matrices $A \in \R^{m \times n}$ (\cref{thm:cme-uniform-balls-R}), and under uniform convergence of measurable prior densities for square invertible $A \in \R^{n \times n}$ with no moment assumptions (\cref{thm:cme-uniform-balls-inv}, recovering the result of~\cite{koller2022}). Both theorems are deduced from a single unified two-term decomposition and convergence criterion established in \cref{sec:unified-decomp}.
+In this section, we prove locally uniform convergence of the \ac{CME} on every closed ball $\overline{B}(0, r) \subseteq \R^m$ in two complementary regimes: (i)~under weighted $L^1$ convergence of the prior densities for arbitrary observation matrices $A \in \R^{m \times n}$ (\cref{thm:cme-uniform-balls-R}); and (ii)~under uniform convergence of the prior densities for square invertible $A \in \R^{n \times n}$ with no moment assumptions (\cref{thm:cme-uniform-balls-inv}, recovering the result of~\cite{koller2022}). Both theorems are deduced from a single unified two-term decomposition and convergence criterion established in \cref{sec:unified-decomp}.
 
 \subsection{Properties of the Noise and Marginal Densities}
 
@@ -565,15 +565,7 @@ We begin by collecting the basic regularity, positivity, and normalization prope
       \end{equation}
       for all $y \in \R^m$ and $h \in \R^n$.
 
-      For the upper bound, note that $S^{-1}$ is positive semidefinite: since $S$ is symmetric and positive definite, for every $u \in \R^m$ we have
-      \begin{equation}
-        u^\top S^{-1} u = \bigl(S (S^{-1} u)\bigr)^\top (S^{-1} u) = (S^{-1} u)^\top S (S^{-1} u) \ge 0.
-      \end{equation}
-      Applying this to $u = y - A h$ gives $-\frac{1}{2} (y - A h)^\top S^{-1} (y - A h) \le 0$, so
-      \begin{equation}
-        \exp\Bigl(-\frac{1}{2} (y - A h)^\top S^{-1} (y - A h)\Bigr) \le 1.
-      \end{equation}
-      Multiplying by $c_0 > 0$ yields $p_n(y, h) \le c_0$.
+      For the upper bound, since $S$ is symmetric positive definite, $S^{-1}$ is also positive definite, so $(y - A h)^\top S^{-1} (y - A h) \ge 0$ and hence $\exp\bigl(-\frac{1}{2} (y - A h)^\top S^{-1} (y - A h)\bigr) \le 1$; multiplying by $c_0 > 0$ yields $p_n(y, h) \le c_0$.
 
     \item Fix $y \in \R^m$. Because $f$ is a measurable \ac{PDF} ($f \ge 0$ and $\int_{\R^n} f(h) \dd h = 1$) and $h \mapsto p_n(y, h)$ is continuous (hence measurable) with $0 < p_n(y, h) \le c_0$ by part~1, the integrand $h \mapsto p_n(y, h) f(h)$ is measurable, nonnegative, and satisfies
       \begin{equation}
@@ -637,7 +629,7 @@ To compare two \acp{CME} $\hat{h}$ and $\tilde{h}$, we first isolate the error a
 \end{lemma}
 
 \begin{proof}
-  Since $h \mapsto p_n(y, h) f(h) h$ and $h \mapsto p_n(y, h) \tilde{f}(h) h$ are integrable on $\R^n$ and $f_y(y), \tilde{f}_y(y) \ne 0$, scaling by $1/f_y(y)$ and $1/\tilde{f}_y(y)$ shows that the integrands defining $\hat{h}(y)$ and $\tilde{h}(y)$ are integrable, and subtracting shows that $h \mapsto p_n(y, h)(\tilde{f}(h) - f(h)) h$ is integrable as well.
+  Since $h \mapsto p_n(y, h) f(h) h$ and $h \mapsto p_n(y, h) \tilde{f}(h) h$ are assumed integrable on $\R^n$ and $f_y(y), \tilde{f}_y(y) \ne 0$, scaling by $1/f_y(y)$ and $1/\tilde{f}_y(y)$ shows that the integrands defining $\hat{h}(y)$ and $\tilde{h}(y)$ are integrable, and subtracting shows that $h \mapsto p_n(y, h)(\tilde{f}(h) - f(h)) h$ is integrable as well.
 
   Subtracting and adding $(p_n(y, h) f(h)) / \tilde{f}_y(y)$ gives, for every $h \in \R^n$,
   \begin{equation}
@@ -724,7 +716,7 @@ The next lemma packages \cref{lem:cme-decomp} into a somewhat technical, abstrac
 \subsection{Weighted \texorpdfstring{$L^1$}{L1} Prior Convergence (Arbitrary \texorpdfstring{$A$}{A})}
 \label{sec:loc-unif-L1w}
 
-We now verify the hypotheses of \cref{lem:unified-balls} under weighted $L^1$ prior convergence for an arbitrary observation matrix $A \in \R^{m \times n}$. This allows us to apply \cref{lem:unified-balls} and obtain locally uniform \ac{CME} convergence in \cref{thm:cme-uniform-balls-R}.
+We now verify the hypotheses of \cref{lem:unified-balls} under weighted $L^1$ prior convergence for an arbitrary observation matrix $A \in \R^{m \times n}$, which will yield locally uniform \ac{CME} convergence in \cref{thm:cme-uniform-balls-R}. We begin with condition~(2) of \cref{lem:unified-balls}.
 
 \begin{lemma}[Uniform convergence of marginal densities]
 \label{lem:fy-uniform-conv}
