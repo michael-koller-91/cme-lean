@@ -1402,7 +1402,7 @@ Recall from \cref{def:proj-clip} that $\clip_R(x)$ leaves vectors inside $\overl
 \begin{proof}
   \begin{enumerate}
     \item If $\norm{x} \le R$, then $\clip_R(x) = x$ and the bound holds trivially. If $\norm{x} > R$, then $\norm{\clip_R(x)} = (R / \norm{x}) \norm{x} = R$.
-    \item If $\norm{x} \le R$, then $\clip_R(x) = x$ and equality holds. Otherwise $\norm{x} > R \ge 0$; set $t := R / \norm{x} \in [0, 1)$, so $t \norm{x} = R$. By the Cauchy--Schwarz inequality and $\norm{v} \le R$, we have $\ip{x}{v} \le \norm{x} \norm{v} \le R \norm{x}$. Expanding the squared norms gives
+    \item If $\norm{x} \le R$, then $\clip_R(x) = x$ and equality holds. Otherwise $\norm{x} > R \ge 0$; set $t := R / \norm{x} \in [0, 1)$, so $\clip_R(x) = t x$ and $t \norm{x} = R$. By the Cauchy--Schwarz inequality and $\norm{v} \le R$, we have $\ip{x}{v} \le \norm{x} \norm{v} \le R \norm{x}$. Expanding the squared norms gives
       \begin{align}
         \norm{x - v}^2 - \norm{t x - v}^2
           &= (1 - t^2) \norm{x}^2 - 2(1 - t) \ip{x}{v} \\
@@ -1411,7 +1411,7 @@ Recall from \cref{def:proj-clip} that $\clip_R(x)$ leaves vectors inside $\overl
           &\ge (1 - t) \bigl(\norm{x}^2 - R \norm{x}\bigr)
           = (1 - t) \norm{x} (\norm{x} - R) \ge 0.
       \end{align}
-      Taking square roots yields $\norm{\clip_R(x) - v} \le \norm{x - v}$.
+      Since $\clip_R(x) = t x$, rearranging and taking square roots yields $\norm{\clip_R(x) - v} \le \norm{x - v}$.
     \item If $R = 0$, then $\clip_0 \equiv 0$ is constant and hence continuous. If $R > 0$, consider the two open sets $\{x \in \R^n : \norm{x} < R\}$ and $\{x \in \R^n : x \ne 0\}$, which cover $\R^n$. On $\{\norm{x} < R\}$, we have $\clip_R(x) = x$, which is continuous. On $\{x \ne 0\}$, we have $\norm{x} > 0$, so $x \mapsto R / \norm{x}$ is continuous; since the pointwise minimum of two continuous functions is continuous, $\clip_R(x) = \min\{1, R / \norm{x}\} x$ is also continuous on $\{x \ne 0\}$. Thus $\clip_R$ is continuous on all of $\R^n$. \qedhere
   \end{enumerate}
 \end{proof}
