@@ -13,7 +13,6 @@
   citecolor=blue!50!black,
   urlcolor=blue!50!black
 ]{hyperref}
-\usepackage[capitalize,noabbrev]{cleveref}
 \usepackage[nolist,nohyperlinks]{acronym}
 
 \allowdisplaybreaks
@@ -97,17 +96,17 @@ provides a clean, unifying bridge between universal \ac{GMM} density approximati
 
 \subsection{Summary of Contributions}
 
-After establishing our notation in \cref{sec:setup}, we develop the theory in five steps:
+After establishing our notation in Section~\ref{sec:setup}, we develop the theory in five steps:
 \begin{itemize}
-  \item \textbf{Universal weighted $L^1$ approximation by \acp{GMM} (\cref{sec:gmm}):} We prove that every measurable \ac{PDF} $f$ on $\R^n$ with finite first moment is the $\Lw$-limit of a sequence of \ac{GMM} \acp{PDF} (\cref{thm:gmm-density-weighted-L1}).
-  \item \textbf{Locally uniform \ac{CME} convergence (\cref{sec:loc-unif}):} Using a single unified two-term decomposition, we prove locally uniform convergence $\hat{h}^{(K)} \to \hat{h}$ on every closed ball $\overline{B}(0, r) \subseteq \R^m$ in two regimes: under weighted $L^1$ prior convergence for arbitrary $A \in \R^{m \times n}$ and finite-first-moment priors (\cref{thm:cme-uniform-balls-R}), and under uniform convergence of measurable priors for square invertible $A \in \R^{n \times n}$ with no moment assumptions (\cref{thm:cme-uniform-balls-inv}, recovering the result of~\cite{koller2022} within the same unified proof).
-  \item \textbf{$L^q$ convergence and asymptotic \ac{MSE} optimality (\cref{sec:lq-mse}):} Under weighted $L^1$ prior convergence and a finite $q$-th prior moment (integer $q \ge 1$), we prove $\E[\norm{\Pi(\hat{h}^{(K)}(Y) - \hat{h}(Y))}^q] \to 0$ for arbitrary $A \in \R^{m \times n}$, where $\Pi$ is the orthogonal projection onto $(\ker A)^\perp$ (\cref{thm:cme-obs-Lpow-R}). As corollaries, we obtain $\E[\norm{A(\hat{h}^{(K)}(Y) - \hat{h}(Y))}^q] \to 0$ for arbitrary $A$ (\cref{cor:cme-obs-Lq}), and full-vector $L^q$ and \ac{MSE} convergence ($\E[\norm{\hat{h}^{(K)}(Y) - H}^2] \to \E[\norm{\hat{h}(Y) - H}^2]$) whenever $A$ is injective (\cref{cor:cme-Lq-injective,cor:cme-mse-injective}).
-  \item \textbf{Full-vector convergence via radial clipping (\cref{sec:clipped}):} For arbitrary $A \in \R^{m \times n}$ and priors supported in $\overline{B}(0, R)$, radially clipping $\hat{h}^{(K)}$ to $\overline{B}(0, R)$ restores full-vector locally uniform, $L^q$, and \ac{MSE} convergence without compact-support assumptions on $f^{(K)}$ (\cref{thm:clipped-cme-main}).
-  \item \textbf{End-to-end \ac{GMM}--\ac{CME} universality (\cref{sec:end-to-end}):} Combining \cref{sec:gmm} with \cref{sec:loc-unif,sec:lq-mse,sec:clipped} yields end-to-end guarantees that closed-form \ac{GMM}-based \acp{CME} achieve all of the above convergence modes (\cref{cor:gmm-cme-general,cor:gmm-cme-clipped}).
+  \item \textbf{Universal weighted $L^1$ approximation by \acp{GMM} (Section~\ref{sec:gmm}):} We prove that every measurable \ac{PDF} $f$ on $\R^n$ with finite first moment is the $\Lw$-limit of a sequence of \ac{GMM} \acp{PDF} (Theorem~\ref{thm:gmm-density-weighted-L1}).
+  \item \textbf{Locally uniform \ac{CME} convergence (Section~\ref{sec:loc-unif}):} Using a single unified two-term decomposition, we prove locally uniform convergence $\hat{h}^{(K)} \to \hat{h}$ on every closed ball $\overline{B}(0, r) \subseteq \R^m$ in two regimes: under weighted $L^1$ prior convergence for arbitrary $A \in \R^{m \times n}$ and finite-first-moment priors (Theorem~\ref{thm:cme-uniform-balls-R}), and under uniform convergence of measurable priors for square invertible $A \in \R^{n \times n}$ with no moment assumptions (Theorem~\ref{thm:cme-uniform-balls-inv}, recovering the result of~\cite{koller2022} within the same unified proof).
+  \item \textbf{$L^q$ convergence and asymptotic \ac{MSE} optimality (Section~\ref{sec:lq-mse}):} Under weighted $L^1$ prior convergence and a finite $q$-th prior moment (integer $q \ge 1$), we prove $\E[\norm{\Pi(\hat{h}^{(K)}(Y) - \hat{h}(Y))}^q] \to 0$ for arbitrary $A \in \R^{m \times n}$, where $\Pi$ is the orthogonal projection onto $(\ker A)^\perp$ (Theorem~\ref{thm:cme-obs-Lpow-R}). As corollaries, we obtain $\E[\norm{A(\hat{h}^{(K)}(Y) - \hat{h}(Y))}^q] \to 0$ for arbitrary $A$ (Corollary~\ref{cor:cme-obs-Lq}), and full-vector $L^q$ and \ac{MSE} convergence ($\E[\norm{\hat{h}^{(K)}(Y) - H}^2] \to \E[\norm{\hat{h}(Y) - H}^2]$) whenever $A$ is injective (Corollaries~\ref{cor:cme-Lq-injective} and~\ref{cor:cme-mse-injective}).
+  \item \textbf{Full-vector convergence via radial clipping (Section~\ref{sec:clipped}):} For arbitrary $A \in \R^{m \times n}$ and priors supported in $\overline{B}(0, R)$, radially clipping $\hat{h}^{(K)}$ to $\overline{B}(0, R)$ restores full-vector locally uniform, $L^q$, and \ac{MSE} convergence without compact-support assumptions on $f^{(K)}$ (Theorem~\ref{thm:clipped-cme-main}).
+  \item \textbf{End-to-end \ac{GMM}--\ac{CME} universality (Section~\ref{sec:end-to-end}):} Combining Section~\ref{sec:gmm} with Sections~\ref{sec:loc-unif}, \ref{sec:lq-mse}, and~\ref{sec:clipped} yields end-to-end guarantees that closed-form \ac{GMM}-based \acp{CME} achieve all of the above convergence modes (Corollaries~\ref{cor:gmm-cme-general} and~\ref{cor:gmm-cme-clipped}).
 \end{itemize}
 
 \noindent
-Standard analytical tools invoked along the way are collected in \cref{app:preliminaries}.
+Standard analytical tools invoked along the way are collected in Appendix~\ref{app:preliminaries}.
 
 % ============================================================================
 \section{Problem Setup and Notation}
@@ -138,7 +137,7 @@ We use $\overline{B}(0, r)$ to localize \ac{CME} convergence and $\overline{B}(0
   and write $g \in \Lw(\R^n)$ if $\norm{g}_{\Lw} < \infty$. In particular, a measurable \ac{PDF} $f$ belongs to $\Lw(\R^n)$ if and only if it has a finite first moment, i.e., $\int_{\R^n} \norm{h} f(h) \dd h < \infty$.
 \end{definition}
 
-The weighted $L^1$ norm is the central metric of this paper: it controls both probability-mass and first-moment discrepancies, bridging \ac{GMM} prior approximation (\cref{sec:gmm}) to \ac{CME} convergence (\cref{sec:loc-unif,sec:lq-mse,sec:clipped}).
+The weighted $L^1$ norm is the central metric of this paper: it controls both probability-mass and first-moment discrepancies, bridging \ac{GMM} prior approximation (Section~\ref{sec:gmm}) to \ac{CME} convergence (Sections~\ref{sec:loc-unif}, \ref{sec:lq-mse}, and~\ref{sec:clipped}).
 
 \begin{definition}[Gaussian densities, mollifiers, and \acp{GMM}]
 \label{def:gmm}
@@ -150,14 +149,14 @@ The weighted $L^1$ norm is the central metric of this paper: it controls both pr
   \begin{equation}
     \psi_\sigma(h) := g_{0, \sigma^2 \Sigma_0}(h) = \sigma^{-n} g_{0, \Sigma_0}(h/\sigma), \qquad h \in \R^n.
   \end{equation}
-  Note that $\psi_\sigma$ is a \ac{PDF} with finite first moment ($\psi_\sigma \in \Lw(\R^n)$, by Fernique's theorem; see \cref{app:preliminaries}), and for any $h_0 \in \R^n$ the shifted mollifier satisfies $\psi_\sigma(h - h_0) = g_{h_0, \sigma^2 \Sigma_0}(h)$. A \emph{\ac{GMM} \ac{PDF}} with common symmetric positive definite covariance $\Sigma \in \R^{n \times n}$ is a function of the form
+  Note that $\psi_\sigma$ is a \ac{PDF} with finite first moment ($\psi_\sigma \in \Lw(\R^n)$, by Fernique's theorem; see Appendix~\ref{app:preliminaries}), and for any $h_0 \in \R^n$ the shifted mollifier satisfies $\psi_\sigma(h - h_0) = g_{h_0, \sigma^2 \Sigma_0}(h)$. A \emph{\ac{GMM} \ac{PDF}} with common symmetric positive definite covariance $\Sigma \in \R^{n \times n}$ is a function of the form
   \begin{equation}
     f_{\mathrm{GMM}}(h) = \sum_{i=1}^{M} w_i \, g_{\mu_i, \Sigma}(h),
   \end{equation}
   where $M \in \N$, $\mu_1, \dots, \mu_M \in \R^n$, $w_i \ge 0$ for all $i$, and $\sum_{i=1}^{M} w_i = 1$.
 \end{definition}
 
-The mollifier $\psi_\sigma$ is used in \cref{sec:gmm} as a smoothing tool to establish the universal approximation property of \acp{GMM}; \acp{GMM} themselves serve as the approximating priors whose induced \acp{CME} (see~\eqref{eq:cme} below) admit closed-form expressions.
+The mollifier $\psi_\sigma$ is used in Section~\ref{sec:gmm} as a smoothing tool to establish the universal approximation property of \acp{GMM}; \acp{GMM} themselves serve as the approximating priors whose induced \acp{CME} (see~\eqref{eq:cme} below) admit closed-form expressions.
 
 \begin{definition}[Linear Gaussian observation model]
 \label{def:obs-model}
@@ -171,7 +170,7 @@ The mollifier $\psi_\sigma$ is used in \cref{sec:gmm} as a smoothing tool to est
   \end{equation}
 \end{definition}
 
-This model covers general underdetermined, overdetermined, and rank-deficient linear inverse problems under additive Gaussian noise, and its likelihood is uniformly bounded and strictly positive ($0 < p_n(y, h) \le c_0$; see part~1 of \cref{lem:fy-properties}) throughout $\R^m \times \R^n$.
+This model covers general underdetermined, overdetermined, and rank-deficient linear inverse problems under additive Gaussian noise, and its likelihood is uniformly bounded and strictly positive ($0 < p_n(y, h) \le c_0$; see part~1 of Lemma~\ref{lem:fy-properties}) throughout $\R^m \times \R^n$.
 
 \begin{definition}[Marginal density and expectations]
 \label{def:marginal-expectations}
@@ -187,10 +186,10 @@ This model covers general underdetermined, overdetermined, and rank-deficient li
   \begin{equation}
     \E[\phi(H, Y)] := \int_{\R^n \times \R^m} \phi(h, y) f(h) p_n(y, h) \dd h \dd y.
   \end{equation}
-  By Tonelli's theorem (see \cref{app:preliminaries}), the marginals of this joint density are $f$ (in $h$) and $f_y$ (in $y$), so $\E[\phi(H, Y)]$ agrees with $\E[\phi(Y)]$ when $\phi$ depends only on $y$, and with $\int_{\R^n} \phi(h) f(h) \dd h$ when $\phi$ depends only on $h$.
+  By Tonelli's theorem (see Appendix~\ref{app:preliminaries}), the marginals of this joint density are $f$ (in $h$) and $f_y$ (in $y$), so $\E[\phi(H, Y)]$ agrees with $\E[\phi(Y)]$ when $\phi$ depends only on $y$, and with $\int_{\R^n} \phi(h) f(h) \dd h$ when $\phi$ depends only on $h$.
 \end{definition}
 
-The marginal density $f_y$ serves both as the normalizing denominator of the \ac{CME} and as the density defining the observation expectation $\E[\phi(Y)]$ used for $L^q$ estimator errors, while the joint expectation defines the \ac{MSE} $\E[\norm{g(Y) - H}^2]$ analyzed in \cref{sec:lq-mse,sec:clipped}.
+The marginal density $f_y$ serves both as the normalizing denominator of the \ac{CME} and as the density defining the observation expectation $\E[\phi(Y)]$ used for $L^q$ estimator errors, while the joint expectation defines the \ac{MSE} $\E[\norm{g(Y) - H}^2]$ analyzed in Sections~\ref{sec:lq-mse} and~\ref{sec:clipped}.
 
 \begin{definition}[Conditional mean estimator]
 \label{def:cme}
@@ -207,11 +206,11 @@ The marginal density $f_y$ serves both as the normalizing denominator of the \ac
   When emphasizing dependence on a generic prior $g$, we write $f_{y, g}$ and $\hat{h}_g$.
 \end{definition}
 
-For priors $f$ with finite second moment, $\hat{h}$ is the \ac{MSE}-optimal estimator of $H$ from $Y$, and the main goal of \cref{sec:loc-unif,sec:lq-mse,sec:clipped,sec:end-to-end} is to determine when $\hat{h}^{(K)}$ (or its clipped counterpart) converges to $\hat{h}$.
+For priors $f$ with finite second moment, $\hat{h}$ is the \ac{MSE}-optimal estimator of $H$ from $Y$, and the main goal of Sections~\ref{sec:loc-unif}, \ref{sec:lq-mse}, \ref{sec:clipped}, and~\ref{sec:end-to-end} is to determine when $\hat{h}^{(K)}$ (or its clipped counterpart) converges to $\hat{h}$.
 
 \begin{definition}[Observable projection and radial clipping]
 \label{def:proj-clip}
-  Let $\Pi : \R^n \to \R^n$ denote the orthogonal projection onto $(\ker A)^\perp \subseteq \R^n$ (in terms of a compact singular value decomposition $A = U \Sigma V^\top$, one has $\Pi = V V^\top = A^+ A$, where $A^+$ is the Moore--Penrose pseudoinverse). Note that $\Pi$ is simply the identity map whenever $A$ is injective (see part~2 of \cref{lem:obs-proj-properties}). For $R \ge 0$, define the \emph{radial clipping} map $\clip_R : \R^n \to \R^n$ by
+  Let $\Pi : \R^n \to \R^n$ denote the orthogonal projection onto $(\ker A)^\perp \subseteq \R^n$ (in terms of a compact singular value decomposition $A = U \Sigma V^\top$, one has $\Pi = V V^\top = A^+ A$, where $A^+$ is the Moore--Penrose pseudoinverse). Note that $\Pi$ is simply the identity map whenever $A$ is injective (see part~2 of Lemma~\ref{lem:obs-proj-properties}). For $R \ge 0$, define the \emph{radial clipping} map $\clip_R : \R^n \to \R^n$ by
   \begin{equation}
     \clip_R(h) :=
     \begin{cases}
@@ -221,7 +220,7 @@ For priors $f$ with finite second moment, $\hat{h}$ is the \ac{MSE}-optimal esti
   \end{equation}
 \end{definition}
 
-Because observations $Y = A H + N$ carry no direct information along $\ker A$, unclipped global $L^q$ convergence is established on the observable subspace $(\ker A)^\perp$ via $\Pi$ (\cref{sec:lq-mse}), whereas $\clip_R$ restores full-vector $L^q$ and \ac{MSE} convergence for arbitrary $A$ whenever the true prior is supported in $\overline{B}(0, R)$ (\cref{sec:clipped}).
+Because observations $Y = A H + N$ carry no direct information along $\ker A$, unclipped global $L^q$ convergence is established on the observable subspace $(\ker A)^\perp$ via $\Pi$ (Section~\ref{sec:lq-mse}), whereas $\clip_R$ restores full-vector $L^q$ and \ac{MSE} convergence for arbitrary $A$ whenever the true prior is supported in $\overline{B}(0, R)$ (Section~\ref{sec:clipped}).
 
 % ============================================================================
 \section{Universal Weighted \texorpdfstring{$L^1$}{L1} Approximation by GMMs}
@@ -237,7 +236,7 @@ This section establishes that \ac{GMM} \acp{PDF} are universal approximators in 
   \end{equation}
 \end{theorem}
 
-We defer the proof of \cref{thm:gmm-density-weighted-L1} to \cref{sec:gmm-proof}, where we assemble it from the weighted translation continuity lemma in \cref{sec:weighted-translation} and the three-step approximation pipeline (truncation, Gaussian smoothing, and lattice quantization) in \cref{sec:gmm-pipeline}.
+We defer the proof of Theorem~\ref{thm:gmm-density-weighted-L1} to Section~\ref{sec:gmm-proof}, where we assemble it from the weighted translation continuity lemma in Section~\ref{sec:weighted-translation} and the three-step approximation pipeline (truncation, Gaussian smoothing, and lattice quantization) in Section~\ref{sec:gmm-pipeline}.
 
 \subsection{Weighted Translation Continuity}
 \label{sec:weighted-translation}
@@ -307,7 +306,7 @@ The following lemma shows that $G_g$ is continuous at zero and grows at most lin
 \subsection{Three-Step Approximation Pipeline}
 \label{sec:gmm-pipeline}
 
-While the three-step truncation, smoothing, and quantization blueprint is a classical strategy for unweighted mixture approximation (see, e.g.,~\cite{nguyen2020}), extending it to the weighted norm $\norm{\cdot}_{\Lw}$ requires accounting for the loss of translation invariance---specifically, the linear growth of the weighted translation modulus (\cref{lem:weighted-translation-continuity}) and its coupling with the truncation radius $R$ during lattice quantization. The following three technical lemmas carry out these stages in sequence---truncating $f$ to a bounded box (\cref{lem:truncation}), smoothing by Gaussian convolution (\cref{lem:gaussian-smoothing}), and discretizing onto a finite lattice to obtain a \ac{GMM} (\cref{lem:lattice-quantization})---and serve as the main building blocks for the proof of \cref{thm:gmm-density-weighted-L1} in \cref{sec:gmm-proof}.
+While the three-step truncation, smoothing, and quantization blueprint is a classical strategy for unweighted mixture approximation (see, e.g.,~\cite{nguyen2020}), extending it to the weighted norm $\norm{\cdot}_{\Lw}$ requires accounting for the loss of translation invariance---specifically, the linear growth of the weighted translation modulus (Lemma~\ref{lem:weighted-translation-continuity}) and its coupling with the truncation radius $R$ during lattice quantization. The following three technical lemmas carry out these stages in sequence---truncating $f$ to a bounded box (Lemma~\ref{lem:truncation}), smoothing by Gaussian convolution (Lemma~\ref{lem:gaussian-smoothing}), and discretizing onto a finite lattice to obtain a \ac{GMM} (Lemma~\ref{lem:lattice-quantization})---and serve as the main building blocks for the proof of Theorem~\ref{thm:gmm-density-weighted-L1} in Section~\ref{sec:gmm-proof}.
 
 \begin{lemma}[Truncation to a bounded box]
 \label{lem:truncation}
@@ -322,7 +321,7 @@ While the three-step truncation, smoothing, and quantization blueprint is a clas
 \end{lemma}
 
 \begin{proof}
-  Since $f$ is a \ac{PDF} with finite first moment, the nonnegative function $h \mapsto (1 + \norm{h}) f(h)$ belongs to $L^1(\R^n)$. Moreover, as $R \to \infty$, the indicators $\ind_{Q_R^c}(h)$ converge pointwise to $0$ (every $h \in \R^n$ lies in $Q_R$ once $R > \max_i \abs{h_i}$) and satisfy $0 \le \ind_{Q_R^c}(h) (1 + \norm{h}) f(h) \le (1 + \norm{h}) f(h)$. By the dominated convergence theorem (\cref{app:preliminaries}),
+  Since $f$ is a \ac{PDF} with finite first moment, the nonnegative function $h \mapsto (1 + \norm{h}) f(h)$ belongs to $L^1(\R^n)$. Moreover, as $R \to \infty$, the indicators $\ind_{Q_R^c}(h)$ converge pointwise to $0$ (every $h \in \R^n$ lies in $Q_R$ once $R > \max_i \abs{h_i}$) and satisfy $0 \le \ind_{Q_R^c}(h) (1 + \norm{h}) f(h) \le (1 + \norm{h}) f(h)$. By the dominated convergence theorem (Appendix~\ref{app:preliminaries}),
   \begin{equation}
     \lim_{R \to \infty} \int_{Q_R^c} (1 + \norm{h}) f(h) \dd h = 0.
   \end{equation}
@@ -354,7 +353,7 @@ While the three-step truncation, smoothing, and quantization blueprint is a clas
 
 \begin{lemma}[Gaussian smoothing]
 \label{lem:gaussian-smoothing}
-  Let $\Sigma_0 \in \R^{n \times n}$ be symmetric positive definite, and let $g : \R^n \to \R$ be a measurable \ac{PDF} with $g \in \Lw(\R^n)$ (in particular, $g = f_R$ from \cref{lem:truncation}). For each $\sigma > 0$, define the Gaussian-smoothed density
+  Let $\Sigma_0 \in \R^{n \times n}$ be symmetric positive definite, and let $g : \R^n \to \R$ be a measurable \ac{PDF} with $g \in \Lw(\R^n)$ (in particular, $g = f_R$ from Lemma~\ref{lem:truncation}). For each $\sigma > 0$, define the Gaussian-smoothed density
   \begin{equation}
     g_\sigma(h) := (\psi_\sigma * g)(h) = \int_{\R^n} \psi_\sigma(u) g(h - u) \dd u.
   \end{equation}
@@ -365,7 +364,7 @@ While the three-step truncation, smoothing, and quantization blueprint is a clas
 \end{lemma}
 
 \begin{proof}
-  Since $\psi_\sigma$ and $g$ are nonnegative and measurable, the map $(h, u) \mapsto \psi_\sigma(u) g(h - u)$ is nonnegative and measurable on $\R^n \times \R^n$. By Tonelli's theorem (\cref{app:preliminaries}), $g_\sigma$ is measurable, nonnegative, and satisfies
+  Since $\psi_\sigma$ and $g$ are nonnegative and measurable, the map $(h, u) \mapsto \psi_\sigma(u) g(h - u)$ is nonnegative and measurable on $\R^n \times \R^n$. By Tonelli's theorem (Appendix~\ref{app:preliminaries}), $g_\sigma$ is measurable, nonnegative, and satisfies
   \begin{equation}
     \int_{\R^n} g_\sigma(h) \dd h
       = \int_{\R^n} \psi_\sigma(u) \biggl(\int_{\R^n} g(h - u) \dd h\biggr) \dd u
@@ -395,7 +394,7 @@ While the three-step truncation, smoothing, and quantization blueprint is a clas
       &= \int_{\R^n} \psi_\sigma(u) G_g(u) \dd u.
   \end{align}
 
-  Fix an arbitrary $\varepsilon > 0$. By part~1 of \cref{lem:weighted-translation-continuity}, there exists $\delta > 0$ such that $G_g(u) < \varepsilon / 2$ for all $u \in \R^n$ with $\norm{u} < \delta$. Splitting the domain into $\{\norm{u} < \delta\}$ and $\{\norm{u} \ge \delta\}$, we obtain
+  Fix an arbitrary $\varepsilon > 0$. By part~1 of Lemma~\ref{lem:weighted-translation-continuity}, there exists $\delta > 0$ such that $G_g(u) < \varepsilon / 2$ for all $u \in \R^n$ with $\norm{u} < \delta$. Splitting the domain into $\{\norm{u} < \delta\}$ and $\{\norm{u} \ge \delta\}$, we obtain
   \begin{equation}
     \norm{g_\sigma - g}_{\Lw}
       \le \int_{\norm{u} < \delta} \psi_\sigma(u) G_g(u) \dd u
@@ -407,7 +406,7 @@ While the three-step truncation, smoothing, and quantization blueprint is a clas
       \le \frac{\varepsilon}{2} \int_{\R^n} \psi_\sigma(u) \dd u
       = \frac{\varepsilon}{2}.
   \end{equation}
-  For the second term, apply part~2 of \cref{lem:weighted-translation-continuity} and substitute $u = \sigma v$ (noting that $\psi_\sigma(\sigma v) \sigma^n = g_{0, \Sigma_0}(v) = \psi_1(v)$). For every $\sigma \in (0, 1]$, this yields
+  For the second term, apply part~2 of Lemma~\ref{lem:weighted-translation-continuity} and substitute $u = \sigma v$ (noting that $\psi_\sigma(\sigma v) \sigma^n = g_{0, \Sigma_0}(v) = \psi_1(v)$). For every $\sigma \in (0, 1]$, this yields
   \begin{align}
     \int_{\norm{u} \ge \delta} \psi_\sigma(u) G_g(u) \dd u
       &\le \norm{g}_{\Lw} \int_{\norm{u} \ge \delta} (2 + \norm{u}) \psi_\sigma(u) \dd u \\
@@ -419,7 +418,7 @@ While the three-step truncation, smoothing, and quantization blueprint is a clas
 
 \begin{lemma}[Lattice quantization of a smoothed compactly supported \ac{PDF}]
 \label{lem:lattice-quantization}
-  Let $\Sigma_0 \in \R^{n \times n}$ be symmetric positive definite, let $R > 0$, let $\sigma > 0$, and let $g : \R^n \to \R$ be a measurable \ac{PDF} vanishing outside $Q_R = [-R, R)^n$ (in particular, $g = f_R$ from \cref{lem:truncation}). For each $N \in \N$, set $\delta_N := R / N$ and partition $Q_R$ into the $(2N)^n$ disjoint half-open cells
+  Let $\Sigma_0 \in \R^{n \times n}$ be symmetric positive definite, let $R > 0$, let $\sigma > 0$, and let $g : \R^n \to \R$ be a measurable \ac{PDF} vanishing outside $Q_R = [-R, R)^n$ (in particular, $g = f_R$ from Lemma~\ref{lem:truncation}). For each $N \in \N$, set $\delta_N := R / N$ and partition $Q_R$ into the $(2N)^n$ disjoint half-open cells
   \begin{equation}
     Q_{N, k} := \prod_{i=1}^{n} [k_i \delta_N, \, (k_i + 1) \delta_N), \qquad k \in \{-N, \dots, N - 1\}^n,
   \end{equation}
@@ -432,7 +431,7 @@ While the three-step truncation, smoothing, and quantization blueprint is a clas
   \begin{equation}
     \lim_{N \to \infty} \norm{\tilde{g}_{\sigma, N} - g_\sigma}_{\Lw} = 0,
   \end{equation}
-  where $g_\sigma = \psi_\sigma * g$ as in \cref{lem:gaussian-smoothing}.
+  where $g_\sigma = \psi_\sigma * g$ as in Lemma~\ref{lem:gaussian-smoothing}.
 \end{lemma}
 
 \begin{proof}
@@ -470,7 +469,7 @@ While the three-step truncation, smoothing, and quantization blueprint is a clas
   \end{align}
   For every $k \in \mathcal{I}_N$ and every $t \in Q_{N, k}$, we have $t \in Q_R = [-R, R)^n$ so $\norm{t} \le \sqrt{n} R$, and $0 \le t_i - (h_{N, k})_i < \delta_N$ for each coordinate $i \in \{1, \dots, n\}$, so $\norm{h_{N, k} - t} \le \sqrt{n} \delta_N = (\sqrt{n} R) / N$.
 
-  Now fix an arbitrary $\varepsilon > 0$. Since $\psi_\sigma \in \Lw(\R^n)$, part~1 of \cref{lem:weighted-translation-continuity} yields $\eta > 0$ such that
+  Now fix an arbitrary $\varepsilon > 0$. Since $\psi_\sigma \in \Lw(\R^n)$, part~1 of Lemma~\ref{lem:weighted-translation-continuity} yields $\eta > 0$ such that
   \begin{equation}
     G_{\psi_\sigma}(u) < \frac{\varepsilon}{1 + \sqrt{n} R} \qquad \text{for all } u \in \R^n \text{ with } \norm{u} < \eta.
   \end{equation}
@@ -487,9 +486,9 @@ While the three-step truncation, smoothing, and quantization blueprint is a clas
 \subsection{Proof of the Main Theorem}
 \label{sec:gmm-proof}
 
-We now prove \cref{thm:gmm-density-weighted-L1} by chaining the three approximation steps from \cref{sec:gmm-pipeline}.
+We now prove Theorem~\ref{thm:gmm-density-weighted-L1} by chaining the three approximation steps from Section~\ref{sec:gmm-pipeline}.
 
-\begin{proof}[Proof of \cref{thm:gmm-density-weighted-L1}]
+\begin{proof}[Proof of Theorem~\ref{thm:gmm-density-weighted-L1}]
   Since $f$ is a \ac{PDF} with finite first moment, we have
   \begin{equation}
     \norm{f}_{\Lw} = \int_{\R^n} f(h) \dd h + \int_{\R^n} \norm{h} f(h) \dd h = 1 + \int_{\R^n} \norm{h} f(h) \dd h < \infty,
@@ -498,24 +497,24 @@ We now prove \cref{thm:gmm-density-weighted-L1} by chaining the three approximat
 
   Fix an arbitrary $\varepsilon > 0$. We construct a \ac{GMM} \ac{PDF} $\tilde{f}$ with common covariance $\sigma^2 \Sigma_0$ (for some $\sigma > 0$) satisfying $\norm{\tilde{f} - f}_{\Lw} < \varepsilon$ in three sequential steps:
   \begin{enumerate}
-    \item By \cref{lem:truncation}, $\lim_{R \to \infty} \norm{f_R - f}_{\Lw} = 0$. Choose and fix $R > 0$ large enough that $\int_{Q_R} f(h) \dd h > 0$ and
+    \item By Lemma~\ref{lem:truncation}, $\lim_{R \to \infty} \norm{f_R - f}_{\Lw} = 0$. Choose and fix $R > 0$ large enough that $\int_{Q_R} f(h) \dd h > 0$ and
       \begin{equation}
         \norm{f_R - f}_{\Lw} < \frac{\varepsilon}{3}.
       \end{equation}
       The truncated density $f_R$ is a measurable \ac{PDF} vanishing outside $Q_R$, and in particular $f_R \in \Lw(\R^n)$.
 
-    \item Applying \cref{lem:gaussian-smoothing} to $g = f_R$, we have $\lim_{\sigma \to 0^+} \norm{f_{R, \sigma} - f_R}_{\Lw} = 0$, where $f_{R, \sigma} := \psi_\sigma * f_R$. Choose and fix $\sigma > 0$ small enough that
+    \item Applying Lemma~\ref{lem:gaussian-smoothing} to $g = f_R$, we have $\lim_{\sigma \to 0^+} \norm{f_{R, \sigma} - f_R}_{\Lw} = 0$, where $f_{R, \sigma} := \psi_\sigma * f_R$. Choose and fix $\sigma > 0$ small enough that
       \begin{equation}
         \norm{f_{R, \sigma} - f_R}_{\Lw} < \frac{\varepsilon}{3}.
       \end{equation}
 
-    \item Applying \cref{lem:lattice-quantization} to $g = f_R$ with the fixed parameters $R > 0$ and $\sigma > 0$, we have $\lim_{N \to \infty} \norm{\tilde{f}_{R, \sigma, N} - f_{R, \sigma}}_{\Lw} = 0$. Choose and fix $N \in \N$ large enough that
+    \item Applying Lemma~\ref{lem:lattice-quantization} to $g = f_R$ with the fixed parameters $R > 0$ and $\sigma > 0$, we have $\lim_{N \to \infty} \norm{\tilde{f}_{R, \sigma, N} - f_{R, \sigma}}_{\Lw} = 0$. Choose and fix $N \in \N$ large enough that
       \begin{equation}
         \norm{\tilde{f}_{R, \sigma, N} - f_{R, \sigma}}_{\Lw} < \frac{\varepsilon}{3}.
       \end{equation}
   \end{enumerate}
 
-  Setting $\tilde{f} := \tilde{f}_{R, \sigma, N}$, we know from \cref{lem:lattice-quantization} that $\tilde{f}$ is a \ac{GMM} \ac{PDF} with common covariance $\sigma^2 \Sigma_0$. By the triangle inequality for $\norm{\cdot}_{\Lw}$,
+  Setting $\tilde{f} := \tilde{f}_{R, \sigma, N}$, we know from Lemma~\ref{lem:lattice-quantization} that $\tilde{f}$ is a \ac{GMM} \ac{PDF} with common covariance $\sigma^2 \Sigma_0$. By the triangle inequality for $\norm{\cdot}_{\Lw}$,
   \begin{align}
     \norm{\tilde{f} - f}_{\Lw}
       &\le \norm{\tilde{f} - f_{R, \sigma}}_{\Lw} + \norm{f_{R, \sigma} - f_R}_{\Lw} + \norm{f_R - f}_{\Lw} \\
@@ -533,7 +532,7 @@ We now prove \cref{thm:gmm-density-weighted-L1} by chaining the three approximat
 \section{Locally Uniform Convergence of the CME}
 \label{sec:loc-unif}
 
-In this section, we prove locally uniform convergence of the \ac{CME} on every closed ball $\overline{B}(0, r) \subseteq \R^m$ in two complementary regimes: (i)~under weighted $L^1$ convergence of the prior densities for arbitrary observation matrices $A \in \R^{m \times n}$ (\cref{thm:cme-uniform-balls-R}); and (ii)~under uniform convergence of the prior densities for square invertible $A \in \R^{n \times n}$ with no moment assumptions (\cref{thm:cme-uniform-balls-inv}, recovering the result of~\cite{koller2022}). Both theorems are deduced from a single unified two-term decomposition and convergence criterion established in \cref{sec:unified-decomp}.
+In this section, we prove locally uniform convergence of the \ac{CME} on every closed ball $\overline{B}(0, r) \subseteq \R^m$ in two complementary regimes: (i)~under weighted $L^1$ convergence of the prior densities for arbitrary observation matrices $A \in \R^{m \times n}$ (Theorem~\ref{thm:cme-uniform-balls-R}); and (ii)~under uniform convergence of the prior densities for square invertible $A \in \R^{n \times n}$ with no moment assumptions (Theorem~\ref{thm:cme-uniform-balls-inv}, recovering the result of~\cite{koller2022}). Both theorems are deduced from a single unified two-term decomposition and convergence criterion established in Section~\ref{sec:unified-decomp}.
 
 \subsection{Properties of the Noise and Marginal Densities}
 
@@ -579,7 +578,7 @@ We begin by collecting the basic regularity, positivity, and normalization prope
       \end{equation}
       contradicting that $f$ is a \ac{PDF}. Therefore $f_y(y) > 0$.
 
-    \item To show that $f_y(y) = \int_{\R^n} p_n(y, h) f(h) \dd h$ is continuous on $\R^m$, we apply continuity under the integral sign (\cref{app:preliminaries}):
+    \item To show that $f_y(y) = \int_{\R^n} p_n(y, h) f(h) \dd h$ is continuous on $\R^m$, we apply continuity under the integral sign (Appendix~\ref{app:preliminaries}):
       \begin{itemize}
         \item For each fixed $y \in \R^m$, the map $h \mapsto p_n(y, h) f(h)$ is measurable.
         \item For each fixed $h \in \R^n$, the Gaussian density $y \mapsto p_n(y, h)$ is continuous on $\R^m$, and hence so is $y \mapsto p_n(y, h) f(h)$.
@@ -593,7 +592,7 @@ We begin by collecting the basic regularity, positivity, and normalization prope
 
     \item Fix $r > 0$. The closed ball $\overline{B}(0, r) \subseteq \R^m$ is nonempty (since $0 \in \overline{B}(0, r)$) and compact. Because $f_y$ is continuous on $\R^m$ by part~3, the extreme value theorem implies that $f_y$ attains its minimum on $\overline{B}(0, r)$ at some point $y_0 \in \overline{B}(0, r)$. Setting $m' := f_y(y_0)$, part~2 yields $m' > 0$, and by minimality $f_y(y) \ge m'$ for all $y \in \overline{B}(0, r)$.
 
-    \item By parts~2 and~3, $f_y$ is strictly positive and continuous (hence measurable) on $\R^m$. Applying Tonelli's theorem (\cref{app:preliminaries}) and the translation substitution $z = y - A h$ gives
+    \item By parts~2 and~3, $f_y$ is strictly positive and continuous (hence measurable) on $\R^m$. Applying Tonelli's theorem (Appendix~\ref{app:preliminaries}) and the translation substitution $z = y - A h$ gives
       \begin{align}
         \int_{\R^m} f_y(y) \dd y
           &= \int_{\R^n} f(h) \biggl(\int_{\R^m} g_{0, S}(y - A h) \dd y\biggr) \dd h \\
@@ -608,7 +607,7 @@ We begin by collecting the basic regularity, positivity, and normalization prope
 \subsection{Unified Two-Term Decomposition and Criterion}
 \label{sec:unified-decomp}
 
-To compare two \acp{CME} $\hat{h}$ and $\tilde{h}$, we first isolate the error arising from the posterior numerator and the error arising from the marginal denominator in a simple two-term identity (\cref{lem:cme-decomp}). Combined with the local lower bound on $f_y$ from \cref{lem:fy-properties}, this yields a general locally uniform convergence criterion (\cref{lem:unified-balls}) that we will instantiate for both convergence regimes in \cref{sec:loc-unif-L1w,sec:loc-unif-unif}.
+To compare two \acp{CME} $\hat{h}$ and $\tilde{h}$, we first isolate the error arising from the posterior numerator and the error arising from the marginal denominator in a simple two-term identity (Lemma~\ref{lem:cme-decomp}). Combined with the local lower bound on $f_y$ from Lemma~\ref{lem:fy-properties}, this yields a general locally uniform convergence criterion (Lemma~\ref{lem:unified-balls}) that we will instantiate for both convergence regimes in Sections~\ref{sec:loc-unif-L1w} and~\ref{sec:loc-unif-unif}.
 
 \begin{lemma}[Two-term decomposition of the \ac{CME} difference]
 \label{lem:cme-decomp}
@@ -650,7 +649,7 @@ To compare two \acp{CME} $\hat{h}$ and $\tilde{h}$, we first isolate the error a
     0 \le \norm{h} \tilde{f}(h)
       \le (1 + \norm{h}) \abs{f(h) - \tilde{f}(h)} + \norm{h} f(h).
   \end{equation}
-  The right-hand side is integrable on $\R^n$, so $\tilde{f}$ also has finite first moment. By part~1 of \cref{lem:fy-properties} ($0 < p_n(y, h) \le c_0$),
+  The right-hand side is integrable on $\R^n$, so $\tilde{f}$ also has finite first moment. By part~1 of Lemma~\ref{lem:fy-properties} ($0 < p_n(y, h) \le c_0$),
   \begin{equation}
     \norm{p_n(y, h) f(h) h} \le c_0 \norm{h} f(h)
     \qquad \text{and} \qquad
@@ -659,11 +658,11 @@ To compare two \acp{CME} $\hat{h}$ and $\tilde{h}$, we first isolate the error a
   so both measurable integrands are integrable on $\R^n$.
 \end{proof}
 
-The next lemma packages \cref{lem:cme-decomp} into a somewhat technical, abstract criterion on $\overline{B}(0, r)$: its hypotheses simply encode uniform control of the denominator error ($\alpha_K$), the numerator error ($\beta_K$), and the true posterior numerator ($J_r$), which we verify directly for each regime in \cref{sec:loc-unif-L1w,sec:loc-unif-unif}.
+The next lemma packages Lemma~\ref{lem:cme-decomp} into a somewhat technical, abstract criterion on $\overline{B}(0, r)$: its hypotheses simply encode uniform control of the denominator error ($\alpha_K$), the numerator error ($\beta_K$), and the true posterior numerator ($J_r$), which we verify directly for each regime in Sections~\ref{sec:loc-unif-L1w} and~\ref{sec:loc-unif-unif}.
 
 \begin{lemma}[Unified locally uniform convergence criterion]
 \label{lem:unified-balls}
-  Let $f : \R^n \to \R$ and $f^{(K)} : \R^n \to \R$ ($K \in \N$) be measurable \acp{PDF}, and fix $r > 0$. By part~4 of \cref{lem:fy-properties}, choose $m' > 0$ such that $f_y(y) \ge m'$ for all $y \in \overline{B}(0, r)$. Suppose there exist a constant $J_r \ge 0$, an index $K_0 \in \N$, and nonnegative sequences $(\alpha_K)_{K \ge K_0}$, $(\beta_K)_{K \ge K_0}$ with $\lim_{K \to \infty} \alpha_K = \lim_{K \to \infty} \beta_K = 0$ such that for all $K \ge K_0$ and all $y \in \overline{B}(0, r)$:
+  Let $f : \R^n \to \R$ and $f^{(K)} : \R^n \to \R$ ($K \in \N$) be measurable \acp{PDF}, and fix $r > 0$. By part~4 of Lemma~\ref{lem:fy-properties}, choose $m' > 0$ such that $f_y(y) \ge m'$ for all $y \in \overline{B}(0, r)$. Suppose there exist a constant $J_r \ge 0$, an index $K_0 \in \N$, and nonnegative sequences $(\alpha_K)_{K \ge K_0}$, $(\beta_K)_{K \ge K_0}$ with $\lim_{K \to \infty} \alpha_K = \lim_{K \to \infty} \beta_K = 0$ such that for all $K \ge K_0$ and all $y \in \overline{B}(0, r)$:
   \begin{enumerate}
     \item the integrands $h \mapsto p_n(y, h) f(h) h$ and $h \mapsto p_n(y, h) f^{(K)}(h) h$ are integrable on $\R^n$;
     \item $\abs{f_y(y) - f_y^{(K)}(y)} \le \alpha_K$;
@@ -686,7 +685,7 @@ The next lemma packages \cref{lem:cme-decomp} into a somewhat technical, abstrac
       \ge m' - \frac{m'}{2}
       = M_1 > 0.
   \end{equation}
-  Using hypothesis~(1), $f_y(y) \ge m' > 0$, and $f_y^{(K)}(y) \ge M_1 > 0$, \cref{lem:cme-decomp} gives
+  Using hypothesis~(1), $f_y(y) \ge m' > 0$, and $f_y^{(K)}(y) \ge M_1 > 0$, Lemma~\ref{lem:cme-decomp} gives
   \begin{equation}
     \hat{h}^{(K)}(y) - \hat{h}(y) = T_1 + T_2,
   \end{equation}
@@ -716,7 +715,7 @@ The next lemma packages \cref{lem:cme-decomp} into a somewhat technical, abstrac
 \subsection{Weighted \texorpdfstring{$L^1$}{L1} Prior Convergence (Arbitrary \texorpdfstring{$A$}{A})}
 \label{sec:loc-unif-L1w}
 
-We now verify the hypotheses of \cref{lem:unified-balls} under weighted $L^1$ prior convergence for an arbitrary observation matrix $A \in \R^{m \times n}$, which will yield locally uniform \ac{CME} convergence in \cref{thm:cme-uniform-balls-R}. We begin with condition~(2) of \cref{lem:unified-balls}.
+We now verify the hypotheses of Lemma~\ref{lem:unified-balls} under weighted $L^1$ prior convergence for an arbitrary observation matrix $A \in \R^{m \times n}$, which will yield locally uniform \ac{CME} convergence in Theorem~\ref{thm:cme-uniform-balls-R}. We begin with condition~(2) of Lemma~\ref{lem:unified-balls}.
 
 \begin{lemma}[Uniform convergence of marginal densities]
 \label{lem:fy-uniform-conv}
@@ -728,9 +727,9 @@ We now verify the hypotheses of \cref{lem:unified-balls} under weighted $L^1$ pr
 \end{lemma}
 
 \begin{proof}
-  Fix $K \in \N$ and $y \in \R^m$. If $\norm{f - f^{(K)}}_{\Lw} = \infty$, the inequality holds trivially. Assume therefore that $\norm{f - f^{(K)}}_{\Lw} < \infty$. Because $f$ and $f^{(K)}$ are measurable \acp{PDF} and $0 < p_n(y, h) \le c_0$ by part~1 of \cref{lem:fy-properties}, the functions $h \mapsto p_n(y, h) f(h)$ and $h \mapsto p_n(y, h) f^{(K)}(h)$ are integrable on $\R^n$ (dominated by $c_0 f$ and $c_0 f^{(K)}$, respectively). Likewise, $h \mapsto \abs{f(h) - f^{(K)}(h)}$ is integrable because $\abs{f(h) - f^{(K)}(h)} \le f(h) + f^{(K)}(h)$, and $h \mapsto (1 + \norm{h}) \abs{f(h) - f^{(K)}(h)}$ is integrable by assumption.
+  Fix $K \in \N$ and $y \in \R^m$. If $\norm{f - f^{(K)}}_{\Lw} = \infty$, the inequality holds trivially. Assume therefore that $\norm{f - f^{(K)}}_{\Lw} < \infty$. Because $f$ and $f^{(K)}$ are measurable \acp{PDF} and $0 < p_n(y, h) \le c_0$ by part~1 of Lemma~\ref{lem:fy-properties}, the functions $h \mapsto p_n(y, h) f(h)$ and $h \mapsto p_n(y, h) f^{(K)}(h)$ are integrable on $\R^n$ (dominated by $c_0 f$ and $c_0 f^{(K)}$, respectively). Likewise, $h \mapsto \abs{f(h) - f^{(K)}(h)}$ is integrable because $\abs{f(h) - f^{(K)}(h)} \le f(h) + f^{(K)}(h)$, and $h \mapsto (1 + \norm{h}) \abs{f(h) - f^{(K)}(h)}$ is integrable by assumption.
 
-  By linearity of the integral, the triangle inequality for integrals, the bound $0 < p_n(y, h) \le c_0$ from \cref{lem:fy-properties}, and $1 \le 1 + \norm{h}$, we obtain
+  By linearity of the integral, the triangle inequality for integrals, the bound $0 < p_n(y, h) \le c_0$ from Lemma~\ref{lem:fy-properties}, and $1 \le 1 + \norm{h}$, we obtain
   \begin{align}
     \abs{f_y(y) - f_y^{(K)}(y)}
       &= \abs[\bigg]{\int_{\R^n} p_n(y, h) (f(h) - f^{(K)}(h)) \dd h} \\
@@ -742,7 +741,7 @@ We now verify the hypotheses of \cref{lem:unified-balls} under weighted $L^1$ pr
   Finally, if $\lim_{K \to \infty} \norm{f - f^{(K)}}_{\Lw} = 0$, then for any $\varepsilon > 0$ choosing $K_0 \in \N$ with $\norm{f - f^{(K)}}_{\Lw} < \varepsilon$ for all $K \ge K_0$ yields $\abs{f_y(y) - f_y^{(K)}(y)} \le c_0 \varepsilon$ for all $K \ge K_0$ and all $y \in \R^m$.
 \end{proof}
 
-\Cref{lem:fy-uniform-conv} verifies condition~(2) of \cref{lem:unified-balls}; the next lemma provides the uniform posterior numerator bound needed for condition~(4).
+Lemma~\ref{lem:fy-uniform-conv} verifies condition~(2) of Lemma~\ref{lem:unified-balls}; the next lemma provides the uniform posterior numerator bound needed for condition~(4).
 
 \begin{lemma}[Uniform posterior moment bound]
 \label{lem:posterior-moment-bound}
@@ -754,7 +753,7 @@ We now verify the hypotheses of \cref{lem:unified-balls} under weighted $L^1$ pr
 \end{lemma}
 
 \begin{proof}
-  Fix $y \in \R^m$. Since $f \ge 0$ and $0 < p_n(y, h) \le c_0$ by part~1 of \cref{lem:fy-properties}, for every $h \in \R^n$ we have
+  Fix $y \in \R^m$. Since $f \ge 0$ and $0 < p_n(y, h) \le c_0$ by part~1 of Lemma~\ref{lem:fy-properties}, for every $h \in \R^n$ we have
   \begin{equation}
     \norm{p_n(y, h) f(h) h}
       = p_n(y, h) f(h) \norm{h}
@@ -768,7 +767,7 @@ We now verify the hypotheses of \cref{lem:unified-balls} under weighted $L^1$ pr
   \end{equation}
 \end{proof}
 
-Combining \cref{lem:fy-uniform-conv} and \cref{lem:posterior-moment-bound} with direct verification of the remaining hypotheses of \cref{lem:unified-balls} yields the first main theorem of this section.
+Combining Lemma~\ref{lem:fy-uniform-conv} and Lemma~\ref{lem:posterior-moment-bound} with direct verification of the remaining hypotheses of Lemma~\ref{lem:unified-balls} yields the first main theorem of this section.
 
 \begin{theorem}[Locally uniform convergence under weighted $L^1$ prior convergence]
 \label{thm:cme-uniform-balls-R}
@@ -783,7 +782,7 @@ Combining \cref{lem:fy-uniform-conv} and \cref{lem:posterior-moment-bound} with 
 \end{theorem}
 
 \begin{proof}
-  Fix $r > 0$. Since $\lim_{K \to \infty} \norm{f - f^{(K)}}_{\Lw} = 0$, choose $K_0 \in \N$ such that $\norm{f - f^{(K)}}_{\Lw} < \infty$ for all $K \ge K_0$. We verify the hypotheses of \cref{lem:unified-balls} with
+  Fix $r > 0$. Since $\lim_{K \to \infty} \norm{f - f^{(K)}}_{\Lw} = 0$, choose $K_0 \in \N$ such that $\norm{f - f^{(K)}}_{\Lw} < \infty$ for all $K \ge K_0$. We verify the hypotheses of Lemma~\ref{lem:unified-balls} with
   \begin{equation}
     \alpha_K := c_0 \norm{f - f^{(K)}}_{\Lw},
     \qquad
@@ -793,27 +792,27 @@ Combining \cref{lem:fy-uniform-conv} and \cref{lem:posterior-moment-bound} with 
   \end{equation}
   for $K \ge K_0$ (clearly $\alpha_K, \beta_K \to 0$ as $K \to \infty$):
   \begin{enumerate}
-    \item Integrability holds by the last sentence of \cref{lem:cme-decomp}, since $f$ has finite first moment and $\norm{f - f^{(K)}}_{\Lw} < \infty$.
-    \item By \cref{lem:fy-uniform-conv}, $\abs{f_y(y) - f_y^{(K)}(y)} \le c_0 \norm{f - f^{(K)}}_{\Lw} = \alpha_K$ for all $y \in \R^m$.
-    \item By the triangle inequality, $0 < p_n(y, h) \le c_0$ (part~1 of \cref{lem:fy-properties}), and $\norm{h} \le 1 + \norm{h}$,
+    \item Integrability holds by the last sentence of Lemma~\ref{lem:cme-decomp}, since $f$ has finite first moment and $\norm{f - f^{(K)}}_{\Lw} < \infty$.
+    \item By Lemma~\ref{lem:fy-uniform-conv}, $\abs{f_y(y) - f_y^{(K)}(y)} \le c_0 \norm{f - f^{(K)}}_{\Lw} = \alpha_K$ for all $y \in \R^m$.
+    \item By the triangle inequality, $0 < p_n(y, h) \le c_0$ (part~1 of Lemma~\ref{lem:fy-properties}), and $\norm{h} \le 1 + \norm{h}$,
       \begin{align}
         \norm[\bigg]{\int_{\R^n} p_n(y, h) (f^{(K)}(h) - f(h)) h \dd h}
           &\le c_0 \int_{\R^n} \norm{h} \abs{f(h) - f^{(K)}(h)} \dd h \\
           &\le c_0 \int_{\R^n} (1 + \norm{h}) \abs{f(h) - f^{(K)}(h)} \dd h
           = \beta_K.
       \end{align}
-    \item By \cref{lem:posterior-moment-bound}, $\norm[\big]{\int_{\R^n} p_n(y, h) f(h) h \dd h} \le J_r$ for all $y \in \R^m$.
+    \item By Lemma~\ref{lem:posterior-moment-bound}, $\norm[\big]{\int_{\R^n} p_n(y, h) f(h) h \dd h} \le J_r$ for all $y \in \R^m$.
   \end{enumerate}
 
-  Applying \cref{lem:unified-balls} yields the claim.
+  Applying Lemma~\ref{lem:unified-balls} yields the claim.
 \end{proof}
 
 \subsection{Uniform Prior Convergence (Square Invertible \texorpdfstring{$A$}{A}, No Moments)}
 \label{sec:loc-unif-unif}
 
-When $m = n$ and $A \in \R^{n \times n}$ is invertible, the Gaussian likelihood $p_n(y, h)$ itself provides integrability and moment control in $h$, allowing us to drop all moment assumptions on the priors and obtain locally uniform \ac{CME} convergence from uniform prior convergence (recovering~\cite{koller2022} via \cref{lem:unified-balls}).
+When $m = n$ and $A \in \R^{n \times n}$ is invertible, the Gaussian likelihood $p_n(y, h)$ itself provides integrability and moment control in $h$, allowing us to drop all moment assumptions on the priors and obtain locally uniform \ac{CME} convergence from uniform prior convergence (recovering~\cite{koller2022} via Lemma~\ref{lem:unified-balls}).
 
-The following lemma collects the three Gaussian bounds needed to verify the hypotheses of \cref{lem:unified-balls} in this regime: part~1 controls the marginal density difference, part~2 bounds the posterior numerator difference under uniform prior convergence, and part~3 ensures integrability and a uniform posterior numerator bound with no moment assumption on $f$.
+The following lemma collects the three Gaussian bounds needed to verify the hypotheses of Lemma~\ref{lem:unified-balls} in this regime: part~1 controls the marginal density difference, part~2 bounds the posterior numerator difference under uniform prior convergence, and part~3 ensures integrability and a uniform posterior numerator bound with no moment assumption on $f$.
 
 \begin{lemma}[Gaussian moment bounds for invertible $A$]
 \label{lem:invertible-bounds}
@@ -848,7 +847,7 @@ The following lemma collects the three Gaussian bounds needed to verify the hypo
           = \frac{1}{\abs{\det A}}.
       \end{equation}
 
-    \item Let $I_G := \int_{\R^n} \norm{z} g_{0, S}(z) \dd z < \infty$ denote the finite first moment of the centered Gaussian \ac{PDF} $g_{0, S}$ (by Fernique's theorem; see \cref{app:preliminaries}). With the same substitution $z = y - A h$, we have $h = A^{-1}(y - z)$ and hence $\norm{h} \le \opnorm{A^{-1}} (\norm{y} + \norm{z})$. For every $y \in \overline{B}(0, r)$,
+    \item Let $I_G := \int_{\R^n} \norm{z} g_{0, S}(z) \dd z < \infty$ denote the finite first moment of the centered Gaussian \ac{PDF} $g_{0, S}$ (by Fernique's theorem; see Appendix~\ref{app:preliminaries}). With the same substitution $z = y - A h$, we have $h = A^{-1}(y - z)$ and hence $\norm{h} \le \opnorm{A^{-1}} (\norm{y} + \norm{z})$. For every $y \in \overline{B}(0, r)$,
       \begin{align}
         \int_{\R^n} \norm{h} p_n(y, h) \dd h
           &= \frac{1}{\abs{\det A}} \int_{\R^n} \norm{A^{-1}(y - z)} g_{0, S}(z) \dd z \\
@@ -862,7 +861,7 @@ The following lemma collects the three Gaussian bounds needed to verify the hypo
           \le c_0 \norm{u} \exp\Bigl(-\frac{\alpha}{2} \norm{u}^2\Bigr)
           \le \frac{c_0}{\sqrt{2\alpha}} =: D_0 \qquad \forall u \in \R^n.
       \end{equation}
-      For any $y \in \overline{B}(0, r)$ and $h \in \R^n$, set $u := y - A h$, so $h = A^{-1}(y - u)$ and $\norm{h} \le \opnorm{A^{-1}} (r + \norm{u})$. Together with $g_{0, S}(u) \le c_0$ (part~1 of \cref{lem:fy-properties}), this yields
+      For any $y \in \overline{B}(0, r)$ and $h \in \R^n$, set $u := y - A h$, so $h = A^{-1}(y - u)$ and $\norm{h} \le \opnorm{A^{-1}} (r + \norm{u})$. Together with $g_{0, S}(u) \le c_0$ (part~1 of Lemma~\ref{lem:fy-properties}), this yields
       \begin{equation}
         \norm{h} p_n(y, h)
           \le \opnorm{A^{-1}} \bigl(r g_{0, S}(u) + \norm{u} g_{0, S}(u)\bigr)
@@ -877,7 +876,7 @@ The following lemma collects the three Gaussian bounds needed to verify the hypo
   \end{enumerate}
 \end{proof}
 
-With \cref{lem:invertible-bounds} in hand, verifying the hypotheses of \cref{lem:unified-balls} immediately yields the second locally uniform convergence theorem.
+With Lemma~\ref{lem:invertible-bounds} in hand, verifying the hypotheses of Lemma~\ref{lem:unified-balls} immediately yields the second locally uniform convergence theorem.
 
 \begin{theorem}[Locally uniform convergence under uniform prior convergence for invertible $A$]
 \label{thm:cme-uniform-balls-inv}
@@ -892,7 +891,7 @@ With \cref{lem:invertible-bounds} in hand, verifying the hypotheses of \cref{lem
 \end{theorem}
 
 \begin{proof}
-  Fix $r > 0$. Since $\varepsilon_K \to 0$, choose $K_0 \in \N$ such that $\varepsilon_K < \infty$ for all $K \ge K_0$. Let $M_r \ge 0$ and $C_r \ge 0$ be the constants from parts~2 and~3 of \cref{lem:invertible-bounds}. We verify the hypotheses of \cref{lem:unified-balls} with
+  Fix $r > 0$. Since $\varepsilon_K \to 0$, choose $K_0 \in \N$ such that $\varepsilon_K < \infty$ for all $K \ge K_0$. Let $M_r \ge 0$ and $C_r \ge 0$ be the constants from parts~2 and~3 of Lemma~\ref{lem:invertible-bounds}. We verify the hypotheses of Lemma~\ref{lem:unified-balls} with
   \begin{equation}
     \alpha_K := \frac{\varepsilon_K}{\abs{\det A}},
     \qquad
@@ -902,35 +901,35 @@ With \cref{lem:invertible-bounds} in hand, verifying the hypotheses of \cref{lem
   \end{equation}
   for $K \ge K_0$ (clearly $\alpha_K, \beta_K \to 0$ as $K \to \infty$):
   \begin{enumerate}
-    \item Integrability of both $h \mapsto p_n(y, h) f(h) h$ and $h \mapsto p_n(y, h) f^{(K)}(h) h$ for all $y \in \overline{B}(0, r)$ follows directly from part~3 of \cref{lem:invertible-bounds}.
-    \item Using $\abs{f(h) - f^{(K)}(h)} \le \varepsilon_K$ and part~1 of \cref{lem:invertible-bounds},
+    \item Integrability of both $h \mapsto p_n(y, h) f(h) h$ and $h \mapsto p_n(y, h) f^{(K)}(h) h$ for all $y \in \overline{B}(0, r)$ follows directly from part~3 of Lemma~\ref{lem:invertible-bounds}.
+    \item Using $\abs{f(h) - f^{(K)}(h)} \le \varepsilon_K$ and part~1 of Lemma~\ref{lem:invertible-bounds},
       \begin{equation}
         \abs{f_y(y) - f_y^{(K)}(y)}
           \le \int_{\R^n} p_n(y, h) \abs{f(h) - f^{(K)}(h)} \dd h
           \le \varepsilon_K \int_{\R^n} p_n(y, h) \dd h
           = \frac{\varepsilon_K}{\abs{\det A}} = \alpha_K.
       \end{equation}
-    \item By the triangle inequality, $\abs{f^{(K)}(h) - f(h)} \le \varepsilon_K$, and part~2 of \cref{lem:invertible-bounds},
+    \item By the triangle inequality, $\abs{f^{(K)}(h) - f(h)} \le \varepsilon_K$, and part~2 of Lemma~\ref{lem:invertible-bounds},
       \begin{equation}
         \norm[\bigg]{\int_{\R^n} p_n(y, h) (f^{(K)}(h) - f(h)) h \dd h}
           \le \varepsilon_K \int_{\R^n} \norm{h} p_n(y, h) \dd h
           \le \varepsilon_K M_r = \beta_K.
       \end{equation}
-    \item By part~3 of \cref{lem:invertible-bounds}, $\norm[\big]{\int_{\R^n} p_n(y, h) f(h) h \dd h} \le C_r = J_r$ for all $y \in \overline{B}(0, r)$.
+    \item By part~3 of Lemma~\ref{lem:invertible-bounds}, $\norm[\big]{\int_{\R^n} p_n(y, h) f(h) h \dd h} \le C_r = J_r$ for all $y \in \overline{B}(0, r)$.
   \end{enumerate}
 
-  Applying \cref{lem:unified-balls} yields the claim.
+  Applying Lemma~\ref{lem:unified-balls} yields the claim.
 \end{proof}
 
 % ============================================================================
 \section{\texorpdfstring{$L^q$}{Lq} Convergence and Asymptotic MSE Optimality}
 \label{sec:lq-mse}
 
-In \cref{sec:loc-unif}, we established locally uniform convergence $\hat{h}^{(K)} \to \hat{h}$ on every closed ball $\overline{B}(0, r) \subseteq \R^m$ under weighted $L^1$ prior convergence (\cref{thm:cme-uniform-balls-R}), which in particular implies pointwise convergence on $\R^m$. To upgrade pointwise convergence to global $L^q$ convergence---and ultimately to asymptotic \ac{MSE} optimality---via the dominated convergence theorem, we need a uniform integrable dominating bound on the estimator error. On the observable subspace $(\ker A)^\perp$, this leads to the following master theorem.
+In Section~\ref{sec:loc-unif}, we established locally uniform convergence $\hat{h}^{(K)} \to \hat{h}$ on every closed ball $\overline{B}(0, r) \subseteq \R^m$ under weighted $L^1$ prior convergence (Theorem~\ref{thm:cme-uniform-balls-R}), which in particular implies pointwise convergence on $\R^m$. To upgrade pointwise convergence to global $L^q$ convergence---and ultimately to asymptotic \ac{MSE} optimality---via the dominated convergence theorem, we need a uniform integrable dominating bound on the estimator error. On the observable subspace $(\ker A)^\perp$, this leads to the following master theorem.
 
 \begin{theorem}[$L^q$ convergence of the projected \ac{CME}]
 \label{thm:cme-obs-Lpow-R}
-  Let $m, n \in \N$, let $S \in \R^{m \times m}$ be symmetric positive definite, let $A \in \R^{m \times n}$ be an arbitrary matrix with observable projection $\Pi : \R^n \to \R^n$ onto $(\ker A)^\perp$ (\cref{def:proj-clip}), and let $q \in \N$. Let $f : \R^n \to \R$ be a measurable \ac{PDF} with finite $q$-th moment ($\int_{\R^n} \norm{h}^q f(h) \dd h < \infty$), and let $(f^{(K)})_{K \in \N}$ be a sequence of measurable \acp{PDF} on $\R^n$ such that
+  Let $m, n \in \N$, let $S \in \R^{m \times m}$ be symmetric positive definite, let $A \in \R^{m \times n}$ be an arbitrary matrix with observable projection $\Pi : \R^n \to \R^n$ onto $(\ker A)^\perp$ (Definition~\ref{def:proj-clip}), and let $q \in \N$. Let $f : \R^n \to \R$ be a measurable \ac{PDF} with finite $q$-th moment ($\int_{\R^n} \norm{h}^q f(h) \dd h < \infty$), and let $(f^{(K)})_{K \in \N}$ be a sequence of measurable \acp{PDF} on $\R^n$ such that
   \begin{equation}
     \lim_{K \to \infty} \norm{f - f^{(K)}}_{\Lw} = 0.
   \end{equation}
@@ -940,7 +939,7 @@ In \cref{sec:loc-unif}, we established locally uniform convergence $\hat{h}^{(K)
   \end{equation}
 \end{theorem}
 
-We defer the proof of \cref{thm:cme-obs-Lpow-R} to \cref{sec:lq-proof-cor}, after establishing the needed properties of the observable projection $\Pi$ and the observation moments in \cref{sec:obs-proj-moments} and the uniform linear growth bound on $\Pi \hat{h}^{(K)}$ in \cref{sec:linear-growth}. In \cref{sec:lq-proof-cor}, we also deduce $L^q$ convergence of predicted observations $A \hat{h}^{(K)}(Y)$ for arbitrary $A$ and full-vector $L^q$ convergence of $\hat{h}^{(K)}(Y)$ itself (without $\Pi$ or $A$) for injective $A$. In \cref{sec:mse-opt} we establish asymptotic \ac{MSE} optimality for injective $A$.
+We defer the proof of Theorem~\ref{thm:cme-obs-Lpow-R} to Section~\ref{sec:lq-proof-cor}, after establishing the needed properties of the observable projection $\Pi$ and the observation moments in Section~\ref{sec:obs-proj-moments} and the uniform linear growth bound on $\Pi \hat{h}^{(K)}$ in Section~\ref{sec:linear-growth}. In Section~\ref{sec:lq-proof-cor}, we also deduce $L^q$ convergence of predicted observations $A \hat{h}^{(K)}(Y)$ for arbitrary $A$ and full-vector $L^q$ convergence of $\hat{h}^{(K)}(Y)$ itself (without $\Pi$ or $A$) for injective $A$. In Section~\ref{sec:mse-opt} we establish asymptotic \ac{MSE} optimality for injective $A$.
 
 \subsection{Observable Projection and Observation Moments}
 \label{sec:obs-proj-moments}
@@ -997,17 +996,17 @@ We first collect the basic geometric properties of the orthogonal projection $\P
 \end{lemma}
 
 \begin{proof}
-  By Fernique's theorem (\cref{app:preliminaries}), the centered Gaussian $q$-th moment
+  By Fernique's theorem (Appendix~\ref{app:preliminaries}), the centered Gaussian $q$-th moment
   \begin{equation}
     M_q := \int_{\R^m} \norm{z}^q g_{0, S}(z) \dd z
   \end{equation}
-  is finite. Applying Tonelli's theorem (\cref{app:preliminaries}) and the translation substitution $z = y - A h$ (so $y = z + A h$) gives
+  is finite. Applying Tonelli's theorem (Appendix~\ref{app:preliminaries}) and the translation substitution $z = y - A h$ (so $y = z + A h$) gives
   \begin{equation}
     \E[\norm{Y}^q]
       = \int_{\R^m} \norm{y}^q f_y(y) \dd y
       = \int_{\R^n} f(h) \biggl(\int_{\R^m} \norm{z + A h}^q g_{0, S}(z) \dd z\biggr) \dd h.
   \end{equation}
-  Using the triangle inequality, the operator-norm bound $\norm{A h} \le \opnorm{A} \norm{h}$, and the elementary power inequality $(a + b)^q \le 2^q (a^q + b^q)$ (\cref{app:preliminaries}), we obtain
+  Using the triangle inequality, the operator-norm bound $\norm{A h} \le \opnorm{A} \norm{h}$, and the elementary power inequality $(a + b)^q \le 2^q (a^q + b^q)$ (Appendix~\ref{app:preliminaries}), we obtain
   \begin{equation}
     \norm{z + A h}^q
       \le (\norm{z} + \opnorm{A} \norm{h})^q
@@ -1025,7 +1024,7 @@ We first collect the basic geometric properties of the orthogonal projection $\P
 \subsection{Uniform Linear Growth of the Projected CME}
 \label{sec:linear-growth}
 
-The key analytical ingredient for applying the dominated convergence theorem in the proof of \cref{thm:cme-obs-Lpow-R} is a linear growth bound $\norm{\Pi \hat{h}_g(y)} \le \kappa \norm{y} + C$ whose constants depend only on $A$, $S$, and a single ball containing a fixed fraction of the prior's mass. Remarkably, this bound requires no moment assumptions on $g$. To obtain such a ball for the true prior $f$, we first note that every \ac{PDF} concentrates at least half of its mass on some closed ball $\overline{B}(0, R)$ (\cref{lem:ball-mass}).
+The key analytical ingredient for applying the dominated convergence theorem in the proof of Theorem~\ref{thm:cme-obs-Lpow-R} is a linear growth bound $\norm{\Pi \hat{h}_g(y)} \le \kappa \norm{y} + C$ whose constants depend only on $A$, $S$, and a single ball containing a fixed fraction of the prior's mass. Remarkably, this bound requires no moment assumptions on $g$. To obtain such a ball for the true prior $f$, we first note that every \ac{PDF} concentrates at least half of its mass on some closed ball $\overline{B}(0, R)$ (Lemma~\ref{lem:ball-mass}).
 
 \begin{lemma}[Concentration of a \ac{PDF} on a closed ball]
 \label{lem:ball-mass}
@@ -1038,7 +1037,7 @@ The key analytical ingredient for applying the dominated convergence theorem in 
 \begin{proof}
   For each $k \in \N$, define $F_k(h) := f(h) \ind_{\overline{B}(0, k)}(h)$. Each $F_k$ is measurable, and since $f \ge 0$, we have $0 \le F_k(h) \le f(h)$ for all $k \in \N$ and all $h \in \R^n$, with $f \in L^1(\R^n)$. Moreover, every $h \in \R^n$ lies in $\overline{B}(0, k)$ once $k \ge \norm{h}$, so $\lim_{k \to \infty} F_k(h) = f(h)$ pointwise on $\R^n$.
 
-  By the dominated convergence theorem (\cref{app:preliminaries}),
+  By the dominated convergence theorem (Appendix~\ref{app:preliminaries}),
   \begin{equation}
     \lim_{k \to \infty} \int_{\overline{B}(0, k)} f(h) \dd h
       = \lim_{k \to \infty} \int_{\R^n} F_k(h) \dd h
@@ -1063,7 +1062,7 @@ Once a fixed ball $\overline{B}(0, R)$ captures at least mass $1/2$ of $f$, ever
 \end{lemma}
 
 \begin{proof}
-  Let $\sigma_{\min} > 0$ be the constant from part~4 of \cref{lem:obs-proj-properties}, so $\sigma_{\min} \norm{\Pi h} \le \norm{A h}$ for all $h \in \R^n$. Since $S^{-1}$ is symmetric and positive definite, its smallest and largest eigenvalues satisfy $0 < \alpha \le \beta$ and
+  Let $\sigma_{\min} > 0$ be the constant from part~4 of Lemma~\ref{lem:obs-proj-properties}, so $\sigma_{\min} \norm{\Pi h} \le \norm{A h}$ for all $h \in \R^n$. Since $S^{-1}$ is symmetric and positive definite, its smallest and largest eigenvalues satisfy $0 < \alpha \le \beta$ and
   \begin{equation}
     \alpha \norm{v}^2 \le v^\top S^{-1} v \le \beta \norm{v}^2 \qquad \forall v \in \R^m.
   \end{equation}
@@ -1113,7 +1112,7 @@ Once a fixed ball $\overline{B}(0, R)$ captures at least mass $1/2$ of $f$, ever
   \begin{equation}
     \norm{y} \le \norm{y} + \opnorm{A} R = \frac{M}{\kappa} < \frac{\norm{\Pi h}}{\kappa} \le \frac{\sigma_{\min}}{4} \norm{\Pi h}.
   \end{equation}
-  By the reverse triangle inequality and part~4 of \cref{lem:obs-proj-properties},
+  By the reverse triangle inequality and part~4 of Lemma~\ref{lem:obs-proj-properties},
   \begin{equation}
     \norm{y - A h} \ge \norm{A h} - \norm{y} \ge \sigma_{\min} \norm{\Pi h} - \frac{\sigma_{\min}}{4} \norm{\Pi h} = \frac{3 \sigma_{\min}}{4} \norm{\Pi h},
   \end{equation}
@@ -1158,7 +1157,7 @@ Once a fixed ball $\overline{B}(0, R)$ captures at least mass $1/2$ of $f$, ever
   \end{align}
 \end{proof}
 
-Once $f$ places mass at least $1/2$ on some ball $\overline{B}(0, R)$ (\cref{lem:ball-mass}), every approximating prior $f^{(K)}$ sufficiently close to $f$ in $\Lw$ still places mass at least $1/4$ on that same ball. Applying \cref{lem:linear-bound-ball} therefore yields a single linear growth bound that holds for $\Pi \hat{h}$ and for $\Pi \hat{h}^{(K)}$ for all sufficiently large $K$.
+Once $f$ places mass at least $1/2$ on some ball $\overline{B}(0, R)$ (Lemma~\ref{lem:ball-mass}), every approximating prior $f^{(K)}$ sufficiently close to $f$ in $\Lw$ still places mass at least $1/4$ on that same ball. Applying Lemma~\ref{lem:linear-bound-ball} therefore yields a single linear growth bound that holds for $\Pi \hat{h}$ and for $\Pi \hat{h}^{(K)}$ for all sufficiently large $K$.
 
 \begin{lemma}[Uniform linear growth bound for the prior sequence]
 \label{lem:linear-bound-seq}
@@ -1178,11 +1177,11 @@ Once $f$ places mass at least $1/2$ on some ball $\overline{B}(0, R)$ (\cref{lem
 \end{lemma}
 
 \begin{proof}
-  By \cref{lem:ball-mass}, there exists $R > 0$ such that
+  By Lemma~\ref{lem:ball-mass}, there exists $R > 0$ such that
   \begin{equation}
     \int_{\overline{B}(0, R)} f(h) \dd h \ge \frac{1}{2}.
   \end{equation}
-  Let $\kappa > 0$ and $C > 0$ be the constants given by \cref{lem:linear-bound-ball} for this radius $R$. Since $1/2 \ge 1/4$, applying \cref{lem:linear-bound-ball} to $g = f$ immediately yields $\norm{\Pi \hat{h}(y)} \le \kappa \norm{y} + C$ for every $y \in \R^m$ where $\hat{h}(y)$ is well-defined.
+  Let $\kappa > 0$ and $C > 0$ be the constants given by Lemma~\ref{lem:linear-bound-ball} for this radius $R$. Since $1/2 \ge 1/4$, applying Lemma~\ref{lem:linear-bound-ball} to $g = f$ immediately yields $\norm{\Pi \hat{h}(y)} \le \kappa \norm{y} + C$ for every $y \in \R^m$ where $\hat{h}(y)$ is well-defined.
 
   Next, because $\lim_{K \to \infty} \norm{f - f^{(K)}}_{\Lw} = 0$, choose $K_0 \in \N$ such that $\norm{f - f^{(K)}}_{\Lw} < 1/4$ for all $K \ge K_0$. For any $K \ge K_0$, using $1 \le 1 + \norm{h}$ we obtain
   \begin{align}
@@ -1199,22 +1198,22 @@ Once $f$ places mass at least $1/2$ on some ball $\overline{B}(0, R)$ (\cref{lem
       \ge \frac{1}{2} - \frac{1}{4}
       = \frac{1}{4}.
   \end{equation}
-  Applying \cref{lem:linear-bound-ball} to $g = f^{(K)}$ yields $\norm{\Pi \hat{h}^{(K)}(y)} \le \kappa \norm{y} + C$ for all $K \ge K_0$ and all $y \in \R^m$ where $\hat{h}^{(K)}(y)$ is well-defined.
+  Applying Lemma~\ref{lem:linear-bound-ball} to $g = f^{(K)}$ yields $\norm{\Pi \hat{h}^{(K)}(y)} \le \kappa \norm{y} + C$ for all $K \ge K_0$ and all $y \in \R^m$ where $\hat{h}^{(K)}(y)$ is well-defined.
 \end{proof}
 
 \subsection{Proof of the Main Theorem and Corollaries}
 \label{sec:lq-proof-cor}
 
-We now prove \cref{thm:cme-obs-Lpow-R} by combining the locally uniform convergence from \cref{thm:cme-uniform-balls-R} with the uniform linear growth bound from \cref{lem:linear-bound-seq} and the observation moment bound from \cref{lem:obs-law-moment}.
+We now prove Theorem~\ref{thm:cme-obs-Lpow-R} by combining the locally uniform convergence from Theorem~\ref{thm:cme-uniform-balls-R} with the uniform linear growth bound from Lemma~\ref{lem:linear-bound-seq} and the observation moment bound from Lemma~\ref{lem:obs-law-moment}.
 
-\begin{proof}[Proof of \cref{thm:cme-obs-Lpow-R}]
+\begin{proof}[Proof of Theorem~\ref{thm:cme-obs-Lpow-R}]
   Since $\lim_{K \to \infty} \norm{f - f^{(K)}}_{\Lw} = 0$, there exists $K_{\mathrm{mom}} \in \N$ such that $\norm{f - f^{(K)}}_{\Lw} < \infty$ for all $K \ge K_{\mathrm{mom}}$. Because $\norm{h} \le 1 + \norm{h}^q$ and $f$ is a \ac{PDF} with finite $q$-th moment, $f$ also has finite first moment; combined with
   \begin{equation}
     \norm{h} f^{(K)}(h) \le (1 + \norm{h}) \abs{f(h) - f^{(K)}(h)} + \norm{h} f(h),
   \end{equation}
-  every $f^{(K)}$ with $K \ge K_{\mathrm{mom}}$ also has finite first moment. Consequently, for all $K \ge K_{\mathrm{mom}}$ and all $y \in \R^m$, both $\hat{h}(y)$ and $\hat{h}^{(K)}(y)$ are well-defined. Moreover, both are continuous (hence measurable) in $y$ by continuity under the integral sign (\cref{app:preliminaries}), since $y \mapsto p_n(y, h) f(h) h$ is dominated by $c_0 \norm{h} f(h) \in L^1(\R^n)$ and $f_y$ is continuous and strictly positive by \cref{lem:fy-properties} (and similarly for $f^{(K)}$).
+  every $f^{(K)}$ with $K \ge K_{\mathrm{mom}}$ also has finite first moment. Consequently, for all $K \ge K_{\mathrm{mom}}$ and all $y \in \R^m$, both $\hat{h}(y)$ and $\hat{h}^{(K)}(y)$ are well-defined. Moreover, both are continuous (hence measurable) in $y$ by continuity under the integral sign (Appendix~\ref{app:preliminaries}), since $y \mapsto p_n(y, h) f(h) h$ is dominated by $c_0 \norm{h} f(h) \in L^1(\R^n)$ and $f_y$ is continuous and strictly positive by Lemma~\ref{lem:fy-properties} (and similarly for $f^{(K)}$).
 
-  By \cref{lem:linear-bound-seq}, there exist $K_0 \in \N$ and constants $\kappa > 0$, $C > 0$ such that
+  By Lemma~\ref{lem:linear-bound-seq}, there exist $K_0 \in \N$ and constants $\kappa > 0$, $C > 0$ such that
   \begin{equation}
     \norm{\Pi \hat{h}(y)} \le \kappa \norm{y} + C
     \qquad \text{and} \qquad
@@ -1227,7 +1226,7 @@ We now prove \cref{thm:cme-obs-Lpow-R} by combining the locally uniform converge
     B(y) := 2^q \bigl((2\kappa)^q \norm{y}^q + (2C)^q\bigr).
   \end{equation}
 
-  We verify the hypotheses of the dominated convergence theorem (\cref{app:preliminaries}) for the sequence $(F_K f_y)_{K \ge K_1}$:
+  We verify the hypotheses of the dominated convergence theorem (Appendix~\ref{app:preliminaries}) for the sequence $(F_K f_y)_{K \ge K_1}$:
   \begin{itemize}
     \item \textbf{Measurability:} For each $K \ge K_1$, the function $y \mapsto F_K(y) f_y(y)$ is continuous, hence measurable, on $\R^m$ (since $\hat{h}^{(K)}$, $\hat{h}$, $\Pi$, and $f_y$ are all continuous).
     \item \textbf{Integrable domination:} For every $K \ge K_1$ and every $y \in \R^m$, linearity of $\Pi$ and the triangle inequality give
@@ -1236,17 +1235,17 @@ We now prove \cref{thm:cme-obs-Lpow-R} by combining the locally uniform converge
           \le \norm{\Pi \hat{h}^{(K)}(y)} + \norm{\Pi \hat{h}(y)}
           \le 2\kappa \norm{y} + 2C.
       \end{equation}
-      Raising both sides to the $q$-th power and applying the elementary power inequality $(a + b)^q \le 2^q (a^q + b^q)$ (\cref{app:preliminaries}) yields
+      Raising both sides to the $q$-th power and applying the elementary power inequality $(a + b)^q \le 2^q (a^q + b^q)$ (Appendix~\ref{app:preliminaries}) yields
       \begin{equation}
         0 \le F_K(y) \le (2\kappa \norm{y} + 2C)^q \le 2^q \bigl((2\kappa)^q \norm{y}^q + (2C)^q\bigr) = B(y),
       \end{equation}
-      and hence $0 \le F_K(y) f_y(y) \le B(y) f_y(y)$. By part~5 of \cref{lem:fy-properties} and \cref{lem:obs-law-moment}, $f_y$ is a \ac{PDF} on $\R^m$ and $\E[\norm{Y}^q] < \infty$, so
+      and hence $0 \le F_K(y) f_y(y) \le B(y) f_y(y)$. By part~5 of Lemma~\ref{lem:fy-properties} and Lemma~\ref{lem:obs-law-moment}, $f_y$ is a \ac{PDF} on $\R^m$ and $\E[\norm{Y}^q] < \infty$, so
       \begin{equation}
         \int_{\R^m} B(y) f_y(y) \dd y
           = \E[B(Y)]
           = 2^q \bigl((2\kappa)^q \E[\norm{Y}^q] + (2C)^q\bigr) < \infty.
       \end{equation}
-    \item \textbf{Pointwise convergence:} Fix any $y \in \R^m$. Applying \cref{thm:cme-uniform-balls-R} on the closed ball $\overline{B}(0, \norm{y} + 1)$ gives $\lim_{K \to \infty} \norm{\hat{h}^{(K)}(y) - \hat{h}(y)} = 0$. By part~3 of \cref{lem:obs-proj-properties} ($\norm{\Pi v} \le \norm{v}$),
+    \item \textbf{Pointwise convergence:} Fix any $y \in \R^m$. Applying Theorem~\ref{thm:cme-uniform-balls-R} on the closed ball $\overline{B}(0, \norm{y} + 1)$ gives $\lim_{K \to \infty} \norm{\hat{h}^{(K)}(y) - \hat{h}(y)} = 0$. By part~3 of Lemma~\ref{lem:obs-proj-properties} ($\norm{\Pi v} \le \norm{v}$),
       \begin{equation}
         0 \le F_K(y) \le \norm{\hat{h}^{(K)}(y) - \hat{h}(y)}^q \to 0 \qquad (K \to \infty),
       \end{equation}
@@ -1261,46 +1260,46 @@ We now prove \cref{thm:cme-obs-Lpow-R} by combining the locally uniform converge
   \end{equation}
 \end{proof}
 
-From \cref{thm:cme-obs-Lpow-R}, we obtain two immediate consequences that highlight the distinction between arbitrary and injective observation matrices $A \in \R^{m \times n}$.
+From Theorem~\ref{thm:cme-obs-Lpow-R}, we obtain two immediate consequences that highlight the distinction between arbitrary and injective observation matrices $A \in \R^{m \times n}$.
 
-First, applying the observation matrix $A$ to the estimates gives the \emph{predicted observations} $A \hat{h}(Y)$ and $A \hat{h}^{(K)}(Y)$. Because $A v = A(\Pi v)$ depends only on the observable component $\Pi v$ (part~1 of \cref{lem:obs-proj-properties}), \cref{thm:cme-obs-Lpow-R} immediately implies their $L^q$ convergence for arbitrary $A$.
+First, applying the observation matrix $A$ to the estimates gives the \emph{predicted observations} $A \hat{h}(Y)$ and $A \hat{h}^{(K)}(Y)$. Because $A v = A(\Pi v)$ depends only on the observable component $\Pi v$ (part~1 of Lemma~\ref{lem:obs-proj-properties}), Theorem~\ref{thm:cme-obs-Lpow-R} immediately implies their $L^q$ convergence for arbitrary $A$.
 
 \begin{corollary}[$L^q$ convergence of predicted observations]
 \label{cor:cme-obs-Lq}
-  Under the assumptions of \cref{thm:cme-obs-Lpow-R} (for an arbitrary matrix $A \in \R^{m \times n}$ and any $q \in \N$),
+  Under the assumptions of Theorem~\ref{thm:cme-obs-Lpow-R} (for an arbitrary matrix $A \in \R^{m \times n}$ and any $q \in \N$),
   \begin{equation}
     \lim_{K \to \infty} \E\bigl[\norm{A(\hat{h}^{(K)}(Y) - \hat{h}(Y))}^q\bigr] = 0.
   \end{equation}
 \end{corollary}
 
 \begin{proof}
-  By part~1 of \cref{lem:obs-proj-properties}, every $v \in \R^n$ satisfies $A v = A(\Pi v)$, and hence
+  By part~1 of Lemma~\ref{lem:obs-proj-properties}, every $v \in \R^n$ satisfies $A v = A(\Pi v)$, and hence
   \begin{equation}
     \norm{A v}^q = \norm{A(\Pi v)}^q \le \opnorm{A}^q \norm{\Pi v}^q.
   \end{equation}
-  For every sufficiently large $K$ (so that $\hat{h}^{(K)}$ is well-defined and continuous and the expectation below is finite, as shown in the proof of \cref{thm:cme-obs-Lpow-R}), applying this inequality to $v = \hat{h}^{(K)}(y) - \hat{h}(y)$ and integrating against $f_y(y) \dd y$ gives
+  For every sufficiently large $K$ (so that $\hat{h}^{(K)}$ is well-defined and continuous and the expectation below is finite, as shown in the proof of Theorem~\ref{thm:cme-obs-Lpow-R}), applying this inequality to $v = \hat{h}^{(K)}(y) - \hat{h}(y)$ and integrating against $f_y(y) \dd y$ gives
   \begin{equation}
     0 \le \E\bigl[\norm{A(\hat{h}^{(K)}(Y) - \hat{h}(Y))}^q\bigr]
       \le \opnorm{A}^q \E\bigl[\norm{\Pi(\hat{h}^{(K)}(Y) - \hat{h}(Y))}^q\bigr].
   \end{equation}
-  By \cref{thm:cme-obs-Lpow-R}, the right-hand side converges to $0$ as $K \to \infty$. The squeeze theorem yields the claim.
+  By Theorem~\ref{thm:cme-obs-Lpow-R}, the right-hand side converges to $0$ as $K \to \infty$. The squeeze theorem yields the claim.
 \end{proof}
 
-When $A$ is injective, $\Pi$ reduces to the identity map (part~2 of \cref{lem:obs-proj-properties}), so $A$ is no longer needed inside the error norm and we obtain full-vector $L^q$ convergence.
+When $A$ is injective, $\Pi$ reduces to the identity map (part~2 of Lemma~\ref{lem:obs-proj-properties}), so $A$ is no longer needed inside the error norm and we obtain full-vector $L^q$ convergence.
 
 \begin{corollary}[Full-vector $L^q$ convergence of the \ac{CME} for injective $A$]
 \label{cor:cme-Lq-injective}
-  Under the assumptions of \cref{thm:cme-obs-Lpow-R} (for any $q \in \N$), if $A \in \R^{m \times n}$ is injective, then
+  Under the assumptions of Theorem~\ref{thm:cme-obs-Lpow-R} (for any $q \in \N$), if $A \in \R^{m \times n}$ is injective, then
   \begin{equation}
     \lim_{K \to \infty} \E\bigl[\norm{\hat{h}^{(K)}(Y) - \hat{h}(Y)}^q\bigr] = 0.
   \end{equation}
 \end{corollary}
 
 \begin{proof}
-  Because $A$ is injective, part~2 of \cref{lem:obs-proj-properties} gives $\Pi v = v$ for every $v \in \R^n$. Substituting $\Pi = I$ directly into \cref{thm:cme-obs-Lpow-R} yields the claim.
+  Because $A$ is injective, part~2 of Lemma~\ref{lem:obs-proj-properties} gives $\Pi v = v$ for every $v \in \R^n$. Substituting $\Pi = I$ directly into Theorem~\ref{thm:cme-obs-Lpow-R} yields the claim.
 \end{proof}
 
-In practice, the most important instances of \cref{thm:cme-obs-Lpow-R,cor:cme-obs-Lq,cor:cme-Lq-injective} are $q = 1$ ($L^1$ convergence, requiring only a finite first moment of $f$) and $q = 2$ ($L^2$ convergence, which we use next in \cref{sec:mse-opt} to establish asymptotic \ac{MSE} optimality).
+In practice, the most important instances of Theorem~\ref{thm:cme-obs-Lpow-R} and Corollaries~\ref{cor:cme-obs-Lq} and~\ref{cor:cme-Lq-injective} are $q = 1$ ($L^1$ convergence, requiring only a finite first moment of $f$) and $q = 2$ ($L^2$ convergence, which we use next in Section~\ref{sec:mse-opt} to establish asymptotic \ac{MSE} optimality).
 
 \subsection{Asymptotic MSE Optimality}
 \label{sec:mse-opt}
@@ -1319,30 +1318,30 @@ To convert $L^2$ convergence of the estimator into convergence of the mean squar
   This is the standard orthogonal projection (Pythagorean) property of conditional expectation in $L^2$ (see, e.g.,~\cite{durrett2019}): since $\hat{h}(Y) = \E[H \mid Y]$ is the $L^2$-orthogonal projection of $H$ onto the subspace of square-integrable $Y$-measurable estimators, we have $\E[\norm{\hat{h}(Y)}^2] \le \E[\norm{H}^2] < \infty$ and $\E[\ip{g(Y) - \hat{h}(Y)}{H - \hat{h}(Y)}] = 0$, from which the identity follows immediately.
 \end{proof}
 
-Combining \cref{lem:excess-mse} with the full-vector $L^2$ convergence from \cref{cor:cme-Lq-injective} immediately shows that the approximating estimators $\hat{h}^{(K)}$ achieve the optimal \ac{MSE} in the limit.
+Combining Lemma~\ref{lem:excess-mse} with the full-vector $L^2$ convergence from Corollary~\ref{cor:cme-Lq-injective} immediately shows that the approximating estimators $\hat{h}^{(K)}$ achieve the optimal \ac{MSE} in the limit.
 
 \begin{corollary}[Asymptotic \ac{MSE} optimality for injective $A$]
 \label{cor:cme-mse-injective}
-  Under the assumptions of \cref{thm:cme-obs-Lpow-R} with $q = 2$, if $A$ is injective, then
+  Under the assumptions of Theorem~\ref{thm:cme-obs-Lpow-R} with $q = 2$, if $A$ is injective, then
   \begin{equation}
     \lim_{K \to \infty} \E\bigl[\norm{\hat{h}^{(K)}(Y) - H}^2\bigr] = \E\bigl[\norm{\hat{h}(Y) - H}^2\bigr].
   \end{equation}
 \end{corollary}
 
 \begin{proof}
-  As shown in the proof of \cref{thm:cme-obs-Lpow-R}, there exist $K_1 \in \N$ and constants $\kappa > 0$, $C > 0$ such that for all $K \ge K_1$, the estimator $\hat{h}^{(K)}$ is well-defined and continuous (hence measurable) on $\R^m$ and satisfies the linear growth bound
+  As shown in the proof of Theorem~\ref{thm:cme-obs-Lpow-R}, there exist $K_1 \in \N$ and constants $\kappa > 0$, $C > 0$ such that for all $K \ge K_1$, the estimator $\hat{h}^{(K)}$ is well-defined and continuous (hence measurable) on $\R^m$ and satisfies the linear growth bound
   \begin{equation}
     \norm{\hat{h}^{(K)}(y)} = \norm{\Pi \hat{h}^{(K)}(y)} \le \kappa \norm{y} + C \qquad \forall y \in \R^m,
   \end{equation}
-  where the equality uses part~2 of \cref{lem:obs-proj-properties} (since $A$ is injective). Squaring and using $(a + b)^2 \le 2(a^2 + b^2)$ together with \cref{lem:obs-law-moment} gives
+  where the equality uses part~2 of Lemma~\ref{lem:obs-proj-properties} (since $A$ is injective). Squaring and using $(a + b)^2 \le 2(a^2 + b^2)$ together with Lemma~\ref{lem:obs-law-moment} gives
   \begin{equation}
     \E\bigl[\norm{\hat{h}^{(K)}(Y)}^2\bigr] \le 2\kappa^2 \E[\norm{Y}^2] + 2C^2 < \infty \qquad \forall K \ge K_1.
   \end{equation}
-  Therefore \cref{lem:excess-mse} applies with $g = \hat{h}^{(K)}$ for every $K \ge K_1$, yielding
+  Therefore Lemma~\ref{lem:excess-mse} applies with $g = \hat{h}^{(K)}$ for every $K \ge K_1$, yielding
   \begin{equation}
     \E\bigl[\norm{\hat{h}^{(K)}(Y) - H}^2\bigr] - \E\bigl[\norm{\hat{h}(Y) - H}^2\bigr] = \E\bigl[\norm{\hat{h}^{(K)}(Y) - \hat{h}(Y)}^2\bigr].
   \end{equation}
-  By \cref{cor:cme-Lq-injective} with $q = 2$, the right-hand side converges to $0$ as $K \to \infty$. Hence
+  By Corollary~\ref{cor:cme-Lq-injective} with $q = 2$, the right-hand side converges to $0$ as $K \to \infty$. Hence
   \begin{equation}
     \lim_{K \to \infty} \E\bigl[\norm{\hat{h}^{(K)}(Y) - H}^2\bigr] = \E\bigl[\norm{\hat{h}(Y) - H}^2\bigr]. \qedhere
   \end{equation}
@@ -1352,9 +1351,9 @@ Combining \cref{lem:excess-mse} with the full-vector $L^2$ convergence from \cre
 \section{Full-Vector Convergence for Arbitrary \texorpdfstring{$A$}{A} via Radial Clipping}
 \label{sec:clipped}
 
-In \cref{sec:lq-mse}, we showed that for an arbitrary observation matrix $A \in \R^{m \times n}$, weighted $L^1$ prior convergence yields $L^q$ convergence on the observable subspace $(\ker A)^\perp$, while full-vector $L^q$ convergence and asymptotic \ac{MSE} optimality require $A$ to be injective. When $\ker A \ne \{0\}$, full-vector $L^q$ and \ac{MSE} convergence fail in general because the unobservable component of $\hat{h}^{(K)}(y)$ is not controlled uniformly in $y$.
+In Section~\ref{sec:lq-mse}, we showed that for an arbitrary observation matrix $A \in \R^{m \times n}$, weighted $L^1$ prior convergence yields $L^q$ convergence on the observable subspace $(\ker A)^\perp$, while full-vector $L^q$ convergence and asymptotic \ac{MSE} optimality require $A$ to be injective. When $\ker A \ne \{0\}$, full-vector $L^q$ and \ac{MSE} convergence fail in general because the unobservable component of $\hat{h}^{(K)}(y)$ is not controlled uniformly in $y$.
 
-However, when the true prior $f$ is supported in a closed ball $\overline{B}(0, R)$ ($R > 0$), applying the radial clipping map $\clip_R : \R^n \to \R^n$ from \cref{def:proj-clip} to the approximating estimators restores all full-vector convergence guarantees for \emph{arbitrary} rectangular matrices $A \in \R^{m \times n}$---without imposing any compact-support or moment assumptions on the approximating priors $f^{(K)}$ (in particular, $f^{(K)}$ may be \ac{GMM} \acp{PDF}, which are strictly positive everywhere on $\R^n$). This is summarized in the following theorem.
+However, when the true prior $f$ is supported in a closed ball $\overline{B}(0, R)$ ($R > 0$), applying the radial clipping map $\clip_R : \R^n \to \R^n$ from Definition~\ref{def:proj-clip} to the approximating estimators restores all full-vector convergence guarantees for \emph{arbitrary} rectangular matrices $A \in \R^{m \times n}$---without imposing any compact-support or moment assumptions on the approximating priors $f^{(K)}$ (in particular, $f^{(K)}$ may be \ac{GMM} \acp{PDF}, which are strictly positive everywhere on $\R^n$). This is summarized in the following theorem.
 
 \begin{theorem}[Full-vector convergence of the radially clipped \ac{CME}]
 \label{thm:clipped-cme-main}
@@ -1379,12 +1378,12 @@ However, when the true prior $f$ is supported in a closed ball $\overline{B}(0, 
   \end{enumerate}
 \end{theorem}
 
-We defer the proof of \cref{thm:clipped-cme-main} to \cref{sec:clipped-proof}, after establishing the basic geometric properties of $\clip_R$ and the resulting uniform bound on the true \ac{CME} $\hat{h}$ in \cref{sec:clipped-lemmas}.
+We defer the proof of Theorem~\ref{thm:clipped-cme-main} to Section~\ref{sec:clipped-proof}, after establishing the basic geometric properties of $\clip_R$ and the resulting uniform bound on the true \ac{CME} $\hat{h}$ in Section~\ref{sec:clipped-lemmas}.
 
 \subsection{Properties of Radial Clipping and Bounded-Support Priors}
 \label{sec:clipped-lemmas}
 
-Recall from \cref{def:proj-clip} that $\clip_R(x)$ leaves vectors inside $\overline{B}(0, R)$ unchanged and rescales vectors outside $\overline{B}(0, R)$ radially onto the sphere of radius $R$. The next lemma records the three properties of $\clip_R$ needed in our proof: uniform boundedness by $R$, non-expansiveness toward any point in $\overline{B}(0, R)$, and continuity.
+Recall from Definition~\ref{def:proj-clip} that $\clip_R(x)$ leaves vectors inside $\overline{B}(0, R)$ unchanged and rescales vectors outside $\overline{B}(0, R)$ radially onto the sphere of radius $R$. The next lemma records the three properties of $\clip_R$ needed in our proof: uniform boundedness by $R$, non-expansiveness toward any point in $\overline{B}(0, R)$, and continuity.
 
 \begin{lemma}[Properties of radial clipping]
 \label{lem:ball-clip-properties}
@@ -1416,7 +1415,7 @@ Recall from \cref{def:proj-clip} that $\clip_R(x)$ leaves vectors inside $\overl
   \end{enumerate}
 \end{proof}
 
-To apply part~2 of \cref{lem:ball-clip-properties} with $v = \hat{h}(y)$, we next verify that any prior supported in $\overline{B}(0, R)$ has finite moments of all orders and induces a \ac{CME} that stays inside $\overline{B}(0, R)$ for every observation $y \in \R^m$.
+To apply part~2 of Lemma~\ref{lem:ball-clip-properties} with $v = \hat{h}(y)$, we next verify that any prior supported in $\overline{B}(0, R)$ has finite moments of all orders and induces a \ac{CME} that stays inside $\overline{B}(0, R)$ for every observation $y \in \R^m$.
 
 \begin{lemma}[Moments and \ac{CME} bound for bounded-support priors]
 \label{lem:bounded-support-cme}
@@ -1430,7 +1429,7 @@ To apply part~2 of \cref{lem:ball-clip-properties} with $v = \hat{h}(y)$, we nex
 \begin{proof}
   \begin{enumerate}
     \item Since $f \ge 0$ vanishes outside $\overline{B}(0, R)$, we have $0 \le \norm{h}^q f(h) \le R^q f(h)$ for all $h \in \R^n$. As $f$ is a \ac{PDF}, $\int_{\R^n} \norm{h}^q f(h) \dd h \le R^q < \infty$.
-    \item Fix $y \in \R^m$. By part~2 of \cref{lem:fy-properties}, $f_y(y) > 0$. Writing $w_y(h) := p_n(y, h) f(h) / f_y(y)$ for the posterior \ac{PDF} (so $w_y \ge 0$, $\int_{\R^n} w_y(h) \dd h = 1$, and $w_y(h) = 0$ whenever $\norm{h} > R$), the triangle inequality for integrals gives
+    \item Fix $y \in \R^m$. By part~2 of Lemma~\ref{lem:fy-properties}, $f_y(y) > 0$. Writing $w_y(h) := p_n(y, h) f(h) / f_y(y)$ for the posterior \ac{PDF} (so $w_y \ge 0$, $\int_{\R^n} w_y(h) \dd h = 1$, and $w_y(h) = 0$ whenever $\norm{h} > R$), the triangle inequality for integrals gives
       \begin{equation}
         \norm{\hat{h}(y)}
           \le \int_{\R^n} w_y(h) \norm{h} \dd h
@@ -1443,19 +1442,19 @@ To apply part~2 of \cref{lem:ball-clip-properties} with $v = \hat{h}(y)$, we nex
 \subsection{Proof of the Main Theorem}
 \label{sec:clipped-proof}
 
-We now combine \cref{lem:ball-clip-properties,lem:bounded-support-cme} with \cref{thm:cme-uniform-balls-R}, the dominated convergence theorem, and \cref{lem:excess-mse} to prove \cref{thm:clipped-cme-main}.
+We now combine Lemmas~\ref{lem:ball-clip-properties} and~\ref{lem:bounded-support-cme} with Theorem~\ref{thm:cme-uniform-balls-R}, the dominated convergence theorem, and Lemma~\ref{lem:excess-mse} to prove Theorem~\ref{thm:clipped-cme-main}.
 
-\begin{proof}[Proof of \cref{thm:clipped-cme-main}]
-  By part~1 of \cref{lem:bounded-support-cme}, $f$ has finite moments of all orders (in particular, finite first and second moments), and by part~2 of \cref{lem:bounded-support-cme}, $\norm{\hat{h}(y)} \le R$ for every $y \in \R^m$.
+\begin{proof}[Proof of Theorem~\ref{thm:clipped-cme-main}]
+  By part~1 of Lemma~\ref{lem:bounded-support-cme}, $f$ has finite moments of all orders (in particular, finite first and second moments), and by part~2 of Lemma~\ref{lem:bounded-support-cme}, $\norm{\hat{h}(y)} \le R$ for every $y \in \R^m$.
 
-  As in the proof of \cref{thm:cme-obs-Lpow-R}, since $\lim_{K \to \infty} \norm{f - f^{(K)}}_{\Lw} = 0$ and $f$ has finite first moment, there exists $K_{\mathrm{mom}} \in \N$ such that every $f^{(K)}$ with $K \ge K_{\mathrm{mom}}$ has finite first moment; consequently, for all $K \ge K_{\mathrm{mom}}$, both $\hat{h}$ and $\hat{h}^{(K)}$ are well-defined and continuous on $\R^m$.
+  As in the proof of Theorem~\ref{thm:cme-obs-Lpow-R}, since $\lim_{K \to \infty} \norm{f - f^{(K)}}_{\Lw} = 0$ and $f$ has finite first moment, there exists $K_{\mathrm{mom}} \in \N$ such that every $f^{(K)}$ with $K \ge K_{\mathrm{mom}}$ has finite first moment; consequently, for all $K \ge K_{\mathrm{mom}}$, both $\hat{h}$ and $\hat{h}^{(K)}$ are well-defined and continuous on $\R^m$.
 
   \begin{enumerate}
-    \item \textbf{Locally uniform convergence:} Fix any $r > 0$. Since $\norm{\hat{h}(y)} \le R$ for all $y \in \R^m$, part~2 of \cref{lem:ball-clip-properties} gives, for every $K \ge K_{\mathrm{mom}}$ and every $y \in \R^m$,
+    \item \textbf{Locally uniform convergence:} Fix any $r > 0$. Since $\norm{\hat{h}(y)} \le R$ for all $y \in \R^m$, part~2 of Lemma~\ref{lem:ball-clip-properties} gives, for every $K \ge K_{\mathrm{mom}}$ and every $y \in \R^m$,
       \begin{equation}
         \norm{\clip_R(\hat{h}^{(K)}(y)) - \hat{h}(y)} \le \norm{\hat{h}^{(K)}(y) - \hat{h}(y)}.
       \end{equation}
-      Taking the supremum over $y \in \overline{B}(0, r)$ and applying \cref{thm:cme-uniform-balls-R} yields
+      Taking the supremum over $y \in \overline{B}(0, r)$ and applying Theorem~\ref{thm:cme-uniform-balls-R} yields
       \begin{equation}
         \lim_{K \to \infty} \sup_{y \in \overline{B}(0, r)} \norm{\clip_R(\hat{h}^{(K)}(y)) - \hat{h}(y)} = 0.
       \end{equation}
@@ -1464,20 +1463,20 @@ We now combine \cref{lem:ball-clip-properties,lem:bounded-support-cme} with \cre
       \begin{equation}
         G_K(y) := \norm{\clip_R(\hat{h}^{(K)}(y)) - \hat{h}(y)}^q.
       \end{equation}
-      Since $\clip_R$ is continuous (part~3 of \cref{lem:ball-clip-properties}) and $\hat{h}^{(K)}$, $\hat{h}$, and $f_y$ are continuous (by \cref{lem:fy-properties}), each function $y \mapsto G_K(y) f_y(y)$ is continuous, hence measurable, on $\R^m$. By part~1 of \cref{lem:ball-clip-properties} and part~2 of \cref{lem:bounded-support-cme}, every $y \in \R^m$ satisfies
+      Since $\clip_R$ is continuous (part~3 of Lemma~\ref{lem:ball-clip-properties}) and $\hat{h}^{(K)}$, $\hat{h}$, and $f_y$ are continuous (by Lemma~\ref{lem:fy-properties}), each function $y \mapsto G_K(y) f_y(y)$ is continuous, hence measurable, on $\R^m$. By part~1 of Lemma~\ref{lem:ball-clip-properties} and part~2 of Lemma~\ref{lem:bounded-support-cme}, every $y \in \R^m$ satisfies
       \begin{equation}
         0 \le \norm{\clip_R(\hat{h}^{(K)}(y)) - \hat{h}(y)}
           \le \norm{\clip_R(\hat{h}^{(K)}(y))} + \norm{\hat{h}(y)}
           \le 2 R,
       \end{equation}
-      and hence $0 \le G_K(y) f_y(y) \le (2 R)^q f_y(y)$. Because $f_y$ is a \ac{PDF} on $\R^m$ (part~5 of \cref{lem:fy-properties}), the dominating function $(2 R)^q f_y$ is integrable on $\R^m$. Moreover, for every fixed $y \in \R^m$, part~1 applied on the closed ball $\overline{B}(0, \norm{y} + 1)$ implies $\lim_{K \to \infty} G_K(y) f_y(y) = 0$. The dominated convergence theorem (\cref{app:preliminaries}) therefore yields
+      and hence $0 \le G_K(y) f_y(y) \le (2 R)^q f_y(y)$. Because $f_y$ is a \ac{PDF} on $\R^m$ (part~5 of Lemma~\ref{lem:fy-properties}), the dominating function $(2 R)^q f_y$ is integrable on $\R^m$. Moreover, for every fixed $y \in \R^m$, part~1 applied on the closed ball $\overline{B}(0, \norm{y} + 1)$ implies $\lim_{K \to \infty} G_K(y) f_y(y) = 0$. The dominated convergence theorem (Appendix~\ref{app:preliminaries}) therefore yields
       \begin{equation}
         \lim_{K \to \infty} \E\bigl[\norm{\clip_R(\hat{h}^{(K)}(Y)) - \hat{h}(Y)}^q\bigr]
           = \lim_{K \to \infty} \int_{\R^m} G_K(y) f_y(y) \dd y
           = 0.
       \end{equation}
 
-    \item \textbf{Asymptotic \ac{MSE} optimality:} For every $K \ge K_{\mathrm{mom}}$, the clipped estimator $g_K := \clip_R \circ \hat{h}^{(K)}$ is continuous (hence measurable) on $\R^m$ and satisfies $\norm{g_K(y)} \le R$ for all $y \in \R^m$ by part~1 of \cref{lem:ball-clip-properties}; thus $\E[\norm{g_K(Y)}^2] \le R^2 < \infty$. Applying \cref{lem:excess-mse} to $g_K$ gives
+    \item \textbf{Asymptotic \ac{MSE} optimality:} For every $K \ge K_{\mathrm{mom}}$, the clipped estimator $g_K := \clip_R \circ \hat{h}^{(K)}$ is continuous (hence measurable) on $\R^m$ and satisfies $\norm{g_K(y)} \le R$ for all $y \in \R^m$ by part~1 of Lemma~\ref{lem:ball-clip-properties}; thus $\E[\norm{g_K(Y)}^2] \le R^2 < \infty$. Applying Lemma~\ref{lem:excess-mse} to $g_K$ gives
       \begin{equation}
         \E\bigl[\norm{\clip_R(\hat{h}^{(K)}(Y)) - H}^2\bigr] - \E\bigl[\norm{\hat{h}(Y) - H}^2\bigr]
           = \E\bigl[\norm{\clip_R(\hat{h}^{(K)}(Y)) - \hat{h}(Y)}^2\bigr].
@@ -1490,7 +1489,7 @@ We now combine \cref{lem:ball-clip-properties,lem:bounded-support-cme} with \cre
 \section{End-to-End GMM--CME Universality Corollaries}
 \label{sec:end-to-end}
 
-We now bring together the universal \ac{GMM} approximation theorem of \cref{sec:gmm} and the \ac{CME} convergence results of \cref{sec:loc-unif,sec:lq-mse,sec:clipped}. Because \cref{thm:gmm-density-weighted-L1} produces a single sequence of \ac{GMM} \acp{PDF} $(f^{(K)})_{K \in \N}$ converging to $f$ in $\Lw(\R^n)$, the corresponding closed-form \ac{GMM} \acp{CME} $\hat{h}^{(K)}$ simultaneously inherit all convergence guarantees established in \cref{sec:loc-unif,sec:lq-mse,sec:clipped}.
+We now bring together the universal \ac{GMM} approximation theorem of Section~\ref{sec:gmm} and the \ac{CME} convergence results of Sections~\ref{sec:loc-unif}, \ref{sec:lq-mse}, and~\ref{sec:clipped}. Because Theorem~\ref{thm:gmm-density-weighted-L1} produces a single sequence of \ac{GMM} \acp{PDF} $(f^{(K)})_{K \in \N}$ converging to $f$ in $\Lw(\R^n)$, the corresponding closed-form \ac{GMM} \acp{CME} $\hat{h}^{(K)}$ simultaneously inherit all convergence guarantees established in Sections~\ref{sec:loc-unif}, \ref{sec:lq-mse}, and~\ref{sec:clipped}.
 
 \begin{corollary}[End-to-end \ac{GMM}--\ac{CME} universality for general priors]
 \label{cor:gmm-cme-general}
@@ -1516,10 +1515,10 @@ We now bring together the universal \ac{GMM} approximation theorem of \cref{sec:
 \end{corollary}
 
 \begin{proof}
-  By \cref{thm:gmm-density-weighted-L1}, there exists a sequence of \ac{GMM} \acp{PDF} $(f^{(K)})_{K \in \N}$ on $\R^n$ with component covariances proportional to $\Sigma_0$ such that $\lim_{K \to \infty} \norm{f - f^{(K)}}_{\Lw} = 0$. Part~1 then follows directly from \cref{thm:cme-uniform-balls-R}, part~2 follows from \cref{cor:cme-obs-Lq}, and part~3 follows from \cref{cor:cme-Lq-injective,cor:cme-mse-injective}.
+  By Theorem~\ref{thm:gmm-density-weighted-L1}, there exists a sequence of \ac{GMM} \acp{PDF} $(f^{(K)})_{K \in \N}$ on $\R^n$ with component covariances proportional to $\Sigma_0$ such that $\lim_{K \to \infty} \norm{f - f^{(K)}}_{\Lw} = 0$. Part~1 then follows directly from Theorem~\ref{thm:cme-uniform-balls-R}, part~2 follows from Corollary~\ref{cor:cme-obs-Lq}, and part~3 follows from Corollaries~\ref{cor:cme-Lq-injective} and~\ref{cor:cme-mse-injective}.
 \end{proof}
 
-When the true prior $f$ has bounded support, combining \cref{thm:gmm-density-weighted-L1} with \cref{thm:clipped-cme-main} yields radially clipped \ac{GMM} \acp{CME} with full-vector convergence for arbitrary rectangular matrices $A \in \R^{m \times n}$.
+When the true prior $f$ has bounded support, combining Theorem~\ref{thm:gmm-density-weighted-L1} with Theorem~\ref{thm:clipped-cme-main} yields radially clipped \ac{GMM} \acp{CME} with full-vector convergence for arbitrary rectangular matrices $A \in \R^{m \times n}$.
 
 \begin{corollary}[End-to-end \ac{GMM}--\ac{CME} universality for bounded-support priors]
 \label{cor:gmm-cme-clipped}
@@ -1541,20 +1540,20 @@ When the true prior $f$ has bounded support, combining \cref{thm:gmm-density-wei
 \end{corollary}
 
 \begin{proof}
-  By part~1 of \cref{lem:bounded-support-cme}, $f$ has finite first moment. Applying \cref{thm:gmm-density-weighted-L1} yields a sequence of \ac{GMM} \acp{PDF} $(f^{(K)})_{K \in \N}$ on $\R^n$ with component covariances proportional to $\Sigma_0$ such that $\lim_{K \to \infty} \norm{f - f^{(K)}}_{\Lw} = 0$. All three claims now follow immediately from \cref{thm:clipped-cme-main}.
+  By part~1 of Lemma~\ref{lem:bounded-support-cme}, $f$ has finite first moment. Applying Theorem~\ref{thm:gmm-density-weighted-L1} yields a sequence of \ac{GMM} \acp{PDF} $(f^{(K)})_{K \in \N}$ on $\R^n$ with component covariances proportional to $\Sigma_0$ such that $\lim_{K \to \infty} \norm{f - f^{(K)}}_{\Lw} = 0$. All three claims now follow immediately from Theorem~\ref{thm:clipped-cme-main}.
 \end{proof}
 
 % ============================================================================
 \section{Conclusion and Future Work}
 \label{sec:conclusion}
 
-We have established a unified theoretical framework for \ac{GMM}-based approximation of the \ac{CME} in linear Gaussian inverse problems $Y = A H + N$. The weighted $L^1$ norm $\norm{\cdot}_{\Lw}$ serves as the central link: in \cref{sec:gmm}, we proved that every measurable \ac{PDF} with finite first moment can be approximated arbitrarily closely in $\Lw(\R^n)$ by \ac{GMM} \acp{PDF}; in \cref{sec:loc-unif,sec:lq-mse,sec:clipped}, we showed that weighted $L^1$ prior convergence implies locally uniform \ac{CME} convergence on every closed ball for arbitrary $A \in \R^{m \times n}$, $L^q$ convergence on the observable subspace $(\ker A)^\perp$ and for predicted observations $A \hat{h}^{(K)}(Y)$, full-vector $L^q$ convergence and asymptotic \ac{MSE} optimality for injective $A$, and---for bounded-support priors---full-vector locally uniform, $L^q$, and \ac{MSE} convergence for arbitrary $A$ via radial clipping. Combined in \cref{sec:end-to-end}, these results show that closed-form \ac{GMM} \acp{CME} are universally consistent across all of these convergence modes.
+We have established a unified theoretical framework for \ac{GMM}-based approximation of the \ac{CME} in linear Gaussian inverse problems $Y = A H + N$. The weighted $L^1$ norm $\norm{\cdot}_{\Lw}$ serves as the central link: in Section~\ref{sec:gmm}, we proved that every measurable \ac{PDF} with finite first moment can be approximated arbitrarily closely in $\Lw(\R^n)$ by \ac{GMM} \acp{PDF}; in Sections~\ref{sec:loc-unif}, \ref{sec:lq-mse}, and~\ref{sec:clipped}, we showed that weighted $L^1$ prior convergence implies locally uniform \ac{CME} convergence on every closed ball for arbitrary $A \in \R^{m \times n}$, $L^q$ convergence on the observable subspace $(\ker A)^\perp$ and for predicted observations $A \hat{h}^{(K)}(Y)$, full-vector $L^q$ convergence and asymptotic \ac{MSE} optimality for injective $A$, and---for bounded-support priors---full-vector locally uniform, $L^q$, and \ac{MSE} convergence for arbitrary $A$ via radial clipping. Combined in Section~\ref{sec:end-to-end}, these results show that closed-form \ac{GMM} \acp{CME} are universally consistent across all of these convergence modes.
 
 Two natural directions for future work emerge directly from our analysis:
 \begin{itemize}
-  \item \textbf{Quantitative convergence rates:} Under moment assumptions alone, no universal convergence rate in the number of \ac{GMM} components $M$ can hold, since both the truncation tail and the weighted translation modulus $G_f(u)$ in \cref{sec:gmm} can decay arbitrarily slowly. It is therefore natural to separate quantitative rates into two layers. First, obtaining explicit prior-approximation rates for $\norm{f - f^{(K)}}_{\Lw}$ in terms of $M$ requires additional tail-decay and regularity assumptions on $f$. Second, for the stability of the \ac{CME} in terms of $\varepsilon_K := \norm{f - f^{(K)}}_{\Lw}$, the two-term decomposition in \cref{lem:unified-balls} already yields a linear $O(\varepsilon_K)$ bound on every fixed ball $\overline{B}(0, r)$, whereas upgrading this to sharp global $L^q$ or \ac{MSE} rates requires either balancing the ball radius against the observation tail or developing a direct global stability argument.
+  \item \textbf{Quantitative convergence rates:} Under moment assumptions alone, no universal convergence rate in the number of \ac{GMM} components $M$ can hold, since both the truncation tail and the weighted translation modulus $G_f(u)$ in Section~\ref{sec:gmm} can decay arbitrarily slowly. It is therefore natural to separate quantitative rates into two layers. First, obtaining explicit prior-approximation rates for $\norm{f - f^{(K)}}_{\Lw}$ in terms of $M$ requires additional tail-decay and regularity assumptions on $f$. Second, for the stability of the \ac{CME} in terms of $\varepsilon_K := \norm{f - f^{(K)}}_{\Lw}$, the two-term decomposition in Lemma~\ref{lem:unified-balls} already yields a linear $O(\varepsilon_K)$ bound on every fixed ball $\overline{B}(0, r)$, whereas upgrading this to sharp global $L^q$ or \ac{MSE} rates requires either balancing the ball radius against the observation tail or developing a direct global stability argument.
 
-  \item \textbf{Generalizing the noise and observation model:} Inspecting which properties of the Gaussian likelihood $p_n(y, h) = g_{0, S}(y - A h)$ are used in our proofs suggests three tiers of generalization. First, replacing Gaussian noise by a \ac{GMM} noise distribution preserves closed-form \acp{CME} and all analytical properties used in \cref{sec:loc-unif,sec:lq-mse,sec:clipped}, opening the door to approximating both the prior and the noise density by \acp{GMM}. Second, for general additive non-Gaussian noise $Y = A H + N$ with density $\rho$, our locally uniform and clipped-\ac{CME} proofs require only that $\rho$ be continuous, strictly positive, and uniformly bounded (covering even heavy-tailed noise without moment assumptions), while the unclipped $L^q$ and \ac{MSE} results extend naturally to finite-moment, exponential-tail densities (such as generalized Gaussian or Laplace noise) via a tail-ratio bound analogous to \cref{lem:linear-bound-ball}. Third, for general likelihoods $p(y \mid h)$---including nonlinear forward models $Y = \Phi(H) + N$ and heteroscedastic noise (signal-dependent noise covariance)---the locally uniform and clipped-\ac{CME} results carry over whenever $p(y \mid h)$ is continuous in $y$, measurable in $h$, strictly positive, and uniformly bounded, whereas extending unclipped $L^q$ convergence would require replacing linear coercivity (\cref{lem:obs-proj-properties}) by a nonlinear coercivity condition on $\Phi$.
+  \item \textbf{Generalizing the noise and observation model:} Inspecting which properties of the Gaussian likelihood $p_n(y, h) = g_{0, S}(y - A h)$ are used in our proofs suggests three tiers of generalization. First, replacing Gaussian noise by a \ac{GMM} noise distribution preserves closed-form \acp{CME} and all analytical properties used in Sections~\ref{sec:loc-unif}, \ref{sec:lq-mse}, and~\ref{sec:clipped}, opening the door to approximating both the prior and the noise density by \acp{GMM}. Second, for general additive non-Gaussian noise $Y = A H + N$ with density $\rho$, our locally uniform and clipped-\ac{CME} proofs require only that $\rho$ be continuous, strictly positive, and uniformly bounded (covering even heavy-tailed noise without moment assumptions), while the unclipped $L^q$ and \ac{MSE} results extend naturally to finite-moment, exponential-tail densities (such as generalized Gaussian or Laplace noise) via a tail-ratio bound analogous to Lemma~\ref{lem:linear-bound-ball}. Third, for general likelihoods $p(y \mid h)$---including nonlinear forward models $Y = \Phi(H) + N$ and heteroscedastic noise (signal-dependent noise covariance)---the locally uniform and clipped-\ac{CME} results carry over whenever $p(y \mid h)$ is continuous in $y$, measurable in $h$, strictly positive, and uniformly bounded, whereas extending unclipped $L^q$ convergence would require replacing linear coercivity (Lemma~\ref{lem:obs-proj-properties}) by a nonlinear coercivity condition on $\Phi$.
 \end{itemize}
 
 % ============================================================================
