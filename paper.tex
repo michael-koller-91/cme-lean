@@ -67,7 +67,7 @@
 \end{abstract}
 
 \medskip
-\noindent\textbf{AI Disclaimer.} All results and proofs in this paper are the joint work of discussions with Antigravity (Gemini). The manuscript has been read and verified by the human author, and the theorems and proofs have additionally been formally machine-checked in the Lean~4 proof assistant.
+\noindent\textbf{AI Disclaimer.} All results and proofs in this paper are the joint work of discussions with Antigravity (Gemini). The manuscript has been read and verified by the human author, and the theorems and proofs have additionally been formally machine-checked in the Lean~4 proof assistant (\href{https://github.com/michael-koller-91/cme-lean}{link to repository}).
 
 \tableofcontents
 
@@ -277,7 +277,7 @@ The following lemma shows that $G_g$ is continuous at zero and grows at most lin
         G_g(u) \le \norm{u} \norm{g}_{L^1} + \int_{\R^n} \abs{\tilde{g}(h - u) - \tilde{g}(h)} \dd h.
       \end{equation}
 
-      The first term satisfies $\norm{u} \norm{g}_{L^1} \to 0$ as $u \to 0$. For the second term, fix any $\eta > 0$. By density of compactly supported continuous functions $C_c(\R^n)$ in $L^1(\R^n)$, choose $\phi \in C_c(\R^n)$ such that $\norm{\tilde{g} - \phi}_{L^1} < \eta / 3$. Pick $R > 0$ so that $\supp(\phi) \subseteq B(0, R)$. Then for every $u \in \R^n$ with $\norm{u} \le 1$, the difference $h \mapsto \phi(h - u) - \phi(h)$ vanishes outside the ball $B(0, R + 1)$. Since $\phi$ is continuous with compact support, it is uniformly continuous; hence there exists $\delta \in (0, 1]$ such that whenever $\norm{u} < \delta$,
+      The first term satisfies $\norm{u} \norm{g}_{L^1} \to 0$ as $u \to 0$. For the second term, fix any $\eta > 0$. By density of compactly supported continuous functions $C_c(\R^n)$ in $L^1(\R^n)$, choose $\phi \in C_c(\R^n)$ such that $\norm{\tilde{g} - \phi}_{L^1} < \eta / 3$. Pick $R > 0$ so that $\supp(\phi) \subseteq B(0, R)$, where $B(0, R) := \{h \in \R^n : \norm{h} < R\}$ denotes the open ball of radius $R$. Then for every $u \in \R^n$ with $\norm{u} \le 1$, the difference $h \mapsto \phi(h - u) - \phi(h)$ vanishes outside the open ball $B(0, R + 1)$. Since $\phi$ is continuous with compact support, it is uniformly continuous; hence there exists $\delta \in (0, 1]$ such that whenever $\norm{u} < \delta$,
       \begin{equation}
         \abs{\phi(h - u) - \phi(h)} < \frac{\eta}{3 \, \lambda(B(0, R + 1))} \qquad \forall h \in \R^n,
       \end{equation}
@@ -315,7 +315,7 @@ While the three-step truncation, smoothing, and quantization blueprint is a clas
   \begin{equation}
     f_R(h) := \frac{f(h) \ind_{Q_R}(h)}{Z_R}.
   \end{equation}
-  Then $f_R$ is a measurable \ac{PDF} supported in $Q_R$ (hence $f_R \in \Lw(\R^n)$), and
+  Then $f_R$ is a measurable \ac{PDF} vanishing outside $Q_R$ (hence $f_R \in \Lw(\R^n)$), and
   \begin{equation}
     \lim_{R \to \infty} \norm{f_R - f}_{\Lw} = 0.
   \end{equation}
@@ -336,7 +336,7 @@ While the three-step truncation, smoothing, and quantization blueprint is a clas
   \begin{equation}
     \int_{\R^n} f_R(h) \dd h = \frac{1}{Z_R} \int_{Q_R} f(h) \dd h = \frac{Z_R}{Z_R} = 1,
   \end{equation}
-  so $f_R$ is a measurable \ac{PDF} supported in $Q_R$. Because every $h \in Q_R = [-R, R)^n$ satisfies $\norm{h} \le \sqrt{n} R$, we have
+  so $f_R$ is a measurable \ac{PDF} vanishing outside $Q_R$. Because every $h \in Q_R = [-R, R)^n$ satisfies $\norm{h} \le \sqrt{n} R$, we have
   \begin{equation}
     \norm{f_R}_{\Lw} = \int_{Q_R} (1 + \norm{h}) f_R(h) \dd h \le (1 + \sqrt{n} R) \int_{Q_R} f_R(h) \dd h = 1 + \sqrt{n} R < \infty,
   \end{equation}
@@ -419,7 +419,7 @@ While the three-step truncation, smoothing, and quantization blueprint is a clas
 
 \begin{lemma}[Lattice quantization of a smoothed compactly supported \ac{PDF}]
 \label{lem:lattice-quantization}
-  Let $\Sigma_0 \in \R^{n \times n}$ be symmetric positive definite, let $R > 0$, let $\sigma > 0$, and let $g : \R^n \to \R$ be a measurable \ac{PDF} supported in $Q_R = [-R, R)^n$ (in particular, $g = f_R$ from \cref{lem:truncation}). For each $N \in \N$, set $\delta_N := R / N$ and partition $Q_R$ into the $(2N)^n$ disjoint half-open cells
+  Let $\Sigma_0 \in \R^{n \times n}$ be symmetric positive definite, let $R > 0$, let $\sigma > 0$, and let $g : \R^n \to \R$ be a measurable \ac{PDF} vanishing outside $Q_R = [-R, R)^n$ (in particular, $g = f_R$ from \cref{lem:truncation}). For each $N \in \N$, set $\delta_N := R / N$ and partition $Q_R$ into the $(2N)^n$ disjoint half-open cells
   \begin{equation}
     Q_{N, k} := \prod_{i=1}^{n} [k_i \delta_N, \, (k_i + 1) \delta_N), \qquad k \in \{-N, \dots, N - 1\}^n,
   \end{equation}
@@ -436,13 +436,13 @@ While the three-step truncation, smoothing, and quantization blueprint is a clas
 \end{lemma}
 
 \begin{proof}
-  Let $\mathcal{I}_N := \{-N, \dots, N - 1\}^n$. Since $g \ge 0$, each weight $W_{N, k} = \int_{Q_{N, k}} g(t) \dd t$ is nonnegative. Because the $(2N)^n$ half-open cells $\{Q_{N, k}\}_{k \in \mathcal{I}_N}$ are pairwise disjoint and partition $Q_R = [-R, R)^n$, and $g$ is a \ac{PDF} supported in $Q_R$, we have
+  Let $\mathcal{I}_N := \{-N, \dots, N - 1\}^n$. Since $g \ge 0$, each weight $W_{N, k} = \int_{Q_{N, k}} g(t) \dd t$ is nonnegative. Because the $(2N)^n$ half-open cells $\{Q_{N, k}\}_{k \in \mathcal{I}_N}$ are pairwise disjoint and partition $Q_R = [-R, R)^n$, and $g$ is a \ac{PDF} vanishing outside $Q_R$, we have
   \begin{equation}
     \sum_{k \in \mathcal{I}_N} W_{N, k} = \sum_{k \in \mathcal{I}_N} \int_{Q_{N, k}} g(t) \dd t = \int_{Q_R} g(t) \dd t = \int_{\R^n} g(t) \dd t = 1.
   \end{equation}
   Since $\psi_\sigma(h - h_{N, k}) = g_{h_{N, k}, \, \sigma^2 \Sigma_0}(h)$ for every $k \in \mathcal{I}_N$, it follows that $\tilde{g}_{\sigma, N}$ is a \ac{GMM} \ac{PDF} with common covariance $\sigma^2 \Sigma_0$.
 
-  Next, substituting $t = h - u$ (so $u = h - t$) in the definition of $g_\sigma$ and using the partition $Q_R = \bigcup_{k \in \mathcal{I}_N} Q_{N, k}$ together with the support condition $g = 0$ outside $Q_R$, we obtain
+  Next, substituting $t = h - u$ (so $u = h - t$) in the definition of $g_\sigma$ and using the partition $Q_R = \bigcup_{k \in \mathcal{I}_N} Q_{N, k}$ together with $g = 0$ outside $Q_R$, we obtain
   \begin{equation}
     g_\sigma(h)
       = \int_{\R^n} \psi_\sigma(h - t) g(t) \dd t
@@ -502,7 +502,7 @@ We now prove \cref{thm:gmm-density-weighted-L1} by chaining the three approximat
       \begin{equation}
         \norm{f_R - f}_{\Lw} < \frac{\varepsilon}{3}.
       \end{equation}
-      The truncated density $f_R$ is a measurable \ac{PDF} supported in $Q_R$, and in particular $f_R \in \Lw(\R^n)$.
+      The truncated density $f_R$ is a measurable \ac{PDF} vanishing outside $Q_R$, and in particular $f_R \in \Lw(\R^n)$.
 
     \item Applying \cref{lem:gaussian-smoothing} to $g = f_R$, we have $\lim_{\sigma \to 0^+} \norm{f_{R, \sigma} - f_R}_{\Lw} = 0$, where $f_{R, \sigma} := \psi_\sigma * f_R$. Choose and fix $\sigma > 0$ small enough that
       \begin{equation}
@@ -663,7 +663,7 @@ The next lemma packages \cref{lem:cme-decomp} into a somewhat technical, abstrac
 
 \begin{lemma}[Unified locally uniform convergence criterion]
 \label{lem:unified-balls}
-  Let $f : \R^n \to \R$ and $f^{(K)} : \R^n \to \R$ ($K \in \N$) be measurable \acp{PDF}, and fix $r > 0$. By part~4 of \cref{lem:fy-properties}, choose $m' > 0$ such that $f_y(y) \ge m'$ for all $y \in \overline{B}(0, r)$. Suppose there exist a constant $J_r \ge 0$, an index $K_0 \in \N$, and nonnegative sequences $(\alpha_K)_{K \in \N}$, $(\beta_K)_{K \in \N}$ with $\lim_{K \to \infty} \alpha_K = \lim_{K \to \infty} \beta_K = 0$ such that for all $K \ge K_0$ and all $y \in \overline{B}(0, r)$:
+  Let $f : \R^n \to \R$ and $f^{(K)} : \R^n \to \R$ ($K \in \N$) be measurable \acp{PDF}, and fix $r > 0$. By part~4 of \cref{lem:fy-properties}, choose $m' > 0$ such that $f_y(y) \ge m'$ for all $y \in \overline{B}(0, r)$. Suppose there exist a constant $J_r \ge 0$, an index $K_0 \in \N$, and nonnegative sequences $(\alpha_K)_{K \ge K_0}$, $(\beta_K)_{K \ge K_0}$ with $\lim_{K \to \infty} \alpha_K = \lim_{K \to \infty} \beta_K = 0$ such that for all $K \ge K_0$ and all $y \in \overline{B}(0, r)$:
   \begin{enumerate}
     \item the integrands $h \mapsto p_n(y, h) f(h) h$ and $h \mapsto p_n(y, h) f^{(K)}(h) h$ are integrable on $\R^n$;
     \item $\abs{f_y(y) - f_y^{(K)}(y)} \le \alpha_K$;
@@ -673,7 +673,7 @@ The next lemma packages \cref{lem:cme-decomp} into a somewhat technical, abstrac
 
   Then $\hat{h}^{(K)}$ converges uniformly to $\hat{h}$ on $\overline{B}(0, r)$:
   \begin{equation}
-    \lim_{K \to \infty} \sup_{y \in \overline{B}(0, r)} \norm{\hat{h}(y) - \hat{h}^{(K)}(y)} = 0.
+    \lim_{K \to \infty} \sup_{y \in \overline{B}(0, r)} \norm{\hat{h}^{(K)}(y) - \hat{h}(y)} = 0.
   \end{equation}
 \end{lemma}
 
@@ -703,13 +703,13 @@ The next lemma packages \cref{lem:cme-decomp} into a somewhat technical, abstrac
   \end{equation}
   The triangle inequality therefore yields, for every $y \in \overline{B}(0, r)$,
   \begin{equation}
-    \norm{\hat{h}(y) - \hat{h}^{(K)}(y)}
+    \norm{\hat{h}^{(K)}(y) - \hat{h}(y)}
       \le \norm{T_1} + \norm{T_2}
       \le \frac{\beta_K}{M_1} + \frac{J_r}{M_1 m'} \, \alpha_K.
   \end{equation}
   Taking the supremum over $y \in \overline{B}(0, r)$ and letting $K \to \infty$ (since $\alpha_K, \beta_K \to 0$), we conclude that
   \begin{equation}
-    \lim_{K \to \infty} \sup_{y \in \overline{B}(0, r)} \norm{\hat{h}(y) - \hat{h}^{(K)}(y)} = 0. \qedhere
+    \lim_{K \to \infty} \sup_{y \in \overline{B}(0, r)} \norm{\hat{h}^{(K)}(y) - \hat{h}(y)} = 0. \qedhere
   \end{equation}
 \end{proof}
 
@@ -778,7 +778,7 @@ Combining \cref{lem:fy-uniform-conv} and \cref{lem:posterior-moment-bound} with 
   \end{equation}
   Then $\hat{h}^{(K)}$ converges locally uniformly to $\hat{h}$ on $\R^m$: for every radius $r > 0$,
   \begin{equation}
-    \lim_{K \to \infty} \sup_{y \in \overline{B}(0, r)} \norm{\hat{h}(y) - \hat{h}^{(K)}(y)} = 0.
+    \lim_{K \to \infty} \sup_{y \in \overline{B}(0, r)} \norm{\hat{h}^{(K)}(y) - \hat{h}(y)} = 0.
   \end{equation}
 \end{theorem}
 
@@ -887,7 +887,7 @@ With \cref{lem:invertible-bounds} in hand, verifying the hypotheses of \cref{lem
   \end{equation}
   Then $\hat{h}^{(K)}$ converges locally uniformly to $\hat{h}$ on $\R^n$: for every radius $r > 0$,
   \begin{equation}
-    \lim_{K \to \infty} \sup_{y \in \overline{B}(0, r)} \norm{\hat{h}(y) - \hat{h}^{(K)}(y)} = 0.
+    \lim_{K \to \infty} \sup_{y \in \overline{B}(0, r)} \norm{\hat{h}^{(K)}(y) - \hat{h}(y)} = 0.
   \end{equation}
 \end{theorem}
 
@@ -1354,11 +1354,11 @@ Combining \cref{lem:excess-mse} with the full-vector $L^2$ convergence from \cre
 
 In \cref{sec:lq-mse}, we showed that for an arbitrary observation matrix $A \in \R^{m \times n}$, weighted $L^1$ prior convergence yields $L^q$ convergence on the observable subspace $(\ker A)^\perp$, while full-vector $L^q$ convergence and asymptotic \ac{MSE} optimality require $A$ to be injective. When $\ker A \ne \{0\}$, full-vector $L^q$ and \ac{MSE} convergence fail in general because the unobservable component of $\hat{h}^{(K)}(y)$ is not controlled uniformly in $y$.
 
-However, when the true prior $f$ is supported in a closed ball $\overline{B}(0, R)$ ($R \ge 0$), applying the radial clipping map $\clip_R : \R^n \to \R^n$ from \cref{def:proj-clip} to the approximating estimators restores all full-vector convergence guarantees for \emph{arbitrary} rectangular matrices $A \in \R^{m \times n}$---without imposing any compact-support or moment assumptions on the approximating priors $f^{(K)}$ (in particular, $f^{(K)}$ may be \ac{GMM} \acp{PDF}, which are strictly positive everywhere on $\R^n$). This is summarized in the following theorem.
+However, when the true prior $f$ is supported in a closed ball $\overline{B}(0, R)$ ($R > 0$), applying the radial clipping map $\clip_R : \R^n \to \R^n$ from \cref{def:proj-clip} to the approximating estimators restores all full-vector convergence guarantees for \emph{arbitrary} rectangular matrices $A \in \R^{m \times n}$---without imposing any compact-support or moment assumptions on the approximating priors $f^{(K)}$ (in particular, $f^{(K)}$ may be \ac{GMM} \acp{PDF}, which are strictly positive everywhere on $\R^n$). This is summarized in the following theorem.
 
 \begin{theorem}[Full-vector convergence of the radially clipped \ac{CME}]
 \label{thm:clipped-cme-main}
-  Let $m, n \in \N$, let $S \in \R^{m \times m}$ be symmetric positive definite, let $A \in \R^{m \times n}$ be an arbitrary matrix, and let $R \ge 0$. Let $f : \R^n \to \R$ be a measurable \ac{PDF} vanishing outside $\overline{B}(0, R)$ (i.e., $f(h) = 0$ whenever $\norm{h} > R$), and let $(f^{(K)})_{K \in \N}$ be a sequence of measurable \acp{PDF} on $\R^n$ such that
+  Let $m, n \in \N$, let $S \in \R^{m \times m}$ be symmetric positive definite, let $A \in \R^{m \times n}$ be an arbitrary matrix, and let $R > 0$. Let $f : \R^n \to \R$ be a measurable \ac{PDF} vanishing outside $\overline{B}(0, R)$ (i.e., $f(h) = 0$ whenever $\norm{h} > R$), and let $(f^{(K)})_{K \in \N}$ be a sequence of measurable \acp{PDF} on $\R^n$ such that
   \begin{equation}
     \lim_{K \to \infty} \norm{f - f^{(K)}}_{\Lw} = 0.
   \end{equation}
@@ -1420,7 +1420,7 @@ To apply part~2 of \cref{lem:ball-clip-properties} with $v = \hat{h}(y)$, we nex
 
 \begin{lemma}[Moments and \ac{CME} bound for bounded-support priors]
 \label{lem:bounded-support-cme}
-  Let $R \ge 0$ and let $f : \R^n \to \R$ be a measurable \ac{PDF} such that $f(h) = 0$ for all $h \in \R^n$ with $\norm{h} > R$.
+  Let $R > 0$ and let $f : \R^n \to \R$ be a measurable \ac{PDF} such that $f(h) = 0$ for all $h \in \R^n$ with $\norm{h} > R$.
   \begin{enumerate}
     \item For every $q \in \N$, $\int_{\R^n} \norm{h}^q f(h) \dd h < \infty$.
     \item For every $y \in \R^m$, $\norm{\hat{h}(y)} \le R$.
@@ -1523,7 +1523,7 @@ When the true prior $f$ has bounded support, combining \cref{thm:gmm-density-wei
 
 \begin{corollary}[End-to-end \ac{GMM}--\ac{CME} universality for bounded-support priors]
 \label{cor:gmm-cme-clipped}
-  Let $m, n \in \N$, let $S \in \R^{m \times m}$ and $\Sigma_0 \in \R^{n \times n}$ be symmetric positive definite, let $A \in \R^{m \times n}$ be an arbitrary matrix, and let $R \ge 0$. Let $f : \R^n \to \R$ be a measurable \ac{PDF} vanishing outside $\overline{B}(0, R)$. Then there exists a sequence of \ac{GMM} \acp{PDF} $(f^{(K)})_{K \in \N}$ on $\R^n$ (whose component covariances are positive scalar multiples of $\Sigma_0$) such that the radially clipped \ac{GMM} \acp{CME} $\clip_R \circ \hat{h}^{(K)}$ satisfy:
+  Let $m, n \in \N$, let $S \in \R^{m \times m}$ and $\Sigma_0 \in \R^{n \times n}$ be symmetric positive definite, let $A \in \R^{m \times n}$ be an arbitrary matrix, and let $R > 0$. Let $f : \R^n \to \R$ be a measurable \ac{PDF} vanishing outside $\overline{B}(0, R)$. Then there exists a sequence of \ac{GMM} \acp{PDF} $(f^{(K)})_{K \in \N}$ on $\R^n$ (whose component covariances are positive scalar multiples of $\Sigma_0$) such that the radially clipped \ac{GMM} \acp{CME} $\clip_R \circ \hat{h}^{(K)}$ satisfy:
   \begin{enumerate}
     \item \emph{(Locally uniform convergence)} For every radius $r > 0$,
       \begin{equation}
