@@ -1,4 +1,3 @@
-//TODO: make all lean code at least 0.8em
 #import "@preview/touying:0.8.0": *
 #import themes.simple: *
 #import "@preview/fletcher:0.6.0" as fletcher: diagram, node, edge
@@ -6,7 +5,7 @@
 #show: simple-theme.with(aspect-ratio: "16-9")
 
 // `hl` optionally names a show-rule function that is applied to the block's
-// raw text (e.g. `colorize-fh` below), to color individual identifiers.
+// raw text (e.g. `colorize-fg` below), to color individual identifiers.
 #let codeblock(raw-size: 0.8em, hl: none, body) = block(
   fill: rgb("#f6f8fa"),
   stroke: 0.5pt + rgb("#d0d7de"),
@@ -42,35 +41,30 @@
 )
 
 // Star quantities of the GMM story, color-coded so the talk can say
-// "replace orange with blue": orange = true density f_h (unknown),
-// blue = its GMM approximation f_h^((K)).
-#let c-fh = rgb("#ea580c")
-#let c-fhk = rgb("#2563eb")
-#let fh = text(fill: c-fh)[$f_h$]
-#let fhk = text(fill: c-fhk)[$f_h^((K))$]
-#let cme = text(fill: c-fh)[$"CME"$]
-#let cmek = text(fill: c-fhk)[$"CME"^((K))$]
+// "replace orange with blue": orange = true density f (unknown),
+// blue = its GMM approximation f^((K)).
+#let c-f = rgb("#ea580c")
+#let c-fk = rgb("#2563eb")
+#let pf = text(fill: c-f)[$f$]
+#let pfk = text(fill: c-fk)[$f^((K))$]
+#let cme = text(fill: c-f)[$hat(h)$]
+#let cmek = text(fill: c-fk)[$hat(h)^((K))$]
 
-// Show rule for Lean code blocks: color the whole-word identifiers `fh`
-// (orange) and `fhK` (blue) so they visually match the "GMM Estimator: Big
-// Picture" slide. Other identifiers that merely contain them (hfhcont,
-// hfhKpdf, ...) are left alone.
-#let colorize-fh(it) = {
+// Show rule for Lean code blocks: color the whole-word identifiers `f`
+// (orange) and `g` (blue) so they visually match the math slides.
+#let colorize-fg(it) = {
   let lines = it.text.split("\n")
   if lines.len() > 1 and lines.last() == "" {
     lines = lines.slice(0, lines.len() - 1)
   }
   lines.map(line => {
     let out = ()
-    // First pass: whole-word fhK -> blue. The plain-text pieces between the
-    // matches stay strings; each gets a second pass below.
-    let stage = line.split(regex("\\bfhK\\b"))
+    let stage = line.split(regex("\\bg\\b"))
     for i in range(stage.len()) {
-      if i > 0 { out.push(text(fill: c-fhk, "fhK")) }
-      // Second pass: whole-word fh -> orange.
-      let sub = stage.at(i).split(regex("\\bfh\\b"))
+      if i > 0 { out.push(text(fill: c-fk, "g")) }
+      let sub = stage.at(i).split(regex("\\bf\\b"))
       for j in range(sub.len()) {
-        if j > 0 { out.push(text(fill: c-fh, "fh")) }
+        if j > 0 { out.push(text(fill: c-f, "f")) }
         out.push(text(sub.at(j)))
       }
     }
@@ -79,23 +73,25 @@
 }
 
 #title-slide[
-  = Verification of the GMM Estimator in Lean
+  = Formalizing GMM-Based Conditional Mean Estimation \ in Lean
   #v(1.5em)
   Michael Koller
   #v(0.5em)
-  December 3, 2026
+  January 2027
 ]
 
 == Outline
 
-- Math 2.0
-- Lean
-- GMM Estimator Convergence Theorem in Lean
-- New Result
++ Lean
++ Gaussian Mixture Models
++ Conditional Mean Estimation
+
+= Lean
 
 == What is Lean?
 
 - *programming language for mathematics*: theorems and proofs are written as code
+#pause
 - a tiny *kernel* checks every proof: if it compiles, it's correct
 #pause
 - ships with *Mathlib*: a large library of already-formalized math that agents can search and reuse
@@ -103,11 +99,9 @@
 #v(1em)
 #text(size: 1em)[
   #punchline[
-    Lean is a compiler for math --- either it compiles, or the theorem isn't proved
+    Lean is a compiler for math --- if it compiles, it's proved
   ]
 ]
-
-= Math 2.0
 
 == Blog Post by Scott Aaronson
 
@@ -140,23 +134,6 @@
   You can trust Lean!
 ]
 
-== Selected Breakthroughs: Agents + Lean
-
-#pause
-- July 20: counterexample to the Jacobian conjecture
-#pause
-- September 8: Navier–Stokes equations ($f != 0$)
-#pause
-- October 6: "mathpocalypse": 722 manuscripts
-#pause
-- October 26: disproof of exponential time hypothesis
-#pause
-- November 20: Navier–Stokes equations ($f = 0$)
-#pause
-- November 20: proof of the generalized Riemann hypothesis
-#pause
-- November 24: matrix multiplication
-
 == Why Lean?
 
 - *Agents write the proofs* --- LLMs have gotten genuinely good at generating proof code
@@ -165,60 +142,48 @@
 #pause
 - *Compilation is a complete, trustworthy check*
 
-= Lean
+== Quirks of Lean
 
-== A Simple Lean Theorem
+#v(-0.4em)
+#text(size: 0.92em)[
+  - function calling: `f x` --- where Python writes `f(x)`
+    #pause
+    - e.g.: `Fin n` constructs `{0, 1, ..., n - 1}`
+    #pause
+    - `f x y` instead of `f(x, y)`
+  #pause
+  - function with two arguments: `A → B → C`, not `A × B → C`
+    #pause
+    - read as `A → (B → C)`
+    #pause
+    - e.g.: `ℕ → ℝⁿ → ℝ`
+      - give me a `K : ℕ`, I'll give you back an `ℝⁿ → ℝ`
+      - a sequence of functions: $f^((K)) : RR^n -> RR$
+]
+
+== Definitions & Theorems in Lean
 
 #codeblock[
   ```lean
-  theorem pos_mul_pos
-    (a b : ℝ)     -- hypothesis
-    (ha : 0 < a)  -- hypothesis
-    (hb : 0 < b)  -- hypothesis
-    :             -- "then we have"
-    0 < a * b     -- claim
-    := by
-    -- proof omitted
+  def IsPdf (f : ℝⁿ → ℝ) : Prop :=
+    0 ≤ f                             -- nonnegative
+    ∧                                 -- and
+    ∫ h, f h = 1                      -- integrates to 1
   ```
 ]
 
 #pause
 
-- *hypotheses:* what is assumed
-- *claim:* what is to be shown
-- *proof:* omitted --- the agent's part
-
-== Quirks of Lean
-
-- function calling: `f x` — where Python writes `f(x)`
-  #pause
-  - e.g.: `Fin k` constructs `{0, 1, ..., k - 1}`
-  #pause
-  - `f x y` instead of `f(x, y)`
-#pause
-- function with two arguments: `A → B → C`, not `A × B → C`
-  #pause
-  - read as `A → (B → C)`
-  #pause
-  - e.g.: `ℕ → ℝ → ℂ`
-    - give me a `K : ℕ`, I'll give you back an `ℝ → ℂ`
-    - a sequence of functions: $f^((K)) : RR → CC$
-#pause
-- a matrix in $RR^(k times n)$: `Matrix (Fin k) (Fin n) ℝ`
-
-== Custom Definitions
-
 #codeblock[
   ```lean
-  def trace2 (A : Matrix (Fin 2) (Fin 2) ℝ) : ℝ :=
-    A 0 0 + A 1 1                   -- read: A(0,0) + A(1,1)
-
-  theorem trace2_transpose
-    (A : Matrix (Fin 2) (Fin 2) ℝ)  -- "given a 2-by-2 matrix A"
-    :                               -- "then we have"
-    trace2 A.transpose = trace2 A   -- claim
+  theorem mixture_isPdf
+    (f g : ℝⁿ → ℝ)                    -- given two functions ℝⁿ → ℝ
+    (hf : IsPdf f)                    -- f is a PDF
+    (hg : IsPdf g)                    -- g is a PDF
+    :                                 -- then
+    IsPdf (fun h => (f h + g h) / 2)  -- their average is a PDF
     := by
-    -- proof omitted
+    -- proof omitted (the agent's part)
   ```
 ]
 
@@ -283,316 +248,333 @@
 
 == Write Proofs with Agents!
 
+#v(-0.2em)
+In the repository:
+#v(0.1em)
+
 #grid(
-  columns: (1fr, 1fr),
-  gutter: 1.5em,
+  columns: (1fr, 1fr, 1fr),
+  gutter: 1.0em,
   block(
     fill: rgb("#f6f8fa"),
     stroke: 0.5pt + rgb("#d0d7de"),
-    inset: 0.7em,
+    inset: 0.6em,
     radius: 0.3em,
     align(center)[
-      #raw("Main.lean") \
-      #text(size: 1.5em, weight: "bold")[\~5,200] lines \
-      \~70 theorems
+      #text(size: 1.5em, weight: "bold")[\~23,000] \
+      lines of Lean code
     ],
   ),
   block(
     fill: rgb("#f6f8fa"),
     stroke: 0.5pt + rgb("#d0d7de"),
-    inset: 0.7em,
+    inset: 0.6em,
     radius: 0.3em,
     align(center)[
-      #raw("ApproximationByGMM.lean") \
-      #text(size: 1.5em, weight: "bold")[7,800] lines \
-      \~90 theorems
+      #text(size: 1.5em, weight: "bold")[\~380] \
+      theorems & lemmas
+    ],
+  ),
+  block(
+    fill: rgb("#f6f8fa"),
+    stroke: 0.5pt + rgb("#d0d7de"),
+    inset: 0.6em,
+    radius: 0.3em,
+    align(center)[
+      #text(size: 1.5em, weight: "bold")[\~50] \
+      definitions
     ],
   ),
 )
 
-#v(0.4em)
-- *Combined:* \~13,000 lines; \~160 theorems
-
 #pause
 
-#v(0.4em)
-#punchline[
-  Not one line of the proofs was written by hand --- the human contribution was
-  the definitions and statements.
+#v(0.3em)
+#text(size: 0.9em)[
+  #punchline[
+    Not one line of the proofs was written by hand --- \ the human contribution was
+    the definitions and statements.
+  ]
 ]
 
-= GMM (Gaussian Mixture Model) Estimator Convergence Theorem in Lean
+= Gaussian Mixture Models (GMMs)
 
-== GMM Estimator: Big Picture
+== Estimation Setup: Big Picture
 
 #v(-0.5em)
 #text(size: 0.78em)[
   #grid(
-    columns: (0.8fr, 1.2fr),
+    columns: (0.85fr, 1.15fr),
     gutter: 0.8em,
     [
       *The model*
 
-      $ y = A h + eta quad ∈ RR^n $
+      $ Y = A H + N quad in RR^d $
 
       #pause
-      - observation matrix: $A ∈ RR^(n × n)$
-      - channel with PDF: $h ∼ #fh$
-      - noise with PDF: $eta ∼ cal(N)(0, S)$
-      - observation: $y ∼ f_y$
+      - observation matrix: $A in RR^(d times n)$
+      - channel with PDF: $H tilde #pf$ on $RR^n$
+      - Gaussian noise with PDF: $N tilde g_(0, S)$ on $RR^d$
+      - observation with marginal PDF: $Y tilde f_y$
       #pause
-      - *but #fh is not known!*
+      - *but #pf is not known!*
     ],
     pause,
     [
       *Estimation*
-      - MSE-optimal: Conditional Mean Estimator
+      - MSE-optimal: Conditional Mean Estimator (CME)
       #v(-0.3em)
 
-      $ #cme#h(0em) (y) = integral h thin (cal(N)(y - A h) #fh (h)) / (f_y (y)) dif h $
-
-      #v(-0.3em)
-      #pause
-      - training data: ${h_t}_(t = 1)^T$
-      - fit GMM #fhk with $K$ components
-      - *universal approximation:* #fhk approximates #fh
-      #pause
-      - surrogate CME:
-      #v(-0.3em)
-
-      $ #cmek#h(0em) (y) = integral h thin (cal(N)(y - A h) #fhk (h)) / (f_y (y)) dif h $
+      $ #cme#h(0em) (y) = integral_(RR^n) h thin (g_(0, S)(y - A h) #pf (h)) / (f_y (y)) dif h $
 
       #v(-0.3em)
       #pause
-      - *Theorem:* $#cmek#h(0em) (y)$ approximates $#cme#h(0em) (y)$
+      - approximate #pf by a GMM PDF #pfk
+      #pause
+      - GMM CME (available in *closed form*):
+      #v(-0.3em)
+
+      $ #cmek#h(0em) (y) = integral_(RR^n) h thin (g_(0, S)(y - A h) #pfk (h)) / (f_y^((K)) (y)) dif h $
+
+      #v(-0.3em)
+      #pause
+      - *Goal:* $#cmek#h(0em) (y)$ approximates $#cme#h(0em) (y)$
     ],
   )
 ]
 
-== GMM Estimator Convergence Theorem
+#slide(repeat: 6, self => [
+  #let (uncover, only) = utils.methods(self)
+  #place(hide[== Why Weighted $L^1$?])
 
-*Theorem.* Let $A ∈ RR^(n × n)$ with $det A ≠ 0$, let $#fh$ be a continuous PDF,
-and let $#fhk$ be continuous PDFs that converge uniformly to $#fh$.
+  #v(-0.2em)
+  #text(size: 0.78em)[
+    Comparing $#cme#h(0em) (y)$ and $#cmek#h(0em) (y)$ boils down to controlling:
+    #v(-0.3em)
+    $
+      integral_(RR^n) norm(h) thin g_(0, S)(y - A h) thin abs(#pf (h) - #pfk (h)) dif h
+    $
+    #v(-0.1em)
+    #grid(
+      columns: (1.25fr, 0.95fr),
+      gutter: 0.7em,
+      uncover("2-", block(
+        fill: rgb("#f6f8fa"),
+        stroke: 0.5pt + rgb("#d0d7de"),
+        inset: 0.45em,
+        radius: 0.3em,
+        width: 100%,
+      )[
+        *(i) Invertible $A$* (uniform convergence)
+        #text(size: 0.88em)[
+          #only(2)[
+            $
+              <= sup_h abs(#pf (h) - #pfk (h)) integral_(RR^n) norm(h) thin g_(0, S)(y - A h) dif h
+            $
+          ]
+          #only("3-")[
+            $
+              <= underbrace(sup_h abs(#pf (h) - #pfk (h)), -> 0) integral_(RR^n) norm(h) thin g_(0, S)(y - A h) dif h
+            $
+          ]
+        ]
+      ]),
+      uncover("4-", block(
+        fill: rgb("#f6f8fa"),
+        stroke: 0.5pt + rgb("#d0d7de"),
+        inset: 0.45em,
+        radius: 0.3em,
+        width: 100%,
+      )[
+        *(ii) Arbitrary $A$* (weighted $L^1$)
+        #text(size: 0.88em)[
+          #only(4)[
+            $
+              <= c_0 integral_(RR^n) norm(h) thin abs(#pf (h) - #pfk (h)) dif h
+            $
+          ]
+          #only("5-")[
+            $
+              <= c_0 underbrace(integral_(RR^n) norm(h) thin abs(#pf (h) - #pfk (h)) dif h, -> 0)
+            $
+          ]
+        ]
+      ]),
+    )
+    #v(-0.2em)
+    #uncover("6-", punchline[
+      Target the weighted $L^1$ norm: $integral_(RR^n) (1 + norm(h)) thin abs(#pf (h) - #pfk (h)) dif h -> 0$
+    ])
+  ]
+])
 
-Let $r > 0$ and let $ε > 0$.
+== Universal Weighted $L^1$ Approximation by GMMs
 
-Then there is $K_0$ such that for all $K ≥ K_0$ and all observations $y$ in the ball $‖y‖ ≤ r$:
-
-$ ‖#cme#h(0em) (y) - #cmek#h(0em) (y)‖ ≤ ε $
-
+#v(-0.3em)
 #text(size: 0.85em)[
-  #punchline[$#fhk -> #fh$ uniformly $quad ⟹quad $ $#cmek#h(0em) -> #cme#h(0em)$ uniformly on every ball]
-]
+  *Theorem.* Let $n in NN$, and let $#pf : RR^n -> RR$ be a measurable PDF with $integral_(RR^n) norm(h) thin #pf (h) dif h < oo$.
 
-== Natural Language to Lean (1/4)
+  #pause
 
-*Theorem.* Let $A ∈ RR^(n × n)$ with $det A ≠ 0$, let $#fh$ be a continuous PDF,
-
-#pause
-
-#codeblock(raw-size: 0.8em)[
-  ```lean
-  theorem cme_uniform_balls_eps
-    (n : ℕ)                              -- Let n be a natural number.
-    (A : Matrix (Fin n) (Fin n) ℝ)       -- Let A be a matrix in ℝ^{n × n}.
-    (hA : IsUnit A.det)                  -- det(A) ≠ 0
-    (fh : EuclideanSpace ℝ (Fin n) → ℝ)  -- fh is a function from ℝ^n to ℝ.
-    (hfhcont : Continuous fh)            -- fh is continuous.
-    (hfhpdf : IsPdf fh)                  -- fh is a PDF.
-  ```
+  Then there exists a sequence of GMM PDFs $(#pfk)_(K in NN)$ such that
+  #v(-0.2em)
+  $
+    lim_(K -> oo) integral_(RR^n) (1 + norm(h)) thin abs(#pf (h) - #pfk (h)) dif h = 0.
+  $
 ]
 
 #pause
-
-We never mentioned the noise covariance matrix but Lean needs it!
-#v(-0.5em)
-
-#codeblock(raw-size: 0.8em)[
-  ```lean
-    (S : Matrix (Fin n) (Fin n) ℝ)       -- Let S be a matrix in ℝ^{n × n}.
-    (hS : S.PosDef)                      -- Let S be positive definite.
-  ```
-]
-
-== Natural Language to Lean (2/4)
-
-and let $#fhk$ be continuous PDFs
-
-#pause
-
-#codeblock(raw-size: 0.8em)[
-  ```lean
-    (fhK : ℕ → EuclideanSpace ℝ (Fin n) → ℝ)  -- func. sequence: ℝ^n → ℝ
-    (hfhKcont : ∀ K, Continuous (fhK K))      -- every func. is continuous
-    (hfhKpdf : ∀ K, IsPdf (fhK K))            -- every func. is a PDF
-  ```
-]
-
-#pause
-
-that converge uniformly to $#fh$.
-
-#pause
-
-#codeblock(raw-size: 0.8em)[
-  ```lean
-    (hconv : ∀ ε > 0, ∃ K₀ : ℕ, ∀ K ≥ K₀, ∀ x, |fh x - fhK K x| < ε)
-  ```
-]
-#h(17.5em)$f_h (x) - f_h^((K)) (x)$
-
-== Natural Language to Lean (3/4)
-
-Let $r > 0$ and let $ε > 0$.
-
-#pause
-
-#codeblock(raw-size: 0.8em)[
-  ```lean
-    (r : ℝ) (hr : 0 < r)
-    (ε : ℝ) (hε : 0 < ε)
-  ```
-]
-
-== Natural Language to Lean (4/4)
-
-Then there is $K_0$ such that for all $K ≥ K_0$ and all observations $y$ in the ball $‖y‖ ≤ r$:
-
-#pause
-
-#codeblock(raw-size: 0.8em)[
-  ```lean
-    :                                                 -- "then"
-    ∃ K₀ : ℕ, ∀ K ≥ K₀, ∀ y ∈ Metric.closedBall 0 r,
-  ```
-]
-
-#pause
-
-$ ‖#cme#h(0em) (y) - #cmek#h(0em) (y)‖ ≤ ε $
-
-#pause
-
-#codeblock(raw-size: 0.8em, hl: colorize-fh)[
-  ```lean
-      ‖cme n S hS A fh y - cme n S hS A (fhK K) y‖ ≤ ε
-  ```
-]
-
-== Theorem in Main.lean
-
-#codeblock(raw-size: 0.83em)[
-  ```lean
-  theorem cme_uniform_balls_eps (n : ℕ)
-    (S : Matrix (Fin n) (Fin n) ℝ) (hS : S.PosDef)      -- noise cov.
-    (A : Matrix (Fin n) (Fin n) ℝ) (hA : IsUnit A.det)  -- obs. matrix
-    (fh : EuclideanSpace ℝ (Fin n) → ℝ)                 -- channel has a
-    (hfhcont : Continuous fh) (hfhpdf : IsPdf fh)       --    cont. PDF
-    (fhK : ℕ → EuclideanSpace ℝ (Fin n) → ℝ)            -- a sequence of
-    (hfhKcont : ∀ K, Continuous (fhK K))                --    cont.
-    (hfhKpdf : ∀ K, IsPdf (fhK K))                      --    PDFs
-    -- uniform convergence to channel PDF:
-    (hconv : ∀ ε > 0, ∃ K₀ : ℕ, ∀ K ≥ K₀, ∀ x, |fh x - fhK K x| < ε)
-    (r : ℝ) (hr : 0 < r)
-    (ε : ℝ) (hε : 0 < ε)
-    :
-    ∃ K₀ : ℕ, ∀ K ≥ K₀, ∀ y ∈ Metric.closedBall 0 r,
-      ‖cme n S hS A fh y - cme n S hS A (fhK K) y‖ ≤ ε
-  ```
-]
-
-= New Result
-
-== New Result in Lean Language
-
-#v(-1em)
-#codeblock(raw-size: 0.8em)[
-  ```lean
-  theorem cme_uniform_balls_eps_R (m n : ℕ)
-   (S : Matrix (Fin m) (Fin m) ℝ) (hS : S.PosDef)
-   (A : Matrix (Fin m) (Fin n) ℝ)
-   (fh : EuclideanSpace ℝ (Fin n) → ℝ)
-   (hfhpdf : IsPdf fh)
-   (hfmom : Integrable (fun h : ℝ (Fin n) => ‖h‖ * fh h) volume)
-   (fhK : ℕ → EuclideanSpace ℝ (Fin n) → ℝ)
-   (hfhKpdf : ∀ K, IsPdf (fhK K))
-   (hw : ∀ ε > 0, ∃ K₀ : ℕ, ∀ K ≥ K₀,
-     ∫⁻ h : EuclideanSpace ℝ (Fin n),
-       ENNReal.ofReal ((1 + ‖h‖) * |fh h - fhK K h|) ∂volume
-     < ENNReal.ofReal ε)
-   (r : ℝ) (hr : 0 < r)
-   (ε : ℝ) (hε : 0 < ε)
-   :
-   ∃ K₀ : ℕ, ∀ K ≥ K₀, ∀ y ∈ Metric.closedBall (0 : ℝ (Fin m)) r,
-     ‖cmeR m n S hS A fh y - cmeR m n S hS A (fhK K) y‖ ≤ ε
-  ```
-]
-
-== New Result in Natural Language
-
-#v(-0.5em)
-*Theorem.* Let $A ∈ RR^(m × n)$ be *arbitrary*.
-
-#v(-0.5em)
-Let $#fh$ be a PDF with finite first moment: $integral norm(h) #fh (h) dif h < infinity $.
-
-#v(-0.3em)
-Let $#fhk$ be PDFs that converge to $#fh$ in the "weighted $L¹$" sense:\
-#text(size: 0.8em)[
-  For all $epsilon > 0$ there is a $K_0 in NN$ such that for all $K >= K_0$ we have
-
-  #v(-0.5em)
-  $ integral (1 + norm(h)) abs(#fh (h) - #fhk (h)) dif h < epsilon $
-  #v(-0.5em)
-]
-
-Let $r > 0$ and let $ε > 0$.
-Then there is $K_0$ such that for all $K ≥ K_0$ and all observations $y$ in the ball $‖y‖ ≤ r$:
-
-#v(-0.3em)
-$ ‖#cme#h(0em) (y) - #cmek#h(0em) (y)‖ ≤ ε $
-
-== New Result: Discussion
-
-- Finite first moment $integral norm(h) #fh (h) dif h < infinity$
-  - no problem
-
-- Weighted $L^1$ convergence $integral (1 + norm(h)) abs(#fh (h) - #fhk (h)) dif h < epsilon$
- - *new result:* fulfilled by #text(fill: c-fhk)[GMMs]!
-
-#text(size: 1em)[
+#v(0.2em)
+#text(size: 0.85em)[
   #punchline[
-    The GMM estimator converges for arbitrary $A$ with no analytic
-    hypothesis on the prior beyond a PDF with finite first moment.
+    Every PDF with finite first moment is a weighted $L^1$ limit of GMM PDFs.
+  ]
+]
+
+== Natural Language to Lean (1/3)
+
+#v(-0.3em)
+#text(size: 0.85em)[
+  *Theorem.* Let $n in NN$, and let $#pf : RR^n -> RR$ be a measurable PDF with $integral_(RR^n) norm(h) thin #pf (h) dif h < oo$.
+]
+
+#pause
+
+#codeblock(raw-size: 0.95em, hl: colorize-fg)[
+  ```lean
+  theorem gmm_density_weighted_L1
+    (n : ℕ)
+    (f : ℝⁿ → ℝ)
+    (hfm : Measurable f)
+    (hpdf : IsPdf f)
+    (hfmom : Integrable (fun h => ‖h‖ * f h)) :
+  ```
+]
+
+== Natural Language to Lean (2/3)
+
+#v(-0.3em)
+#text(size: 0.85em)[
+  Then there exists a sequence of GMM PDFs $(#pfk)_(K in NN)$
+]
+
+#pause
+
+#codeblock(raw-size: 0.95em, hl: colorize-fg)[
+  ```lean
+    ∃ g : ℕ → ℝⁿ → ℝ,
+      (∀ K, IsGmmPdf (g K)) ∧
+  ```
+]
+
+== Natural Language to Lean (3/3)
+
+#v(-0.4em)
+#text(size: 0.85em)[
+  such that $lim_(K -> oo) integral_(RR^n) (1 + norm(h)) thin abs(#pf (h) - #pfk (h)) dif h = 0$, i.e.,
+  #v(-0.3em)
+  $
+    forall epsilon > 0, quad exists K_0 in NN, quad forall K >= K_0, quad integral_(RR^n) (1 + norm(h)) thin abs(#pf (h) - #pfk (h)) dif h < epsilon.
+  $
+]
+
+#pause
+
+#codeblock(raw-size: 0.95em, hl: colorize-fg)[
+  ```lean
+      (∀ ε > 0, ∃ K₀, ∀ K ≥ K₀,
+        ∫ h, (1 + ‖h‖) * |f h - g K h| < ε)
+  ```
+]
+
+== Theorem in Lean
+
+#v(-0.2em)
+#codeblock(raw-size: 1.0em, hl: colorize-fg)[
+  ```lean
+  theorem gmm_density_weighted_L1
+    (n : ℕ)
+    (f : ℝⁿ → ℝ)
+    (hfm : Measurable f)
+    (hpdf : IsPdf f)
+    (hfmom : Integrable (fun h => ‖h‖ * f h))
+    :
+    ∃ g : ℕ → ℝⁿ → ℝ,
+      (∀ K, IsGmmPdf (g K)) ∧
+      (∀ ε > 0, ∃ K₀, ∀ K ≥ K₀,
+        ∫ h, (1 + ‖h‖) * |f h - g K h| < ε)
+  ```
+]
+
+= Conditional Mean Estimation
+
+== GMM--CME Universality
+
+#v(-0.5em)
+#text(size: 0.76em)[
+  *Theorem.* Let $A in RR^(d times n)$ be *arbitrary*, $S succ 0$, and let $#pf$ be a measurable PDF with $integral_(RR^n) norm(h)^2 thin #pf (h) dif h < oo$.
+
+  #pause
+  Then there exists a sequence of GMMs $(#pfk)_(K in NN)$ whose CMEs $#cmek$ satisfy:
+
+  #pause
+  + *Locally uniform convergence:* for every radius $r > 0$,
+    #v(-0.4em)
+    $
+      lim_(K -> oo) sup_(norm(y) <= r) norm(#cmek#h(0em) (y) - #cme#h(0em) (y)) = 0.
+    $
+    #v(-0.4em)
+  #pause
+  + *Full-vector $L^2$ convergence:* if $ker A = {0}$,
+    #v(-0.4em)
+    $
+      lim_(K -> oo) EE[norm(#cmek#h(0em) (Y) - #cme#h(0em) (Y))^2] = 0.
+    $
+    #v(-0.4em)
+  #pause
+  + *Asymptotic MSE optimality:* if $ker A = {0}$,
+    #v(-0.4em)
+    $
+      lim_(K -> oo) EE[norm(#cmek#h(0em) (Y) - H)^2] = EE[norm(#cme#h(0em) (Y) - H)^2].
+    $
+]
+
+== Beyond Injective $A$
+
+#v(-0.5em)
+#text(size: 0.78em)[
+  - What if $ker A != {0}$ (underdetermined / rank-deficient $A$)?
+    #pause
+    - *Predicted-observation $L^2$ convergence* still holds for arbitrary $A$:
+      #v(-0.3em)
+      $
+        lim_(K -> oo) EE[norm(A(#cmek#h(0em) (Y) - #cme#h(0em) (Y)))^2] = 0.
+      $
+      #v(-0.3em)
+    #pause
+  - *Fix for bounded-support priors* ($#pf (h) = 0$ for $norm(h) > R$):
+    - Radially clipping $#cmek$ to $overline(B)(0, R)$ restores full-vector locally uniform, $L^2$, and MSE convergence for *arbitrary* $A in RR^(d times n)$ --- with no compact-support assumption on $#pfk$.
+]
+
+#pause
+#v(-0.1em)
+#text(size: 0.8em)[
+  #punchline[
+    Full proofs (and all counterexamples) are in the paper & Lean repository.
   ]
 ]
 
 == Summary
 
-#v(-0.3em)
-- *Lean + agents* is now a working loop for real math
-- We *formalized* the published GMM estimator theorem
-- *New result:* GMM estimator converges for arbitrary $A$
+#v(-0.2em)
+- *Lean + agents* is a working loop for formalizing real mathematics
+- *GMMs* are universal approximators in weighted $L^1$ norm
+- *Closed-form GMM CMEs* converge locally uniformly, in $L^2$, and achieve asymptotic MSE optimality
 
 #pause
 
-#v(-0.1em)
+#v(0.2em)
 #punchline[Verify it yourself!]
-- https://github.com/michael-koller-91/cme-lean
-#place(bottom + right, image("images/qr-code.jpg", width: 30%))
-
-= Backup
-
-== Axiom Check
-
-- compilation is almost enough
-- `#print axioms cme_uniform_balls_eps` prints
-
-```lean
-[propext, Classical.choice, Quot.sound]
-```
-
-- *propositional extensionality*: equivalent statements are interchangeable
-- *quotient soundness*: when you group elements together using an equivalence
-  relation, any two elements related by it become strictly equal
-- you want to see only these three axioms
+- Code: #link("https://github.com/michael-koller-91/cme-lean")[github.com/michael-koller-91/cme-lean]
+- Paper: #link("https://hexagonmath.org/2612.09525v1")[hexagonmath.org/2612.09525v1]
+#place(bottom + right, image("images/qr-code.jpg", width: 26%))
