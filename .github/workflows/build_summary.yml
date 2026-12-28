@@ -6,18 +6,12 @@ on:
       - main
     paths:
       - "summary.typ"
-      - "WeightedL1ApproxByGMM.typ"
-      - "LocallyUniformCMEConvergence.typ"
-      - "LpAndMSECMEConvergence.typ"
       - "refs.bib"
       - "Makefile"
       - ".github/workflows/build_summary.yml"
   pull_request:
     paths:
       - "summary.typ"
-      - "WeightedL1ApproxByGMM.typ"
-      - "LocallyUniformCMEConvergence.typ"
-      - "LpAndMSECMEConvergence.typ"
       - "refs.bib"
       - "Makefile"
       - ".github/workflows/build_summary.yml"
@@ -39,31 +33,16 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: typst-community/setup-typst@v4
-      - run: make
+      - run: make summary
       - uses: actions/upload-artifact@v4
         with:
           name: summary-pdf
           path: summary.pdf
-      - uses: actions/upload-artifact@v4
-        with:
-          name: weighted-l1-approx-by-gmm-pdf
-          path: WeightedL1ApproxByGMM.pdf
-      - uses: actions/upload-artifact@v4
-        with:
-          name: locally-uniform-cme-convergence-pdf
-          path: LocallyUniformCMEConvergence.pdf
-      - uses: actions/upload-artifact@v4
-        with:
-          name: lp-and-mse-cme-convergence-pdf
-          path: LpAndMSECMEConvergence.pdf
-      - name: Stage PDFs for GitHub Pages
+      - name: Stage PDF for GitHub Pages
         if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
         run: |
           mkdir -p _site
           cp summary.pdf _site/summary.pdf
-          cp WeightedL1ApproxByGMM.pdf _site/WeightedL1ApproxByGMM.pdf
-          cp LocallyUniformCMEConvergence.pdf _site/LocallyUniformCMEConvergence.pdf
-          cp LpAndMSECMEConvergence.pdf _site/LpAndMSECMEConvergence.pdf
       - uses: actions/upload-pages-artifact@v3
         if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
         with:
