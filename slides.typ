@@ -1,12 +1,32 @@
 #import "@preview/touying:0.8.0": *
-#import themes.simple: *
+#import themes.metropolis: *
 #import "@preview/fletcher:0.6.0" as fletcher: diagram, node, edge
 
-#show: simple-theme.with(aspect-ratio: "16-9")
+#show: metropolis-theme.with(
+  aspect-ratio: "16-9",
+  footer: self => self.info.title,
+  config-info(
+    title: [Formalizing GMM-Based Conditional Mean Estimation in Lean],
+    author: [Michael Koller],
+    date: [January 2027],
+  ),
+)
 
-// `hl` optionally names a show-rule function that is applied to the block's
-// raw text (e.g. `colorize-fg` below), to color individual identifiers.
-#let codeblock(raw-size: 0.8em, hl: none, body) = block(
+#set text(font: "Inter")
+
+// Star quantities of the GMM story, color-coded so the talk can say
+// "replace magenta with blue": magenta = true density f (unknown),
+// blue = its GMM approximation f^((K)).
+#let c-f = rgb("#be185d")
+#let c-fk = rgb("#2563eb")
+#let pf = text(fill: c-f)[$f$]
+#let pfk = text(fill: c-fk)[$f^((K))$]
+#let cme = text(fill: c-f)[$hat(h)$]
+#let cmek = text(fill: c-fk)[$hat(h)^((K))$]
+
+// `hl` optionally colors whole-word `f` (magenta) and `g` (blue) inside
+// the code block while preserving Typst's syntax highlighting.
+#let codeblock(raw-size: 0.8em, hl: false, body) = block(
   fill: rgb("#f6f8fa"),
   stroke: 0.5pt + rgb("#d0d7de"),
   inset: 0.6em,
@@ -15,10 +35,11 @@
 )[
   #show raw: set text(size: raw-size)
   #show raw: set par(leading: 0.3em)
-  #if hl == none [
+  #if hl [
+    #show regex("\\bf\\b"): set text(fill: c-f)
+    #show regex("\\bg\\b"): set text(fill: c-fk)
     #body
   ] else [
-    #show raw.where(block: true): hl
     #body
   ]
 ]
@@ -33,52 +54,15 @@
 )
 
 #let punchline(body) = block(
-  fill: rgb("#eef2ff"),
-  inset: 0.8em,
-  radius: 0.3em,
+  fill: rgb("#f3f6f8"),
+  stroke: (left: 3pt + rgb("#eb811b")),
+  inset: 0.75em,
+  radius: (right: 0.3em),
   width: 100%,
-  align(center, strong(body)),
+  align(center, text(fill: rgb("#23373b"), weight: "semibold", body)),
 )
 
-// Star quantities of the GMM story, color-coded so the talk can say
-// "replace orange with blue": orange = true density f (unknown),
-// blue = its GMM approximation f^((K)).
-#let c-f = rgb("#ea580c")
-#let c-fk = rgb("#2563eb")
-#let pf = text(fill: c-f)[$f$]
-#let pfk = text(fill: c-fk)[$f^((K))$]
-#let cme = text(fill: c-f)[$hat(h)$]
-#let cmek = text(fill: c-fk)[$hat(h)^((K))$]
-
-// Show rule for Lean code blocks: color the whole-word identifiers `f`
-// (orange) and `g` (blue) so they visually match the math slides.
-#let colorize-fg(it) = {
-  let lines = it.text.split("\n")
-  if lines.len() > 1 and lines.last() == "" {
-    lines = lines.slice(0, lines.len() - 1)
-  }
-  lines.map(line => {
-    let out = ()
-    let stage = line.split(regex("\\bg\\b"))
-    for i in range(stage.len()) {
-      if i > 0 { out.push(text(fill: c-fk, "g")) }
-      let sub = stage.at(i).split(regex("\\bf\\b"))
-      for j in range(sub.len()) {
-        if j > 0 { out.push(text(fill: c-f, "f")) }
-        out.push(text(sub.at(j)))
-      }
-    }
-    out.join()
-  }).join(linebreak())
-}
-
-#title-slide[
-  = Formalizing GMM-Based Conditional Mean Estimation \ in Lean
-  #v(1.5em)
-  Michael Koller
-  #v(0.5em)
-  January 2027
-]
+#title-slide()
 
 == Outline
 
@@ -163,7 +147,7 @@
 
 == Definitions & Theorems in Lean
 
-#codeblock[
+#codeblock(raw-size: 0.92em)[
   ```lean
   def IsPdf (f : ℝⁿ → ℝ) : Prop :=
     0 ≤ f                             -- nonnegative
@@ -174,7 +158,7 @@
 
 #pause
 
-#codeblock[
+#codeblock(raw-size: 0.92em)[
   ```lean
   theorem mixture_isPdf
     (f g : ℝⁿ → ℝ)                    -- given two functions ℝⁿ → ℝ
@@ -241,7 +225,7 @@
 
 #pause
 
-#v(-0.8em)
+#v(0.5em)
 #text(size: 0.9em)[
   #punchline[Compilation is the product in Lean; in C++ it just gets you to testing!]
 ]
@@ -307,7 +291,7 @@ In the repository:
     columns: (0.85fr, 1.15fr),
     gutter: 0.8em,
     [
-      *The model*
+      *The signal model*
 
       $ Y = A H + N quad in RR^d $
 
@@ -343,9 +327,8 @@ In the repository:
   )
 ]
 
-#slide(repeat: 6, self => [
+#slide(title: [Why Weighted $L^1$?], repeat: 6, self => [
   #let (uncover, only) = utils.methods(self)
-  #place(hide[== Why Weighted $L^1$?])
 
   #v(-0.2em)
   #text(size: 0.78em)[
@@ -412,11 +395,11 @@ In the repository:
 
 #v(-0.3em)
 #text(size: 0.85em)[
-  *Theorem.* Let $n in NN$, and let $#pf : RR^n -> RR$ be a measurable PDF with $integral_(RR^n) norm(h) thin #pf (h) dif h < oo$.
+  *Theorem.* Let $n in NN$, and let $#pf : RR^n -> RR$ be a PDF with $integral_(RR^n) norm(h) thin #pf (h) dif h < oo$.
 
   #pause
 
-  Then there exists a sequence of GMM PDFs $(#pfk)_(K in NN)$ such that
+  Then there exists a sequence of GMMs $(#pfk)_(K in NN)$ such that
   #v(-0.2em)
   $
     lim_(K -> oo) integral_(RR^n) (1 + norm(h)) thin abs(#pf (h) - #pfk (h)) dif h = 0.
@@ -427,7 +410,7 @@ In the repository:
 #v(0.2em)
 #text(size: 0.85em)[
   #punchline[
-    Every PDF with finite first moment is a weighted $L^1$ limit of GMM PDFs.
+    Every PDF with finite first moment is a weighted $L^1$ limit of GMMs.
   ]
 ]
 
@@ -435,19 +418,18 @@ In the repository:
 
 #v(-0.3em)
 #text(size: 0.85em)[
-  *Theorem.* Let $n in NN$, and let $#pf : RR^n -> RR$ be a measurable PDF with $integral_(RR^n) norm(h) thin #pf (h) dif h < oo$.
+  *Theorem.* Let $n in NN$, and let $#pf : RR^n -> RR$ be a PDF with $integral_(RR^n) norm(h) thin #pf (h) dif h < oo$.
 ]
 
 #pause
 
-#codeblock(raw-size: 0.95em, hl: colorize-fg)[
+#codeblock(raw-size: 0.95em, hl: true)[
   ```lean
   theorem gmm_density_weighted_L1
     (n : ℕ)
     (f : ℝⁿ → ℝ)
-    (hfm : Measurable f)
     (hpdf : IsPdf f)
-    (hfmom : Integrable (fun h => ‖h‖ * f h)) :
+    (hfmom : Integrable (fun h => ‖h‖ * f h))
   ```
 ]
 
@@ -455,13 +437,14 @@ In the repository:
 
 #v(-0.3em)
 #text(size: 0.85em)[
-  Then there exists a sequence of GMM PDFs $(#pfk)_(K in NN)$
+  Then there exists a sequence of GMMs $(#pfk)_(K in NN)$
 ]
 
 #pause
 
-#codeblock(raw-size: 0.95em, hl: colorize-fg)[
+#codeblock(raw-size: 0.95em, hl: true)[
   ```lean
+    :
     ∃ g : ℕ → ℝⁿ → ℝ,
       (∀ K, IsGmmPdf (g K)) ∧
   ```
@@ -480,7 +463,7 @@ In the repository:
 
 #pause
 
-#codeblock(raw-size: 0.95em, hl: colorize-fg)[
+#codeblock(raw-size: 0.95em, hl: true)[
   ```lean
       Tendsto (fun K => ∫ h, (1 + ‖h‖) * |f h - g K h|)
         atTop (nhds 0)
@@ -490,12 +473,11 @@ In the repository:
 == Theorem in Lean
 
 #v(-0.2em)
-#codeblock(raw-size: 1.0em, hl: colorize-fg)[
+#codeblock(raw-size: 1.0em, hl: true)[
   ```lean
   theorem gmm_density_weighted_L1
     (n : ℕ)
     (f : ℝⁿ → ℝ)
-    (hfm : Measurable f)
     (hpdf : IsPdf f)
     (hfmom : Integrable (fun h => ‖h‖ * f h))
     :
@@ -524,14 +506,14 @@ In the repository:
     $
     #v(-0.4em)
   #pause
-  + *Full-vector $L^2$ convergence:* if $ker A = {0}$,
+  + *Full-vector $L^2$ convergence:* if $op("null") A = {0}$,
     #v(-0.4em)
     $
       lim_(K -> oo) EE[norm(#cmek#h(0em) (Y) - #cme#h(0em) (Y))^2] = 0.
     $
     #v(-0.4em)
   #pause
-  + *Asymptotic MSE optimality:* if $ker A = {0}$,
+  + *Asymptotic MSE optimality:* if $op("null") A = {0}$,
     #v(-0.4em)
     $
       lim_(K -> oo) EE[norm(#cmek#h(0em) (Y) - H)^2] = EE[norm(#cme#h(0em) (Y) - H)^2].
@@ -542,16 +524,16 @@ In the repository:
 
 #v(0.1em)
 #text(size: 0.82em)[
-  - What if $ker A != {0}$ (underdetermined / rank-deficient $A$)?
+  - What if $op("null") A != {0}$ (underdetermined / rank-deficient $A$)?
     #pause
     - *Predicted-observation $L^2$ convergence* still holds for arbitrary $A$:
       #v(-0.1em)
       $
-        lim_(K -> oo) EE[norm(#text(fill: rgb("#dc2626"))[$A$] (#cmek#h(0em) (Y) - #cme#h(0em) (Y)))^2] = 0.
+        lim_(K -> oo) EE[norm(#text(fill: rgb("#15803d"))[$A$] (#cmek#h(0em) (Y) - #cme#h(0em) (Y)))^2] = 0.
       $
       #v(0.6em)
     #pause
-  - *Fix for bounded-support priors* ($#pf (h) = 0$ for $norm(h) > R$):
+  - *Bounded-support priors* ($#pf (h) = 0$ for $norm(h) > R$):
     - Radially clipping $#cmek$ to $overline(B)(0, R)$ restores all full-vector results for *arbitrary* $A$.
 ]
 
