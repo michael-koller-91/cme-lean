@@ -283,7 +283,7 @@ In the repository:
 
 = Gaussian Mixture Models (GMMs)
 
-== Estimation Setup: Big Picture
+== Channel Estimation Setup: Big Picture
 
 #v(-0.5em)
 #text(size: 0.78em)[
@@ -299,7 +299,7 @@ In the repository:
       - observation matrix: $A in RR^(d times n)$
       - channel with PDF: $H tilde #pf$ on $RR^n$
       - Gaussian noise with PDF: $N tilde g_(0, S)$ on $RR^d$
-      - observation with marginal PDF: $Y tilde f_y$
+      - observation with PDF: $Y tilde f_y$
       #pause
       - *but #pf is not known!*
     ],
@@ -349,16 +349,20 @@ In the repository:
         width: 100%,
       )[
         *(i) Invertible $A$* (uniform convergence)
-        #text(size: 0.88em)[
-          #only(2)[
-            $
-              <= sup_h abs(#pf (h) - #pfk (h)) integral_(RR^n) norm(h) thin g_(0, S)(y - A h) dif h
-            $
-          ]
-          #only("3-")[
-            $
-              <= underbrace(sup_h abs(#pf (h) - #pfk (h)), -> 0) integral_(RR^n) norm(h) thin g_(0, S)(y - A h) dif h
-            $
+        #block(height: 3.6em, width: 100%, inset: (top: 0.4em))[
+          #align(top + center)[
+            #text(size: 0.88em)[
+              #only(2)[
+                $
+                  <= sup_h abs(#pf (h) - #pfk (h)) integral_(RR^n) norm(h) thin g_(0, S)(y - A h) dif h
+                $
+              ]
+              #only("3-")[
+                $
+                  <= underbrace(sup_h abs(#pf (h) - #pfk (h)), -> 0) integral_(RR^n) norm(h) thin g_(0, S)(y - A h) dif h
+                $
+              ]
+            ]
           ]
         ]
       ]),
@@ -370,16 +374,20 @@ In the repository:
         width: 100%,
       )[
         *(ii) Arbitrary $A$* (weighted $L^1$)
-        #text(size: 0.88em)[
-          #only(4)[
-            $
-              <= c_0 integral_(RR^n) norm(h) thin abs(#pf (h) - #pfk (h)) dif h
-            $
-          ]
-          #only("5-")[
-            $
-              <= c_0 underbrace(integral_(RR^n) norm(h) thin abs(#pf (h) - #pfk (h)) dif h, -> 0)
-            $
+        #block(height: 3.6em, width: 100%, inset: (top: 0.4em))[
+          #align(top + center)[
+            #text(size: 0.88em)[
+              #only(4)[
+                $
+                  <= c_0 thin class("normal", integral_(RR^n) norm(h) thin abs(#pf (h) - #pfk (h)) dif h)
+                $
+              ]
+              #only("5-")[
+                $
+                  <= c_0 thin underbrace(integral_(RR^n) norm(h) thin abs(#pf (h) - #pfk (h)) dif h, -> 0)
+                $
+              ]
+            ]
           ]
         ]
       ]),
