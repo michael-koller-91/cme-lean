@@ -332,7 +332,7 @@ In the repository:
 
   #v(-0.2em)
   #text(size: 0.78em)[
-    Comparing $#cme#h(0em) (y)$ and $#cmek#h(0em) (y)$ boils down to controlling:
+    Bounding $norm(#cme#h(0em) (y) - #cmek#h(0em) (y))$ boils down to controlling:
     #v(-0.3em)
     $
       integral_(RR^n) norm(h) thin g_(0, S)(y - A h) thin abs(#pf (h) - #pfk (h)) dif h
