@@ -469,12 +469,12 @@ In the repository:
 
 == Natural Language to Lean (3/3)
 
-#v(-0.4em)
+#v(-0.3em)
 #text(size: 0.85em)[
-  such that $lim_(K -> oo) integral_(RR^n) (1 + norm(h)) thin abs(#pf (h) - #pfk (h)) dif h = 0$, i.e.,
-  #v(-0.3em)
+  such that
+  #v(-0.2em)
   $
-    forall epsilon > 0, quad exists K_0 in NN, quad forall K >= K_0, quad integral_(RR^n) (1 + norm(h)) thin abs(#pf (h) - #pfk (h)) dif h < epsilon.
+    lim_(K -> oo) integral_(RR^n) (1 + norm(h)) thin abs(#pf (h) - #pfk (h)) dif h = 0.
   $
 ]
 
@@ -482,8 +482,8 @@ In the repository:
 
 #codeblock(raw-size: 0.95em, hl: colorize-fg)[
   ```lean
-      (∀ ε > 0, ∃ K₀, ∀ K ≥ K₀,
-        ∫ h, (1 + ‖h‖) * |f h - g K h| < ε)
+      Tendsto (fun K => ∫ h, (1 + ‖h‖) * |f h - g K h|)
+        atTop (nhds 0)
   ```
 ]
 
@@ -501,8 +501,8 @@ In the repository:
     :
     ∃ g : ℕ → ℝⁿ → ℝ,
       (∀ K, IsGmmPdf (g K)) ∧
-      (∀ ε > 0, ∃ K₀, ∀ K ≥ K₀,
-        ∫ h, (1 + ‖h‖) * |f h - g K h| < ε)
+      Tendsto (fun K => ∫ h, (1 + ‖h‖) * |f h - g K h|)
+        atTop (nhds 0)
   ```
 ]
 
@@ -512,9 +512,8 @@ In the repository:
 
 #v(-0.5em)
 #text(size: 0.76em)[
-  *Theorem.* Let $A in RR^(d times n)$ be *arbitrary*, $S succ 0$, and let $#pf$ be a measurable PDF with $integral_(RR^n) norm(h)^2 thin #pf (h) dif h < oo$.
+  *Theorem.* Let $A in RR^(d times n)$ be *arbitrary* and let $#pf$ be a PDF with $integral_(RR^n) norm(h)^2 thin #pf (h) dif h < oo$.
 
-  #pause
   Then there exists a sequence of GMMs $(#pfk)_(K in NN)$ whose CMEs $#cmek$ satisfy:
 
   #pause
@@ -541,26 +540,26 @@ In the repository:
 
 == Beyond Injective $A$
 
-#v(-0.5em)
-#text(size: 0.78em)[
+#v(0.1em)
+#text(size: 0.82em)[
   - What if $ker A != {0}$ (underdetermined / rank-deficient $A$)?
     #pause
     - *Predicted-observation $L^2$ convergence* still holds for arbitrary $A$:
-      #v(-0.3em)
+      #v(-0.1em)
       $
-        lim_(K -> oo) EE[norm(A(#cmek#h(0em) (Y) - #cme#h(0em) (Y)))^2] = 0.
+        lim_(K -> oo) EE[norm(#text(fill: rgb("#dc2626"))[$A$] (#cmek#h(0em) (Y) - #cme#h(0em) (Y)))^2] = 0.
       $
-      #v(-0.3em)
+      #v(0.6em)
     #pause
   - *Fix for bounded-support priors* ($#pf (h) = 0$ for $norm(h) > R$):
-    - Radially clipping $#cmek$ to $overline(B)(0, R)$ restores full-vector locally uniform, $L^2$, and MSE convergence for *arbitrary* $A in RR^(d times n)$ --- with no compact-support assumption on $#pfk$.
+    - Radially clipping $#cmek$ to $overline(B)(0, R)$ restores all full-vector results for *arbitrary* $A$.
 ]
 
 #pause
-#v(-0.1em)
-#text(size: 0.8em)[
+#v(0.8em)
+#text(size: 0.88em)[
   #punchline[
-    Full proofs (and all counterexamples) are in the paper & Lean repository.
+    One estimator to rule them all:\ closed-form, universal, and asymptotically optimal.
   ]
 ]
 
