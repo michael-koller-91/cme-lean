@@ -128,22 +128,19 @@
 
 == Quirks of Lean
 
-#v(-0.4em)
-#text(size: 0.92em)[
-  - function calling: `f x` --- where Python writes `f(x)`
-    #pause
-    - e.g.: `Fin n` constructs `{0, 1, ..., n - 1}`
-    #pause
-    - `f x y` instead of `f(x, y)`
+- function calling: `f x` --- where Python writes `f(x)`
   #pause
-  - function with two arguments: `A → B → C`, not `A × B → C`
-    #pause
-    - read as `A → (B → C)`
-    #pause
-    - e.g.: `ℕ → ℝⁿ → ℝ`
-      - give me a `K : ℕ`, I'll give you back an `ℝⁿ → ℝ`
-      - a sequence of functions: $f^((K)) : RR^n -> RR$
-]
+  - e.g.: `Fin n` constructs `{0, 1, ..., n - 1}`
+  #pause
+  - `f x y` instead of `f(x, y)`
+#pause
+- function with two arguments: `A → B → C`, not `A × B → C`
+  #pause
+  - read as `A → (B → C)`
+  #pause
+  - e.g.: `ℕ → ℝⁿ → ℝ`
+    - give me a `K : ℕ`, I'll give you back an `ℝⁿ → ℝ`
+    - a sequence of functions: $f^((K)) : RR^n -> RR$
 
 == Definitions & Theorems in Lean
 
@@ -274,160 +271,43 @@ In the repository:
 #pause
 
 #v(0.3em)
-#text(size: 0.9em)[
-  #punchline[
-    Not one line of the proofs was written by hand --- \ the human contribution was
-    the definitions and statements.
-  ]
+#punchline[
+  Not one line of the proofs was written by hand --- \ the human contribution was
+  definitions and theorem statements.
 ]
 
 = Gaussian Mixture Models (GMMs)
 
-== Channel Estimation Setup: Big Picture
+== What is a GMM?
 
-#v(-0.5em)
-#text(size: 0.78em)[
-  #grid(
-    columns: (0.85fr, 1.15fr),
-    gutter: 0.8em,
-    [
-      *The signal model*
-
-      $ Y = A H + N quad in RR^d $
-
-      #pause
-      - observation matrix: $A in RR^(d times n)$
-      - channel with PDF: $H tilde #pf$ on $RR^n$
-      - Gaussian noise with PDF: $N tilde g_(0, S)$ on $RR^d$
-      - observation with PDF: $Y tilde f_y$
-      #pause
-      - *but #pf is not known!*
-    ],
-    pause,
-    [
-      *Estimation*
-      - MSE-optimal: Conditional Mean Estimator (CME)
-      #v(-0.3em)
-
-      $ #cme#h(0em) (y) = integral_(RR^n) h thin (g_(0, S)(y - A h) #pf (h)) / (f_y (y)) dif h $
-
-      #v(-0.3em)
-      #pause
-      - approximate #pf by a GMM PDF #pfk
-      #pause
-      - GMM CME (available in *closed form*):
-      #v(-0.3em)
-
-      $ #cmek#h(0em) (y) = integral_(RR^n) h thin (g_(0, S)(y - A h) #pfk (h)) / (f_y^((K)) (y)) dif h $
-
-      #v(-0.3em)
-      #pause
-      - *Goal:* $#cmek#h(0em) (y)$ approximates $#cme#h(0em) (y)$
-    ],
-  )
-]
-
-#slide(title: [Why Weighted $L^1$?], repeat: 6, self => [
-  #let (uncover, only) = utils.methods(self)
-
-  #v(-0.2em)
-  #text(size: 0.78em)[
-    Bounding $norm(#cme#h(0em) (y) - #cmek#h(0em) (y))$ boils down to controlling:
-    #v(-0.3em)
-    $
-      integral_(RR^n) norm(h) thin g_(0, S)(y - A h) thin abs(#pf (h) - #pfk (h)) dif h
-    $
-    #v(-0.1em)
-    #grid(
-      columns: (1.25fr, 0.95fr),
-      gutter: 0.7em,
-      uncover("2-", block(
-        fill: rgb("#f6f8fa"),
-        stroke: 0.5pt + rgb("#d0d7de"),
-        inset: 0.45em,
-        radius: 0.3em,
-        width: 100%,
-      )[
-        *(i) Invertible $A$* (uniform convergence)
-        #block(height: 3.6em, width: 100%, inset: (top: 0.4em))[
-          #align(top + center)[
-            #text(size: 0.88em)[
-              #only(2)[
-                $
-                  <= sup_h abs(#pf (h) - #pfk (h)) integral_(RR^n) norm(h) thin g_(0, S)(y - A h) dif h
-                $
-              ]
-              #only("3-")[
-                $
-                  <= underbrace(sup_h abs(#pf (h) - #pfk (h)), -> 0) integral_(RR^n) norm(h) thin g_(0, S)(y - A h) dif h
-                $
-              ]
-            ]
-          ]
-        ]
-      ]),
-      uncover("4-", block(
-        fill: rgb("#f6f8fa"),
-        stroke: 0.5pt + rgb("#d0d7de"),
-        inset: 0.45em,
-        radius: 0.3em,
-        width: 100%,
-      )[
-        *(ii) Arbitrary $A$* (weighted $L^1$)
-        #block(height: 3.6em, width: 100%, inset: (top: 0.4em))[
-          #align(top + center)[
-            #text(size: 0.88em)[
-              #only(4)[
-                $
-                  <= c_0 thin class("normal", integral_(RR^n) norm(h) thin abs(#pf (h) - #pfk (h)) dif h)
-                $
-              ]
-              #only("5-")[
-                $
-                  <= c_0 thin underbrace(integral_(RR^n) norm(h) thin abs(#pf (h) - #pfk (h)) dif h, -> 0)
-                $
-              ]
-            ]
-          ]
-        ]
-      ]),
-    )
-    #v(-0.2em)
-    #uncover("6-", punchline[
-      Target the weighted $L^1$ norm: $integral_(RR^n) (1 + norm(h)) thin abs(#pf (h) - #pfk (h)) dif h -> 0$
-    ])
-  ]
-])
+#v(-0.2em)
+A *Gaussian Mixture Model (GMM)* PDF on $RR^n$ is a convex combination of $K$ multivariate Gaussian densities:
+$
+  #pfk (h) = sum_(i=1)^K w_i thin g_(mu_i, Sigma_i)(h),
+$
+where $w_i >= 0$, $sum_(i=1)^K w_i = 1$, and $g_(mu_i, Sigma_i)$ is a Gaussian PDF
 
 == Universal Weighted $L^1$ Approximation by GMMs
 
-#v(-0.3em)
-#text(size: 0.85em)[
-  *Theorem.* Let $n in NN$, and let $#pf : RR^n -> RR$ be a PDF with $integral_(RR^n) norm(h) thin #pf (h) dif h < oo$.
+*New Theorem.* Let $n in NN$, and let $#pf : RR^n -> RR$ be a PDF with $integral_(RR^n) norm(h) thin #pf (h) dif h < oo$.
 
-  #pause
+#pause
 
-  Then there exists a sequence of GMMs $(#pfk)_(K in NN)$ such that
-  #v(-0.2em)
-  $
-    lim_(K -> oo) integral_(RR^n) (1 + norm(h)) thin abs(#pf (h) - #pfk (h)) dif h = 0.
-  $
-]
+Then there exists a sequence of GMMs $(#pfk)_(K in NN)$ such that
+#v(-0.2em)
+$
+  lim_(K -> oo) integral_(RR^n) (1 + norm(h)) thin abs(#pf (h) - #pfk (h)) dif h = 0.
+$
 
 #pause
 #v(0.2em)
-#text(size: 0.85em)[
-  #punchline[
-    Every PDF with finite first moment is a weighted $L^1$ limit of GMMs.
-  ]
+#punchline[
+  Every PDF with finite first moment is a weighted $L^1$ limit of GMMs.
 ]
 
 == Natural Language to Lean (1/3)
 
-#v(-0.3em)
-#text(size: 0.85em)[
-  *Theorem.* Let $n in NN$, and let $#pf : RR^n -> RR$ be a PDF with $integral_(RR^n) norm(h) thin #pf (h) dif h < oo$.
-]
+*New Theorem.* Let $n in NN$, and let $#pf : RR^n -> RR$ be a PDF with $integral_(RR^n) norm(h) thin #pf (h) dif h < oo$.
 
 #pause
 
@@ -443,31 +323,25 @@ In the repository:
 
 == Natural Language to Lean (2/3)
 
-#v(-0.3em)
-#text(size: 0.85em)[
-  Then there exists a sequence of GMMs $(#pfk)_(K in NN)$
-]
+Then there exists a sequence of GMMs $(#pfk)_(K in NN)$
 
 #pause
 
 #codeblock(raw-size: 0.95em, hl: true)[
   ```lean
-    :
-    ∃ g : ℕ → ℝⁿ → ℝ,
-      (∀ K, IsGmmPdf (g K)) ∧
+    :                             -- then
+    ∃ g : ℕ → ℝⁿ → ℝ,             -- there exists a sequence of functions
+      (∀ K, IsGmmPdf (g K)) ∧     -- all functions are GMMs
   ```
 ]
 
 == Natural Language to Lean (3/3)
 
-#v(-0.3em)
-#text(size: 0.85em)[
-  such that
-  #v(-0.2em)
-  $
-    lim_(K -> oo) integral_(RR^n) (1 + norm(h)) thin abs(#pf (h) - #pfk (h)) dif h = 0.
-  $
-]
+such that
+#v(-0.2em)
+$
+  lim_(K -> oo) integral_(RR^n) (1 + norm(h)) thin abs(#pf (h) - #pfk (h)) dif h = 0.
+$
 
 #pause
 
@@ -498,56 +372,184 @@ In the repository:
 
 = Conditional Mean Estimation
 
-== GMM--CME Universality
+== Channel Estimation Setup: Big Picture
 
 #v(-0.5em)
-#text(size: 0.76em)[
-  *Theorem.* Let $A in RR^(d times n)$ be *arbitrary* and let $#pf$ be a PDF with $integral_(RR^n) norm(h)^2 thin #pf (h) dif h < oo$.
+#text(size: 0.85em)[
+  #grid(
+    columns: (0.92fr, 1.08fr),
+    gutter: 0.8em,
+    align: top,
+    [
+      *The signal model*
+
+      $ Y = A H + N quad in RR^d $
+
+      #pause
+      - observation matrix: $A in RR^(d times n)$
+      - channel with PDF: $H tilde #pf$ on $RR^n$
+      - Gaussian noise with PDF: $N tilde g_(0, S)$ on $RR^d$
+      - observation with PDF: $Y tilde f_y$
+      #pause
+      - *but #pf is not known!*
+    ],
+    pause,
+    [
+      *Estimation*
+      - MSE-optimal: Conditional Mean Estimator (CME)
+      #v(-0.3em)
+
+      #text(size: 1.15em)[
+        $ #cme#h(0em) (y) = integral_(RR^n) h thin (g_(0, S)(y - A h) #pf (h)) / (f_y (y)) dif h $
+      ]
+
+      #v(-0.3em)
+      #pause
+      - approximate #pf by a GMM PDF #pfk
+      #pause
+      - GMM CME (available in *closed form*):
+      #v(-0.3em)
+
+      #text(size: 1.15em)[
+        $ #cmek#h(0em) (y) = integral_(RR^n) h thin (g_(0, S)(y - A h) #pfk (h)) / (f_y^((K)) (y)) dif h $
+      ]
+
+      #v(-0.3em)
+      #pause
+      - *Goal:* $#cmek#h(0em) (y)$ approximates $#cme#h(0em) (y)$
+    ],
+  )
+]
+
+#slide(title: [Why Weighted $L^1$?], repeat: 6, self => [
+  #let (uncover, only) = utils.methods(self)
+
+  #v(-0.4em)
+  #text(size: 0.9em)[
+    Bounding $norm(#cme#h(0em) (y) - #cmek#h(0em) (y))$ boils down to controlling:
+    #v(-0.3em)
+    $
+      integral_(RR^n) norm(h) thin g_(0, S)(y - A h) thin abs(#pf (h) - #pfk (h)) dif h
+    $
+    #v(-0.1em)
+    #grid(
+      columns: (1.28fr, 0.92fr),
+      gutter: 0.6em,
+      uncover("2-", block(
+        fill: rgb("#f6f8fa"),
+        stroke: 0.5pt + rgb("#d0d7de"),
+        inset: 0.45em,
+        radius: 0.3em,
+        width: 100%,
+      )[
+        *(i) Invertible $A$* (uniform convergence)
+        #block(height: 3.8em, width: 100%, inset: (top: 0.4em))[
+          #align(top + center)[
+            #text(size: 0.95em)[
+              #only(2)[
+                $
+                  <= sup_h abs(#pf (h) - #pfk (h)) integral_(RR^n) norm(h) thin g_(0, S)(y - A h) dif h
+                $
+              ]
+              #only("3-")[
+                $
+                  <= underbrace(sup_h abs(#pf (h) - #pfk (h)), -> 0) integral_(RR^n) norm(h) thin g_(0, S)(y - A h) dif h
+                $
+              ]
+            ]
+          ]
+        ]
+      ]),
+      uncover("4-", block(
+        fill: rgb("#f6f8fa"),
+        stroke: 0.5pt + rgb("#d0d7de"),
+        inset: 0.45em,
+        radius: 0.3em,
+        width: 100%,
+      )[
+        *(ii) Arbitrary $A$* (weighted $L^1$)
+        #block(height: 3.8em, width: 100%, inset: (top: 0.4em))[
+          #align(top + center)[
+            #text(size: 0.95em)[
+              #only(4)[
+                $
+                  <= c_0 thin class("normal", integral_(RR^n) norm(h) thin abs(#pf (h) - #pfk (h)) dif h)
+                $
+              ]
+              #only("5-")[
+                $
+                  <= c_0 thin underbrace(integral_(RR^n) norm(h) thin abs(#pf (h) - #pfk (h)) dif h, -> 0)
+                $
+              ]
+            ]
+          ]
+        ]
+      ]),
+    )
+    #v(-0.2em)
+    #uncover("6-", punchline[
+      From Part 2: GMMs achieve $integral_(RR^n) (1 + norm(h)) thin abs(#pf (h) - #pfk (h)) dif h -> 0$!
+    ])
+  ]
+])
+
+== GMM--CME Universality
+
+#v(-0.2em)
+#text(size: 0.86em)[
+  *New Theorem.* Let $A in RR^(d times n)$ be *arbitrary* and let $#pf$ be a PDF with $integral_(RR^n) norm(h)^2 thin #pf (h) dif h < oo$.
 
   Then there exists a sequence of GMMs $(#pfk)_(K in NN)$ whose CMEs $#cmek$ satisfy:
 
+  #v(0.35em)
   #pause
   + *Locally uniform convergence:* for every radius $r > 0$,
-    #v(-0.4em)
-    $
-      lim_(K -> oo) sup_(norm(y) <= r) norm(#cmek#h(0em) (y) - #cme#h(0em) (y)) = 0.
-    $
-    #v(-0.4em)
+    #v(-0.1em)
+    #text(size: 1.15em)[
+      $
+        lim_(K -> oo) sup_(norm(y) <= r) norm(#cmek#h(0em) (y) - #cme#h(0em) (y)) = 0.
+      $
+    ]
+    #v(0.4em)
   #pause
   + *Full-vector $L^2$ convergence:* if $op("null") A = {0}$,
-    #v(-0.4em)
-    $
-      lim_(K -> oo) EE[norm(#cmek#h(0em) (Y) - #cme#h(0em) (Y))^2] = 0.
-    $
-    #v(-0.4em)
+    #v(-0.1em)
+    #text(size: 1.15em)[
+      $
+        lim_(K -> oo) EE[norm(#cmek#h(0em) (Y) - #cme#h(0em) (Y))^2] = 0.
+      $
+    ]
+    #v(0.4em)
   #pause
   + *Asymptotic MSE optimality:* if $op("null") A = {0}$,
-    #v(-0.4em)
-    $
-      lim_(K -> oo) EE[norm(#cmek#h(0em) (Y) - H)^2] = EE[norm(#cme#h(0em) (Y) - H)^2].
-    $
+    #v(-0.1em)
+    #text(size: 1.15em)[
+      $
+        lim_(K -> oo) EE[norm(#cmek#h(0em) (Y) - H)^2] = EE[norm(#cme#h(0em) (Y) - H)^2].
+      $
+    ]
 ]
 
 == Beyond Injective $A$
 
-#v(0.1em)
-#text(size: 0.82em)[
+#v(-0.1em)
+#text(size: 0.95em)[
   - What if $op("null") A != {0}$ (underdetermined / rank-deficient $A$)?
     #pause
     - *Predicted-observation $L^2$ convergence* still holds for arbitrary $A$:
-      #v(-0.1em)
+      #v(-0.2em)
       $
         lim_(K -> oo) EE[norm(#text(fill: rgb("#15803d"))[$A$] (#cmek#h(0em) (Y) - #cme#h(0em) (Y)))^2] = 0.
       $
-      #v(0.6em)
+      #v(0.4em)
     #pause
   - *Bounded-support priors* ($#pf (h) = 0$ for $norm(h) > R$):
     - Radially clipping $#cmek$ to $overline(B)(0, R)$ restores all full-vector results for *arbitrary* $A$.
 ]
 
 #pause
-#v(0.8em)
-#text(size: 0.88em)[
+#v(0.4em)
+#text(size: 0.95em)[
   #punchline[
     One estimator to rule them all:\ closed-form, universal, and asymptotically optimal.
   ]
