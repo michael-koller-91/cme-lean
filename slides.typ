@@ -13,6 +13,7 @@
 )
 
 #set text(font: "Inter")
+#set enum(numbering: n => text(number-width: "tabular")[#n.])
 
 // Star quantities of the GMM story, color-coded so the talk can say
 // "replace magenta with blue": magenta = true density f (unknown),
@@ -122,7 +123,7 @@
 
 - *Agents write the proofs* --- LLMs have gotten genuinely good at generating proof code
 #pause
-- *Mathlib gives them somewhere to search* --- a huge library of formalized math to build on
+- *Mathlib gives them somewhere to search*
 #pause
 - *Compilation is a complete, trustworthy check*
 
@@ -285,7 +286,7 @@ A *Gaussian Mixture Model (GMM)* PDF on $RR^n$ is a convex combination of $K$ mu
 $
   #pfk (h) = sum_(i=1)^K w_i thin g_(mu_i, Sigma_i)(h),
 $
-where $w_i >= 0$, $sum_(i=1)^K w_i = 1$, and $g_(mu_i, Sigma_i)$ is a Gaussian PDF
+where $w_i >= 0$, $sum_(i=1)^K w_i = 1$, and $g_(mu_i, Sigma_i)$ is a Gaussian PDF.
 
 == Universal Weighted $L^1$ Approximation by GMMs
 
@@ -329,9 +330,9 @@ Then there exists a sequence of GMMs $(#pfk)_(K in NN)$
 
 #codeblock(raw-size: 0.95em, hl: true)[
   ```lean
-    :                             -- then
-    ∃ g : ℕ → ℝⁿ → ℝ,             -- there exists a sequence of functions
-      (∀ K, IsGmmPdf (g K)) ∧     -- all functions are GMMs
+    :                           -- then
+    ∃ g : ℕ → ℝⁿ → ℝ,           -- there exists a sequence of functions
+      (∀ K, IsGmmPdf (g K)) ∧   -- all functions are GMMs
   ```
 ]
 
@@ -348,7 +349,7 @@ $
 #codeblock(raw-size: 0.95em, hl: true)[
   ```lean
       Tendsto (fun K => ∫ h, (1 + ‖h‖) * |f h - g K h|)
-        atTop (nhds 0)
+        atTop (nhds 0)          -- as K → ∞, converges to 0
   ```
 ]
 
@@ -362,11 +363,11 @@ $
     (f : ℝⁿ → ℝ)
     (hpdf : IsPdf f)
     (hfmom : Integrable (fun h => ‖h‖ * f h))
-    :
-    ∃ g : ℕ → ℝⁿ → ℝ,
-      (∀ K, IsGmmPdf (g K)) ∧
+    :                           -- then
+    ∃ g : ℕ → ℝⁿ → ℝ,           -- there exists a sequence of functions
+      (∀ K, IsGmmPdf (g K)) ∧   -- all functions are GMMs
       Tendsto (fun K => ∫ h, (1 + ‖h‖) * |f h - g K h|)
-        atTop (nhds 0)
+        atTop (nhds 0)          -- as K → ∞, converges to 0
   ```
 ]
 
@@ -421,12 +422,12 @@ $
   )
 ]
 
-#slide(title: [Why Weighted $L^1$?], repeat: 6, self => [
+#slide(title: [Why Weighted $L^1$?], repeat: 7, self => [
   #let (uncover, only) = utils.methods(self)
 
   #v(-0.4em)
   #text(size: 0.9em)[
-    Bounding $norm(#cme#h(0em) (y) - #cmek#h(0em) (y))$ boils down to controlling:
+    Bounding $norm(#cme#h(0em) (y) - #cmek#h(0em) (y))$ boils down to controlling the numerator:
     #v(-0.3em)
     $
       integral_(RR^n) norm(h) thin g_(0, S)(y - A h) thin abs(#pf (h) - #pfk (h)) dif h
@@ -443,7 +444,7 @@ $
         width: 100%,
       )[
         *(i) Invertible $A$* (uniform convergence)
-        #block(height: 3.8em, width: 100%, inset: (top: 0.4em))[
+        #block(height: 4.8em, width: 100%, inset: (top: 0.4em))[
           #align(top + center)[
             #text(size: 0.95em)[
               #only(2)[
@@ -455,12 +456,16 @@ $
                 $
                   <= underbrace(sup_h abs(#pf (h) - #pfk (h)), -> 0) integral_(RR^n) norm(h) thin g_(0, S)(y - A h) dif h
                 $
+                #v(-0.4em)
+                #uncover("4-", text(size: 0.78em, fill: rgb("#57606a"))[
+                  (integral is $oo$ if $A$ is not invertible)
+                ])
               ]
             ]
           ]
         ]
       ]),
-      uncover("4-", block(
+      uncover("5-", block(
         fill: rgb("#f6f8fa"),
         stroke: 0.5pt + rgb("#d0d7de"),
         inset: 0.45em,
@@ -468,15 +473,15 @@ $
         width: 100%,
       )[
         *(ii) Arbitrary $A$* (weighted $L^1$)
-        #block(height: 3.8em, width: 100%, inset: (top: 0.4em))[
+        #block(height: 4.8em, width: 100%, inset: (top: 0.4em))[
           #align(top + center)[
             #text(size: 0.95em)[
-              #only(4)[
+              #only(5)[
                 $
                   <= c_0 thin class("normal", integral_(RR^n) norm(h) thin abs(#pf (h) - #pfk (h)) dif h)
                 $
               ]
-              #only("5-")[
+              #only("6-")[
                 $
                   <= c_0 thin underbrace(integral_(RR^n) norm(h) thin abs(#pf (h) - #pfk (h)) dif h, -> 0)
                 $
@@ -487,7 +492,7 @@ $
       ]),
     )
     #v(-0.2em)
-    #uncover("6-", punchline[
+    #uncover("7-", punchline[
       From Part 2: GMMs achieve $integral_(RR^n) (1 + norm(h)) thin abs(#pf (h) - #pfk (h)) dif h -> 0$!
     ])
   ]
@@ -503,7 +508,7 @@ $
 
   #v(0.35em)
   #pause
-  + *Locally uniform convergence:* for every radius $r > 0$,
+  + *Worst-case error on any bounded region:* for every radius $r > 0$,
     #v(-0.1em)
     #text(size: 1.15em)[
       $
@@ -530,30 +535,46 @@ $
     ]
 ]
 
-== Beyond Injective $A$
+#slide(title: [What if $op("null") A != {0}$?], repeat: 4, self => [
+  #let (uncover, only) = utils.methods(self)
 
-#v(-0.1em)
-#text(size: 0.95em)[
-  - What if $op("null") A != {0}$ (underdetermined / rank-deficient $A$)?
-    #pause
-    - *Predicted-observation $L^2$ convergence* still holds for arbitrary $A$:
+  #v(-0.1em)
+  #text(size: 0.95em)[
+    - *Predicted-observation $L^2$ convergence* still holds for arbitrary (underdetermined / rank-deficient) $A$:
       #v(-0.2em)
       $
         lim_(K -> oo) EE[norm(#text(fill: rgb("#15803d"))[$A$] (#cmek#h(0em) (Y) - #cme#h(0em) (Y)))^2] = 0.
       $
       #v(0.4em)
-    #pause
-  - *Bounded-support priors* ($#pf (h) = 0$ for $norm(h) > R$):
-    - Radially clipping $#cmek$ to $overline(B)(0, R)$ restores all full-vector results for *arbitrary* $A$.
-]
-
-#pause
-#v(0.4em)
-#text(size: 0.95em)[
-  #punchline[
-    One estimator to rule them all:\ closed-form, universal, and asymptotically optimal.
+    #let item2-part = block(width: 100%, above: 0pt, below: 0pt)[
+      - *Bounded-support priors* ($#pf (h) = 0$ for $norm(h) > R$):
+        - Radially clipping $#cmek$ to radius $R$ (enforcing $norm(#cmek#h(0em) (y)) <= R$) restores all full-vector results for *arbitrary* $A$.
+    ]
+    #let item2-full = block(width: 100%, above: 0pt, below: 0pt)[
+      - *Bounded-support priors* ($#pf (h) = 0$ for $norm(h) > R$):
+        - Radially clipping $#cmek$ to radius $R$ (enforcing $norm(#cmek#h(0em) (y)) <= R$) restores all full-vector results for *arbitrary* $A$.
+        - _Intuition:_ the true CME already satisfies $norm(#cme#h(0em) (y)) <= R$, so clipping $#cmek#h(0em) (y)$ can only reduce error.
+    ]
+    #layout(sz => {
+      let h = measure(width: sz.width, item2-full).height
+      block(width: 100%, height: h)[
+        #align(top)[
+          #only(2, item2-part)
+          #only("3-", item2-full)
+        ]
+      ]
+    })
   ]
-]
+
+  #v(0.4em)
+  #uncover("4-")[
+    #text(size: 0.95em)[
+      #punchline[
+        One estimator to rule them all:\ closed-form, universal, and asymptotically optimal.
+      ]
+    ]
+  ]
+])
 
 == Summary
 
