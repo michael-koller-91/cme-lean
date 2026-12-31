@@ -292,3 +292,38 @@ fixes points with `‖x‖ ≤ R` and rescales points with `‖x‖ > R` to norm
 public noncomputable def ballClip {n : ℕ} (R : ℝ) (x : EuclideanSpace ℝ (Fin n)) :
     EuclideanSpace ℝ (Fin n) :=
   if ‖x‖ ≤ R then x else (R / ‖x‖) • x
+
+/-- Nonlinear noise density: the Gaussian `f_n = N(0, S)` on `ℝ^m` evaluated at
+`y − Φ h`, for an arbitrary observation operator `Φ : ℝ^n → ℝ^m`. -/
+@[expose]
+public noncomputable def noiseDensNL
+    (m n : ℕ)
+    (S : Matrix (Fin m) (Fin m) ℝ)
+    (hS : S.PosDef)
+    (Φ : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m))
+    (y : EuclideanSpace ℝ (Fin m))
+    (h : EuclideanSpace ℝ (Fin n)) : ℝ :=
+  multivariateGaussianPDF m (0 : Fin m → ℝ) S hS (y - Φ h)
+
+/-- Nonlinear marginal observation density `f_y(y) = ∫ f_n(y − Φ h) f(h) dh`. -/
+@[expose]
+public noncomputable def fyPDFNL
+    (m n : ℕ)
+    (S : Matrix (Fin m) (Fin m) ℝ)
+    (hS : S.PosDef)
+    (Φ : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m))
+    (f : EuclideanSpace ℝ (Fin n) → ℝ)
+    (y : EuclideanSpace ℝ (Fin m)) : ℝ :=
+  ∫ h : EuclideanSpace ℝ (Fin n), noiseDensNL m n S hS Φ y h * f h ∂volume
+
+/-- Nonlinear conditional mean estimate `ĥ(y) = ∫ h f_n(y − Φ h) f(h) / f_y(y) dh ∈ ℝ^n`. -/
+@[expose]
+public noncomputable def cmeNL
+    (m n : ℕ)
+    (S : Matrix (Fin m) (Fin m) ℝ)
+    (hS : S.PosDef)
+    (Φ : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m))
+    (f : EuclideanSpace ℝ (Fin n) → ℝ)
+    (y : EuclideanSpace ℝ (Fin m)) : EuclideanSpace ℝ (Fin n) :=
+  ∫ h : EuclideanSpace ℝ (Fin n),
+    ((noiseDensNL m n S hS Φ y h * f h) / fyPDFNL m n S hS Φ f y) • h

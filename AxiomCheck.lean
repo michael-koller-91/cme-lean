@@ -124,3 +124,9 @@ info: 'clipped_cme_mse_R' depends on axioms: [propext, Classical.choice, Quot.so
 -/
 #guard_msgs in
 #print axioms clipped_cme_mse_R
+
+/--
+info: 'cme_uniform_balls_NL' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms cme_uniform_balls_NL
