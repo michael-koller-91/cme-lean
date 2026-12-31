@@ -9085,4 +9085,2018 @@ public theorem cme_uniform_balls_eps_NL (m n : ℕ) (S : Matrix (Fin m) (Fin m) 
   tendsto_iSup_norm_eps (fun K y => cmeNL m n S hS Φ fh y - cmeNL m n S hS Φ (fhK K) y)
     (cme_uniform_balls_NL m n S hS Φ hΦ fh hfhpdf hfmom fhK hfhKpdf hw r hr) ε hε
 
+--
+-- Shared nonlinear measure, continuity, pointwise convergence, and excess-MSE lemmas
+--
+
+/-- Rewrite `noiseDensNL` as a multivariate Gaussian PDF centered at `Φ h`, evaluated at `y`. -/
+theorem noiseDensNL_eq_shifted (m n : ℕ) (S : Matrix (Fin m) (Fin m) ℝ) (hS : S.PosDef)
+    (Φ : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m))
+    (y : EuclideanSpace ℝ (Fin m)) (h : EuclideanSpace ℝ (Fin n)) :
+    noiseDensNL m n S hS Φ y h = multivariateGaussianPDF m (Φ h).ofLp S hS y := by
+  rw [noiseDensNL, multivariateGaussianPDF_eq m (0 : Fin m → ℝ) S hS (y - Φ h),
+    multivariateGaussianPDF_eq m (Φ h).ofLp S hS y]
+  simp
+
+/-- For each fixed `h ∈ ℝ^n`, the nonlinear noise density `y ↦ n(y − Φ h)` has unit Lebesgue
+mass on `ℝ^m`. -/
+theorem lintegral_noiseDensNL_one (m n : ℕ) (S : Matrix (Fin m) (Fin m) ℝ) (hS : S.PosDef)
+    (Φ : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m)) (h : EuclideanSpace ℝ (Fin n)) :
+    ∫⁻ y : EuclideanSpace ℝ (Fin m), ENNReal.ofReal (noiseDensNL m n S hS Φ y h) ∂volume = 1 := by
+  simp_rw [noiseDensNL_eq_shifted m n S hS Φ _ h]
+  have hint1 :
+    ∫ y : EuclideanSpace ℝ (Fin m), multivariateGaussianPDF m (Φ h).ofLp S hS y ∂volume = 1 := by
+    simpa using integral_multivariateGaussianPDF_one m (Φ h) S hS
+  have hinteg :
+    Integrable (fun y : EuclideanSpace ℝ (Fin m) => multivariateGaussianPDF m (Φ h).ofLp S hS y)
+      volume :=
+    Integrable.of_integral_ne_zero (by rw [hint1]; norm_num)
+  have hnonneg :
+    ∀ y : EuclideanSpace ℝ (Fin m), 0 ≤ multivariateGaussianPDF m (Φ h).ofLp S hS y := by
+    intro y
+    rw [← noiseDensNL_eq_shifted m n S hS Φ y h]
+    exact (noiseDensNL_pos m n S hS Φ y h).le
+  rw [← ofReal_integral_eq_lintegral_ofReal hinteg (Filter.Eventually.of_forall hnonneg), hint1,
+    ENNReal.ofReal_one]
+
+/-- Joint measurability of `(h, y) ↦ noiseDensNL m n S hS Φ y h` for measurable `Φ`. -/
+theorem measurable_noiseDensNL_prod (m n : ℕ) (S : Matrix (Fin m) (Fin m) ℝ) (hS : S.PosDef)
+    (Φ : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m)) (hΦ : Measurable Φ) :
+    Measurable
+      (fun p : EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin m) =>
+        noiseDensNL m n S hS Φ p.2 p.1) :=
+  (multivariateGaussianPDF_continuous m (0 : Fin m → ℝ) S hS).measurable.comp
+    (measurable_snd.sub (hΦ.comp measurable_fst))
+
+/-- Joint measurability of `(y, h) ↦ noiseDensNL m n S hS Φ y h` for measurable `Φ`. -/
+theorem measurable_noiseDensNL_prod_swap (m n : ℕ) (S : Matrix (Fin m) (Fin m) ℝ) (hS : S.PosDef)
+    (Φ : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m)) (hΦ : Measurable Φ) :
+    Measurable
+      (fun p : EuclideanSpace ℝ (Fin m) × EuclideanSpace ℝ (Fin n) =>
+        noiseDensNL m n S hS Φ p.1 p.2) :=
+  (multivariateGaussianPDF_continuous m (0 : Fin m → ℝ) S hS).measurable.comp
+    (measurable_fst.sub (hΦ.comp measurable_snd))
+
+/-- For any measurable `Φ` and any prior PDF `f`, the induced observation density `fyPDFNL` is a
+PDF on `ℝ^m`. -/
+theorem isPdf_fyPDFNL (m n : ℕ) (S : Matrix (Fin m) (Fin m) ℝ) (hS : S.PosDef)
+    (Φ : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m)) (hΦ : Measurable Φ)
+    (f : EuclideanSpace ℝ (Fin n) → ℝ) (hf : IsPdf f) :
+    IsPdf (fyPDFNL m n S hS Φ f) := by
+  have hfy_nonneg : ∀ y : EuclideanSpace ℝ (Fin m), 0 ≤ fyPDFNL m n S hS Φ f y := fun y =>
+    MeasureTheory.integral_nonneg fun h => mul_nonneg (noiseDensNL_pos m n S hS Φ y h).le (hf.1 h)
+  refine ⟨hfy_nonneg, ?_⟩
+  have hnd_meas := measurable_noiseDensNL_prod_swap m n S hS Φ hΦ
+  have hf_aem :
+    AEMeasurable (fun p : EuclideanSpace ℝ (Fin m) × EuclideanSpace ℝ (Fin n) => f p.2)
+      (volume.prod volume) :=
+    (integrable_of_isPdf hf).aestronglyMeasurable.aemeasurable.comp_quasiMeasurePreserving
+      Measure.quasiMeasurePreserving_snd
+  have hprod_aem :
+    AEMeasurable
+      (fun p : EuclideanSpace ℝ (Fin m) × EuclideanSpace ℝ (Fin n) =>
+        ENNReal.ofReal (noiseDensNL m n S hS Φ p.1 p.2 * f p.2))
+      (volume.prod volume) :=
+    (hnd_meas.aemeasurable.mul hf_aem).ennreal_ofReal
+  set c₀ : ℝ := ((2 * Real.pi) ^ ((m : ℝ) / 2) * Real.sqrt S.det)⁻¹
+  have hfy_lint :
+    ∀ y : EuclideanSpace ℝ (Fin m),
+      ENNReal.ofReal (fyPDFNL m n S hS Φ f y) =
+        ∫⁻ h : EuclideanSpace ℝ (Fin n),
+          ENNReal.ofReal (noiseDensNL m n S hS Φ y h * f h) ∂volume := by
+    intro y
+    have hpos : ∀ h, 0 ≤ noiseDensNL m n S hS Φ y h * f h := fun h =>
+      mul_nonneg (noiseDensNL_pos m n S hS Φ y h).le (hf.1 h)
+    have hprodM : AEStronglyMeasurable (fun h => noiseDensNL m n S hS Φ y h * f h) volume :=
+      ((aemeasurable_noiseDensNL m n S hS Φ hΦ y).mul
+          (integrable_of_isPdf hf).aestronglyMeasurable.aemeasurable).aestronglyMeasurable
+    have hinteg : Integrable (fun h => noiseDensNL m n S hS Φ y h * f h) volume := by
+      refine
+        Integrable.mono' ((integrable_of_isPdf hf).smul c₀) hprodM
+          (Filter.Eventually.of_forall fun h => ?_)
+      rw [Real.norm_eq_abs, abs_of_nonneg (hpos h)]
+      exact mul_le_mul_of_nonneg_right (noiseDensNL_le_const m n S hS Φ y h) (hf.1 h)
+    exact ofReal_integral_eq_lintegral_ofReal hinteg (Filter.Eventually.of_forall hpos)
+  have hlint_one :
+    ∫⁻ y : EuclideanSpace ℝ (Fin m), ENNReal.ofReal (fyPDFNL m n S hS Φ f y) ∂volume = 1 := by
+    calc
+      ∫⁻ y : EuclideanSpace ℝ (Fin m), ENNReal.ofReal (fyPDFNL m n S hS Φ f y) ∂volume =
+          ∫⁻ y : EuclideanSpace ℝ (Fin m),
+            ∫⁻ h : EuclideanSpace ℝ (Fin n),
+              ENNReal.ofReal (noiseDensNL m n S hS Φ y h * f h) ∂volume ∂volume := by
+        simp_rw [hfy_lint]
+      _ =
+          ∫⁻ h : EuclideanSpace ℝ (Fin n),
+            ∫⁻ y : EuclideanSpace ℝ (Fin m),
+              ENNReal.ofReal (noiseDensNL m n S hS Φ y h * f h) ∂volume ∂volume := by
+        rw [lintegral_lintegral_swap hprod_aem]
+      _ =
+          ∫⁻ h : EuclideanSpace ℝ (Fin n),
+            (∫⁻ y : EuclideanSpace ℝ (Fin m),
+                ENNReal.ofReal (noiseDensNL m n S hS Φ y h) ∂volume) *
+              ENNReal.ofReal (f h) ∂volume := by
+        refine lintegral_congr fun h => ?_
+        have hfac :
+          (fun y : EuclideanSpace ℝ (Fin m) =>
+              ENNReal.ofReal (noiseDensNL m n S hS Φ y h * f h)) =
+            fun y => ENNReal.ofReal (noiseDensNL m n S hS Φ y h) * ENNReal.ofReal (f h) :=
+          funext fun y => ENNReal.ofReal_mul (noiseDensNL_pos m n S hS Φ y h).le
+        rw [hfac, lintegral_mul_const]
+        exact (hnd_meas.comp (measurable_id.prodMk measurable_const)).ennreal_ofReal
+      _ = ∫⁻ h : EuclideanSpace ℝ (Fin n), ENNReal.ofReal (f h) ∂volume := by
+        refine lintegral_congr fun h => ?_
+        rw [lintegral_noiseDensNL_one m n S hS Φ h, one_mul]
+      _ = ENNReal.ofReal (∫ h : EuclideanSpace ℝ (Fin n), f h ∂volume) :=
+        (ofReal_integral_eq_lintegral_ofReal (integrable_of_isPdf hf)
+            (Filter.Eventually.of_forall hf.1)).symm
+      _ = 1 := by rw [hf.2, ENNReal.ofReal_one]
+  rw [integral_eq_lintegral_of_nonneg_ae (Filter.Eventually.of_forall hfy_nonneg)
+      (fy_cont_NL m n S hS Φ hΦ f hf).aestronglyMeasurable,
+    hlint_one]
+  simp
+
+/-- `obsLawNL` is a probability measure whenever `fh` is a PDF and `Φ` is measurable. -/
+theorem isProbabilityMeasure_obsLawNL (m n : ℕ) (S : Matrix (Fin m) (Fin m) ℝ) (hS : S.PosDef)
+    (Φ : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m)) (hΦ : Measurable Φ)
+    (fh : EuclideanSpace ℝ (Fin n) → ℝ) (hfhpdf : IsPdf fh) :
+    IsProbabilityMeasure (obsLawNL m n S hS Φ fh) := by
+  have hpdf := isPdf_fyPDFNL m n S hS Φ hΦ fh hfhpdf
+  refine ⟨?_⟩
+  rw [obsLawNL, withDensity_apply _ MeasurableSet.univ, Measure.restrict_univ,
+    ← ofReal_integral_eq_lintegral_ofReal (integrable_of_isPdf hpdf)
+      (Filter.Eventually.of_forall hpdf.1),
+    hpdf.2, ENNReal.ofReal_one]
+
+/-- Factor the observation density `fyPDFNL` out of `cmeNL`. -/
+theorem cmeNL_eq_inv_smul_integral (m n : ℕ) (S : Matrix (Fin m) (Fin m) ℝ) (hS : S.PosDef)
+    (Φ : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m))
+    (f : EuclideanSpace ℝ (Fin n) → ℝ) (y : EuclideanSpace ℝ (Fin m)) :
+    cmeNL m n S hS Φ f y =
+      (fyPDFNL m n S hS Φ f y)⁻¹ •
+        ∫ h : EuclideanSpace ℝ (Fin n), (noiseDensNL m n S hS Φ y h * f h) • h ∂volume := by
+  unfold cmeNL
+  have heq :
+    (fun h : EuclideanSpace ℝ (Fin n) =>
+        ((noiseDensNL m n S hS Φ y h * f h) / fyPDFNL m n S hS Φ f y) • h) =
+      fun h => (fyPDFNL m n S hS Φ f y)⁻¹ • ((noiseDensNL m n S hS Φ y h * f h) • h) := by
+    funext h
+    rw [div_eq_inv_mul, mul_smul]
+  rw [heq, integral_smul]
+
+/-- Continuity of `y ↦ cmeNL m n S hS Φ f y` on `ℝ^m` for any measurable `Φ` and finite-first-moment
+PDF `f`. -/
+theorem continuous_cmeNL (m n : ℕ) (S : Matrix (Fin m) (Fin m) ℝ) (hS : S.PosDef)
+    (Φ : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m)) (hΦ : Measurable Φ)
+    (f : EuclideanSpace ℝ (Fin n) → ℝ) (hf : IsPdf f)
+    (hfmom : MeasureTheory.Integrable (fun h : EuclideanSpace ℝ (Fin n) => ‖h‖ * f h) volume) :
+    Continuous (fun y => cmeNL m n S hS Φ f y) := by
+  classical
+  set c₀ : ℝ := ((2 * Real.pi) ^ ((m : ℝ) / 2) * Real.sqrt S.det)⁻¹
+  have hnum_cont :
+    Continuous
+      (fun y : EuclideanSpace ℝ (Fin m) =>
+        ∫ h : EuclideanSpace ℝ (Fin n), (noiseDensNL m n S hS Φ y h * f h) • h ∂volume) := by
+    have hFm :
+      ∀ y : EuclideanSpace ℝ (Fin m),
+        AEStronglyMeasurable
+          (fun h : EuclideanSpace ℝ (Fin n) => (noiseDensNL m n S hS Φ y h * f h) • h) volume :=
+      fun y =>
+      (((aemeasurable_noiseDensNL m n S hS Φ hΦ y).mul
+              (integrable_of_isPdf hf).aestronglyMeasurable.aemeasurable).smul
+          measurable_id.aemeasurable).aestronglyMeasurable
+    have hbnd :
+      ∀ (y : EuclideanSpace ℝ (Fin m)) (h : EuclideanSpace ℝ (Fin n)),
+        ‖(noiseDensNL m n S hS Φ y h * f h) • h‖ ≤ c₀ * (‖h‖ * f h) :=
+      fun y h => posterior_norm_le_NL m n S hS Φ f hf y h
+    have hbint : Integrable (fun h : EuclideanSpace ℝ (Fin n) => c₀ * (‖h‖ * f h)) volume :=
+      hfmom.smul c₀
+    have hcont :
+      ∀ h : EuclideanSpace ℝ (Fin n),
+        Continuous
+          (fun y : EuclideanSpace ℝ (Fin m) => (noiseDensNL m n S hS Φ y h * f h) • h) := by
+      intro h
+      have hndc : Continuous (fun y : EuclideanSpace ℝ (Fin m) => noiseDensNL m n S hS Φ y h) :=
+        (multivariateGaussianPDF_continuous m (0 : Fin m → ℝ) S hS).comp
+          (continuous_id.sub continuous_const)
+      exact (hndc.mul continuous_const).smul continuous_const
+    refine continuous_iff_continuousAt.mpr fun y => ?_
+    exact
+      MeasureTheory.continuousAt_of_dominated (x₀ := y)
+        (bound := fun h : EuclideanSpace ℝ (Fin n) => c₀ * (‖h‖ * f h))
+        (Filter.Eventually.of_forall hFm)
+        (Filter.Eventually.of_forall fun x => Filter.Eventually.of_forall (hbnd x)) hbint
+        (Filter.Eventually.of_forall fun h => (hcont h).continuousAt)
+  have hden_cont : Continuous (fun y => (fyPDFNL m n S hS Φ f y)⁻¹) :=
+    (fy_cont_NL m n S hS Φ hΦ f hf).inv₀ fun y => (fy_pos_NL m n S hS Φ hΦ f hf y).ne'
+  have heq :
+    (fun y => cmeNL m n S hS Φ f y) = fun y =>
+      (fyPDFNL m n S hS Φ f y)⁻¹ •
+        ∫ h : EuclideanSpace ℝ (Fin n), (noiseDensNL m n S hS Φ y h * f h) • h ∂volume :=
+    funext fun y => cmeNL_eq_inv_smul_integral m n S hS Φ f y
+  rw [heq]
+  exact hden_cont.smul hnum_cont
+
+/-- Pointwise convergence everywhere of the nonlinear CME sequence `ĥ^{(K)}(y) → ĥ(y)`. -/
+theorem cme_tendsto_pointwise_NL (m n : ℕ) (S : Matrix (Fin m) (Fin m) ℝ) (hS : S.PosDef)
+    (Φ : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m)) (hΦ : Measurable Φ)
+    (fh : EuclideanSpace ℝ (Fin n) → ℝ) (hfhpdf : IsPdf fh)
+    (hfmom : MeasureTheory.Integrable (fun h : EuclideanSpace ℝ (Fin n) => ‖h‖ * fh h) volume)
+    (fhK : ℕ → EuclideanSpace ℝ (Fin n) → ℝ) (hfhKpdf : ∀ K, IsPdf (fhK K))
+    (hw :
+      ∀ ε > 0,
+        ∃ K₀ : ℕ,
+          ∀ K ≥ K₀,
+            ∫⁻ h : EuclideanSpace ℝ (Fin n), ENNReal.ofReal ((1 + ‖h‖) * |fh h - fhK K h|) ∂volume <
+              ENNReal.ofReal ε)
+    (y : EuclideanSpace ℝ (Fin m)) :
+    Tendsto (fun K => cmeNL m n S hS Φ (fhK K) y) atTop (𝓝 (cmeNL m n S hS Φ fh y)) := by
+  rw [tendsto_iff_norm_sub_tendsto_zero]
+  set r : ℝ := ‖y‖ + 1
+  have hr : 0 < r := by positivity
+  have hy_mem : y ∈ Metric.closedBall (0 : EuclideanSpace ℝ (Fin m)) r := by
+    rw [Metric.mem_closedBall, dist_zero_right]; linarith
+  have hsup := cme_uniform_balls_NL m n S hS Φ hΦ fh hfhpdf hfmom fhK hfhKpdf hw r hr
+  have h0 :
+    Tendsto (fun K => ENNReal.ofReal ‖cmeNL m n S hS Φ fh y - cmeNL m n S hS Φ (fhK K) y‖)
+      atTop (𝓝 0) :=
+    tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hsup (fun _ => bot_le)
+      (fun K => le_iSup₂_of_le y hy_mem le_rfl)
+  have h1 :
+    Tendsto
+      (fun K =>
+        ENNReal.toReal (ENNReal.ofReal ‖cmeNL m n S hS Φ fh y - cmeNL m n S hS Φ (fhK K) y‖))
+      atTop (𝓝 0) :=
+    (ENNReal.continuousAt_toReal (x := (0 : ℝ≥0∞)) (by simp)).tendsto.comp h0
+  have h2 :
+    Tendsto (fun K => ‖cmeNL m n S hS Φ fh y - cmeNL m n S hS Φ (fhK K) y‖) atTop (𝓝 0) :=
+    Tendsto.congr' (Filter.Eventually.of_forall fun K => by simp) h1
+  simpa only [norm_sub_rev] using h2
+
+/-- Joint `AEMeasurable` of the nonlinear joint density `(h, y) ↦ fh h * noiseDensNL m n S hS Φ y h`. -/
+theorem aemeasurable_jointDensity_NL (m n : ℕ) (S : Matrix (Fin m) (Fin m) ℝ) (hS : S.PosDef)
+    (Φ : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m)) (hΦ : Measurable Φ)
+    (fh : EuclideanSpace ℝ (Fin n) → ℝ) (hfhpdf : IsPdf fh) :
+    AEMeasurable
+      (fun p : EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin m) =>
+        fh p.1 * noiseDensNL m n S hS Φ p.2 p.1)
+      (volume.prod volume) :=
+  ((integrable_of_isPdf hfhpdf).aestronglyMeasurable.aemeasurable.comp_quasiMeasurePreserving
+        Measure.quasiMeasurePreserving_fst).mul
+    (measurable_noiseDensNL_prod m n S hS Φ hΦ).aemeasurable
+
+/-- The `H`-marginal of `jointLawNL` has density `fh`. -/
+theorem jointLawNL_map_fst (m n : ℕ) (S : Matrix (Fin m) (Fin m) ℝ) (hS : S.PosDef)
+    (Φ : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m)) (hΦ : Measurable Φ)
+    (fh : EuclideanSpace ℝ (Fin n) → ℝ) (hfhpdf : IsPdf fh) :
+    (jointLawNL m n S hS Φ fh).map Prod.fst =
+      volume.withDensity (fun h => ENNReal.ofReal (fh h)) := by
+  ext s hs
+  rw [Measure.map_apply measurable_fst hs, jointLawNL, withDensity_apply _ (measurable_fst hs),
+    withDensity_apply _ hs]
+  have hprod_aem :
+    AEMeasurable
+      (fun p : EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin m) =>
+        ENNReal.ofReal (fh p.1 * noiseDensNL m n S hS Φ p.2 p.1))
+      ((volume.restrict s).prod volume) :=
+    ((aemeasurable_jointDensity_NL m n S hS Φ hΦ fh hfhpdf).mono_measure
+        (Measure.prod_mono Measure.restrict_le_self le_rfl)).ennreal_ofReal
+  have hpre : Prod.fst ⁻¹' s = s ×ˢ (Set.univ : Set (EuclideanSpace ℝ (Fin m))) := by
+    ext p; simp
+  rw [hpre, ← Measure.prod_restrict, Measure.restrict_univ, lintegral_prod _ hprod_aem]
+  refine lintegral_congr fun h => ?_
+  have hfac :
+    (fun y : EuclideanSpace ℝ (Fin m) => ENNReal.ofReal (fh h * noiseDensNL m n S hS Φ y h)) =
+      fun y => ENNReal.ofReal (fh h) * ENNReal.ofReal (noiseDensNL m n S hS Φ y h) :=
+    funext fun y => ENNReal.ofReal_mul (hfhpdf.1 h)
+  rw [hfac, lintegral_const_mul, lintegral_noiseDensNL_one m n S hS Φ h, mul_one]
+  exact
+    ((measurable_noiseDensNL_prod m n S hS Φ hΦ).comp
+        (measurable_const.prodMk measurable_id)).ennreal_ofReal
+
+/-- The `Y`-marginal of `jointLawNL` is `obsLawNL`. -/
+theorem jointLawNL_map_snd (m n : ℕ) (S : Matrix (Fin m) (Fin m) ℝ) (hS : S.PosDef)
+    (Φ : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m)) (hΦ : Measurable Φ)
+    (fh : EuclideanSpace ℝ (Fin n) → ℝ) (hfhpdf : IsPdf fh) :
+    (jointLawNL m n S hS Φ fh).map Prod.snd = obsLawNL m n S hS Φ fh := by
+  ext t ht
+  rw [Measure.map_apply measurable_snd ht, jointLawNL, obsLawNL,
+    withDensity_apply _ (measurable_snd ht), withDensity_apply _ ht]
+  have hprod_aem :
+    AEMeasurable
+      (fun p : EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin m) =>
+        ENNReal.ofReal (fh p.1 * noiseDensNL m n S hS Φ p.2 p.1))
+      (volume.prod (volume.restrict t)) :=
+    ((aemeasurable_jointDensity_NL m n S hS Φ hΦ fh hfhpdf).mono_measure
+        (Measure.prod_mono le_rfl Measure.restrict_le_self)).ennreal_ofReal
+  have hpre : Prod.snd ⁻¹' t = (Set.univ : Set (EuclideanSpace ℝ (Fin n))) ×ˢ t := by
+    ext p; simp
+  rw [hpre, ← Measure.prod_restrict, Measure.restrict_univ, lintegral_prod_symm _ hprod_aem]
+  set c₀ : ℝ := ((2 * Real.pi) ^ ((m : ℝ) / 2) * Real.sqrt S.det)⁻¹
+  refine lintegral_congr fun y => ?_
+  have hpos : ∀ h, 0 ≤ noiseDensNL m n S hS Φ y h * fh h := fun h =>
+    mul_nonneg (noiseDensNL_pos m n S hS Φ y h).le (hfhpdf.1 h)
+  have hpm : AEStronglyMeasurable (fun h => noiseDensNL m n S hS Φ y h * fh h) volume :=
+    ((aemeasurable_noiseDensNL m n S hS Φ hΦ y).mul
+        (integrable_of_isPdf hfhpdf).aestronglyMeasurable.aemeasurable).aestronglyMeasurable
+  have hinteg : Integrable (fun h => noiseDensNL m n S hS Φ y h * fh h) volume := by
+    refine
+      Integrable.mono' ((integrable_of_isPdf hfhpdf).smul c₀) hpm
+        (Filter.Eventually.of_forall fun h => ?_)
+    rw [Real.norm_eq_abs, abs_of_nonneg (hpos h)]
+    exact mul_le_mul_of_nonneg_right (noiseDensNL_le_const m n S hS Φ y h) (hfhpdf.1 h)
+  rw [show fyPDFNL m n S hS Φ fh y = ∫ h, noiseDensNL m n S hS Φ y h * fh h ∂volume from rfl,
+    ofReal_integral_eq_lintegral_ofReal hinteg (Filter.Eventually.of_forall hpos)]
+  refine lintegral_congr fun h => by rw [mul_comm]
+
+/-- Conditional Jensen inequality for the nonlinear posterior mean. -/
+theorem norm_sq_cmeNL_le (m n : ℕ) (S : Matrix (Fin m) (Fin m) ℝ) (hS : S.PosDef)
+    (Φ : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m)) (hΦ : Measurable Φ)
+    (fh : EuclideanSpace ℝ (Fin n) → ℝ) (hfhpdf : IsPdf fh)
+    (hfmom : Integrable (fun h : EuclideanSpace ℝ (Fin n) => ‖h‖ * fh h) volume)
+    (hfmom2 : Integrable (fun h : EuclideanSpace ℝ (Fin n) => ‖h‖ ^ 2 * fh h) volume)
+    (y : EuclideanSpace ℝ (Fin m)) :
+    ‖cmeNL m n S hS Φ fh y‖ ^ 2 ≤
+      (∫ h : EuclideanSpace ℝ (Fin n), ‖h‖ ^ 2 * (noiseDensNL m n S hS Φ y h * fh h) ∂volume) /
+        fyPDFNL m n S hS Φ fh y := by
+  set c₀ : ℝ := ((2 * Real.pi) ^ ((m : ℝ) / 2) * Real.sqrt S.det)⁻¹
+  have hden_pos : 0 < fyPDFNL m n S hS Φ fh y := fy_pos_NL m n S hS Φ hΦ fh hfhpdf y
+  let w : EuclideanSpace ℝ (Fin n) → ℝ := fun h =>
+    (noiseDensNL m n S hS Φ y h * fh h) / fyPDFNL m n S hS Φ fh y
+  have hw_nn : ∀ h, 0 ≤ w h := fun h =>
+    div_nonneg (mul_nonneg (noiseDensNL_pos m n S hS Φ y h).le (hfhpdf.1 h)) hden_pos.le
+  have hnd_int : Integrable (fun h => noiseDensNL m n S hS Φ y h * fh h) volume := by
+    have hpm : AEStronglyMeasurable (fun h => noiseDensNL m n S hS Φ y h * fh h) volume :=
+      ((aemeasurable_noiseDensNL m n S hS Φ hΦ y).mul
+          (integrable_of_isPdf hfhpdf).aestronglyMeasurable.aemeasurable).aestronglyMeasurable
+    refine
+      Integrable.mono' ((integrable_of_isPdf hfhpdf).smul c₀) hpm
+        (Filter.Eventually.of_forall fun h => ?_)
+    rw [Real.norm_eq_abs,
+      abs_of_nonneg (mul_nonneg (noiseDensNL_pos m n S hS Φ y h).le (hfhpdf.1 h))]
+    exact mul_le_mul_of_nonneg_right (noiseDensNL_le_const m n S hS Φ y h) (hfhpdf.1 h)
+  have hw_int : Integrable w volume := hnd_int.div_const (fyPDFNL m n S hS Φ fh y)
+  have hw_one : ∫ h, w h ∂volume = 1 := by
+    show ∫ h, (noiseDensNL m n S hS Φ y h * fh h) / fyPDFNL m n S hS Φ fh y ∂volume = 1
+    rw [integral_div]
+    exact div_self hden_pos.ne'
+  have hwn_int : Integrable (fun h => w h * ‖h‖) volume := by
+    have hint :=
+      (posterior_integrable_NL m n S hS Φ hΦ fh hfhpdf y hfmom).norm.div_const
+        (fyPDFNL m n S hS Φ fh y)
+    refine hint.congr (Filter.Eventually.of_forall fun h => ?_)
+    dsimp only
+    rw [norm_smul, Real.norm_eq_abs,
+      abs_of_nonneg (mul_nonneg (noiseDensNL_pos m n S hS Φ y h).le (hfhpdf.1 h))]
+    simp only [w]; ring
+  have hw2_int : Integrable (fun h => w h * ‖h‖ ^ 2) volume := by
+    have hpm : AEStronglyMeasurable (fun h => w h * ‖h‖ ^ 2) volume :=
+      hw_int.aestronglyMeasurable.mul (continuous_norm.pow 2).aestronglyMeasurable
+    refine
+      Integrable.mono' (hfmom2.const_mul (c₀ / fyPDFNL m n S hS Φ fh y)) hpm
+        (Filter.Eventually.of_forall fun h => ?_)
+    rw [Real.norm_eq_abs, abs_of_nonneg (mul_nonneg (hw_nn h) (sq_nonneg _))]
+    calc
+      w h * ‖h‖ ^ 2 = (noiseDensNL m n S hS Φ y h / fyPDFNL m n S hS Φ fh y) * (‖h‖ ^ 2 * fh h) :=
+        by simp only [w]; ring
+      _ ≤ (c₀ / fyPDFNL m n S hS Φ fh y) * (‖h‖ ^ 2 * fh h) :=
+        mul_le_mul_of_nonneg_right
+          (div_le_div_of_nonneg_right (noiseDensNL_le_const m n S hS Φ y h) hden_pos.le)
+          (mul_nonneg (sq_nonneg _) (hfhpdf.1 h))
+  set t : ℝ := ‖cmeNL m n S hS Φ fh y‖
+  have ht_le : t ≤ ∫ h, w h * ‖h‖ ∂volume := by
+    calc
+      t = ‖∫ h, w h • h ∂volume‖ := rfl
+      _ ≤ ∫ h, ‖w h • h‖ ∂volume := norm_integral_le_integral_norm _
+      _ = ∫ h, w h * ‖h‖ ∂volume := by
+        refine integral_congr_ae (Filter.Eventually.of_forall fun h => ?_)
+        dsimp only
+        rw [norm_smul, Real.norm_eq_abs, abs_of_nonneg (hw_nn h)]
+  have hamgm : 2 * t * (∫ h, w h * ‖h‖ ∂volume) ≤ t ^ 2 + ∫ h, w h * ‖h‖ ^ 2 ∂volume := by
+    have hpt : ∀ h, 2 * t * (w h * ‖h‖) ≤ t ^ 2 * w h + w h * ‖h‖ ^ 2 := fun h => by
+      nlinarith [sq_nonneg (t - ‖h‖), hw_nn h]
+    calc
+      2 * t * (∫ h, w h * ‖h‖ ∂volume) = ∫ h, 2 * t * (w h * ‖h‖) ∂volume := by
+        rw [integral_const_mul]
+      _ ≤ ∫ h, (t ^ 2 * w h + w h * ‖h‖ ^ 2) ∂volume :=
+        integral_mono (hwn_int.const_mul (2 * t)) ((hw_int.const_mul (t ^ 2)).add hw2_int) hpt
+      _ = t ^ 2 * (∫ h, w h ∂volume) + ∫ h, w h * ‖h‖ ^ 2 ∂volume := by
+        rw [integral_add (hw_int.const_mul (t ^ 2)) hw2_int, integral_const_mul]
+      _ = t ^ 2 + ∫ h, w h * ‖h‖ ^ 2 ∂volume := by rw [hw_one, mul_one]
+  have hsq_le : t ^ 2 ≤ ∫ h, w h * ‖h‖ ^ 2 ∂volume := by
+    have ht_nn : 0 ≤ t := norm_nonneg _
+    nlinarith
+  have hrhs_eq :
+    ∫ h, w h * ‖h‖ ^ 2 ∂volume =
+      (∫ h, ‖h‖ ^ 2 * (noiseDensNL m n S hS Φ y h * fh h) ∂volume) / fyPDFNL m n S hS Φ fh y := by
+    rw [← integral_div]
+    refine integral_congr_ae (Filter.Eventually.of_forall fun h => ?_)
+    simp only [w]; ring
+  rw [← hrhs_eq]
+  exact hsq_le
+
+/-- If `fh` has finite second moment, then the optimal nonlinear CME lies in `L²(obsLawNL)`. -/
+theorem integrable_norm_sq_cmeNL_obsLaw (m n : ℕ) (S : Matrix (Fin m) (Fin m) ℝ) (hS : S.PosDef)
+    (Φ : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m)) (hΦ : Measurable Φ)
+    (fh : EuclideanSpace ℝ (Fin n) → ℝ) (hfhpdf : IsPdf fh)
+    (hfmom : Integrable (fun h : EuclideanSpace ℝ (Fin n) => ‖h‖ * fh h) volume)
+    (hfmom2 : Integrable (fun h : EuclideanSpace ℝ (Fin n) => ‖h‖ ^ 2 * fh h) volume) :
+    Integrable (fun y => ‖cmeNL m n S hS Φ fh y‖ ^ 2) (obsLawNL m n S hS Φ fh) := by
+  have hcme_cont := continuous_cmeNL m n S hS Φ hΦ fh hfhpdf hfmom
+  refine ⟨(hcme_cont.norm.pow 2).aestronglyMeasurable, ?_⟩
+  rw [hasFiniteIntegral_iff_ofReal (Filter.Eventually.of_forall fun y => sq_nonneg _)]
+  have hfy_meas : Measurable (fyPDFNL m n S hS Φ fh) :=
+    (fy_cont_NL m n S hS Φ hΦ fh hfhpdf).measurable
+  rw [obsLawNL,
+    lintegral_withDensity_eq_lintegral_mul₀ (f := fun y => ENNReal.ofReal (fyPDFNL m n S hS Φ fh y))
+      (g := fun y => ENNReal.ofReal (‖cmeNL m n S hS Φ fh y‖ ^ 2))
+      hfy_meas.ennreal_ofReal.aemeasurable
+      ((hcme_cont.measurable.norm.pow_const 2).ennreal_ofReal).aemeasurable]
+  set c₀ : ℝ := ((2 * Real.pi) ^ ((m : ℝ) / 2) * Real.sqrt S.det)⁻¹
+  have hpt :
+    ∀ y : EuclideanSpace ℝ (Fin m),
+      ENNReal.ofReal (fyPDFNL m n S hS Φ fh y) * ENNReal.ofReal (‖cmeNL m n S hS Φ fh y‖ ^ 2) ≤
+        ∫⁻ h : EuclideanSpace ℝ (Fin n),
+          ENNReal.ofReal (‖h‖ ^ 2 * (fh h * noiseDensNL m n S hS Φ y h)) ∂volume := by
+    intro y
+    have hden_pos : 0 < fyPDFNL m n S hS Φ fh y := fy_pos_NL m n S hS Φ hΦ fh hfhpdf y
+    have hle := norm_sq_cmeNL_le m n S hS Φ hΦ fh hfhpdf hfmom hfmom2 y
+    have hmul :
+      fyPDFNL m n S hS Φ fh y * ‖cmeNL m n S hS Φ fh y‖ ^ 2 ≤
+        ∫ h, ‖h‖ ^ 2 * (noiseDensNL m n S hS Φ y h * fh h) ∂volume := by
+      have := mul_le_mul_of_nonneg_left hle hden_pos.le
+      rwa [mul_div_cancel₀ _ hden_pos.ne'] at this
+    have hint : Integrable (fun h => ‖h‖ ^ 2 * (noiseDensNL m n S hS Φ y h * fh h)) volume := by
+      have hpm :
+        AEStronglyMeasurable (fun h => ‖h‖ ^ 2 * (noiseDensNL m n S hS Φ y h * fh h)) volume :=
+        (continuous_norm.pow 2).aestronglyMeasurable.mul
+          ((aemeasurable_noiseDensNL m n S hS Φ hΦ y).mul
+              (integrable_of_isPdf hfhpdf).aestronglyMeasurable.aemeasurable).aestronglyMeasurable
+      refine Integrable.mono' (hfmom2.const_mul c₀) hpm (Filter.Eventually.of_forall fun h => ?_)
+      have hnn : 0 ≤ ‖h‖ ^ 2 * (noiseDensNL m n S hS Φ y h * fh h) :=
+        mul_nonneg (sq_nonneg _) (mul_nonneg (noiseDensNL_pos m n S hS Φ y h).le (hfhpdf.1 h))
+      rw [Real.norm_eq_abs, abs_of_nonneg hnn]
+      calc
+        ‖h‖ ^ 2 * (noiseDensNL m n S hS Φ y h * fh h) =
+            noiseDensNL m n S hS Φ y h * (‖h‖ ^ 2 * fh h) := by ring
+        _ ≤ c₀ * (‖h‖ ^ 2 * fh h) :=
+          mul_le_mul_of_nonneg_right (noiseDensNL_le_const m n S hS Φ y h)
+            (mul_nonneg (sq_nonneg _) (hfhpdf.1 h))
+    calc
+      ENNReal.ofReal (fyPDFNL m n S hS Φ fh y) * ENNReal.ofReal (‖cmeNL m n S hS Φ fh y‖ ^ 2) =
+          ENNReal.ofReal (fyPDFNL m n S hS Φ fh y * ‖cmeNL m n S hS Φ fh y‖ ^ 2) :=
+        (ENNReal.ofReal_mul hden_pos.le).symm
+      _ ≤ ENNReal.ofReal (∫ h, ‖h‖ ^ 2 * (noiseDensNL m n S hS Φ y h * fh h) ∂volume) :=
+        ENNReal.ofReal_le_ofReal hmul
+      _ = ∫⁻ h, ENNReal.ofReal (‖h‖ ^ 2 * (noiseDensNL m n S hS Φ y h * fh h)) ∂volume :=
+        ofReal_integral_eq_lintegral_ofReal hint
+          (Filter.Eventually.of_forall fun h =>
+            mul_nonneg (sq_nonneg _) (mul_nonneg (noiseDensNL_pos m n S hS Φ y h).le (hfhpdf.1 h)))
+      _ = ∫⁻ h, ENNReal.ofReal (‖h‖ ^ 2 * (fh h * noiseDensNL m n S hS Φ y h)) ∂volume :=
+        lintegral_congr fun h => by congr 1; ring
+  have hprod_aem :
+    AEMeasurable
+      (fun p : EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin m) =>
+        ENNReal.ofReal (‖p.1‖ ^ 2 * (fh p.1 * noiseDensNL m n S hS Φ p.2 p.1)))
+      (volume.prod volume) :=
+    (((continuous_norm.pow 2).measurable.comp measurable_fst).aemeasurable.mul
+        (aemeasurable_jointDensity_NL m n S hS Φ hΦ fh hfhpdf)).ennreal_ofReal
+  calc
+    ∫⁻ y,
+          ENNReal.ofReal (fyPDFNL m n S hS Φ fh y) *
+            ENNReal.ofReal (‖cmeNL m n S hS Φ fh y‖ ^ 2) ∂volume ≤
+        ∫⁻ y, ∫⁻ h, ENNReal.ofReal (‖h‖ ^ 2 * (fh h * noiseDensNL m n S hS Φ y h)) ∂volume ∂volume :=
+      lintegral_mono hpt
+    _ = ∫⁻ h, ∫⁻ y, ENNReal.ofReal (‖h‖ ^ 2 * (fh h * noiseDensNL m n S hS Φ y h)) ∂volume ∂volume :=
+      (lintegral_lintegral_swap hprod_aem).symm
+    _ = ∫⁻ h, ENNReal.ofReal (‖h‖ ^ 2 * fh h) ∂volume := by
+      refine lintegral_congr fun h => ?_
+      have hfac :
+        (fun y : EuclideanSpace ℝ (Fin m) =>
+            ENNReal.ofReal (‖h‖ ^ 2 * (fh h * noiseDensNL m n S hS Φ y h))) =
+          fun y =>
+          ENNReal.ofReal (‖h‖ ^ 2 * fh h) * ENNReal.ofReal (noiseDensNL m n S hS Φ y h) := by
+        funext y
+        rw [show
+            ‖h‖ ^ 2 * (fh h * noiseDensNL m n S hS Φ y h) =
+              (‖h‖ ^ 2 * fh h) * noiseDensNL m n S hS Φ y h
+            by ring,
+          ENNReal.ofReal_mul (mul_nonneg (sq_nonneg _) (hfhpdf.1 h))]
+      rw [hfac, lintegral_const_mul, lintegral_noiseDensNL_one m n S hS Φ h, mul_one]
+      exact
+        ((measurable_noiseDensNL_prod m n S hS Φ hΦ).comp
+            (measurable_const.prodMk measurable_id)).ennreal_ofReal
+    _ = ENNReal.ofReal (∫ h, ‖h‖ ^ 2 * fh h ∂volume) :=
+      (ofReal_integral_eq_lintegral_ofReal hfmom2
+          (Filter.Eventually.of_forall fun h => mul_nonneg (sq_nonneg _) (hfhpdf.1 h))).symm
+    _ < ⊤ := ENNReal.ofReal_lt_top
+
+/-- Orthogonality identity for nonlinear observations on `jointLawNL`. -/
+theorem integral_inner_sub_cmeNL_eq_zero (m n : ℕ) (S : Matrix (Fin m) (Fin m) ℝ) (hS : S.PosDef)
+    (Φ : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m)) (hΦ : Measurable Φ)
+    (fh : EuclideanSpace ℝ (Fin n) → ℝ) (hfhpdf : IsPdf fh)
+    (hfmom : Integrable (fun h : EuclideanSpace ℝ (Fin n) => ‖h‖ * fh h) volume)
+    (hfmom2 : Integrable (fun h : EuclideanSpace ℝ (Fin n) => ‖h‖ ^ 2 * fh h) volume)
+    (g : EuclideanSpace ℝ (Fin m) → EuclideanSpace ℝ (Fin n))
+    (hg_meas : AEStronglyMeasurable g (obsLawNL m n S hS Φ fh))
+    (hg_L2 : Integrable (fun y => ‖g y‖ ^ 2) (obsLawNL m n S hS Φ fh)) :
+    ∫ p,
+        inner ℝ (g p.2 - cmeNL m n S hS Φ fh p.2)
+          (cmeNL m n S hS Φ fh p.2 - p.1) ∂(jointLawNL m n S hS Φ fh) =
+      0 := by
+  have hmap_fst := jointLawNL_map_fst m n S hS Φ hΦ fh hfhpdf
+  have hmap_snd := jointLawNL_map_snd m n S hS Φ hΦ fh hfhpdf
+  have hcme_L2 := integrable_norm_sq_cmeNL_obsLaw m n S hS Φ hΦ fh hfhpdf hfmom hfmom2
+  have hcme_cont := continuous_cmeNL m n S hS Φ hΦ fh hfhpdf hfmom
+  have hg_sq_j :
+    Integrable (fun p : EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin m) => ‖g p.2‖ ^ 2)
+      (jointLawNL m n S hS Φ fh) :=
+    (integrable_map_measure (μ := jointLawNL m n S hS Φ fh) (f := Prod.snd) (g := fun y =>
+          ‖g y‖ ^ 2)
+          (by rw [hmap_snd]; exact hg_L2.aestronglyMeasurable)
+          measurable_snd.aemeasurable).mp
+      (by rwa [hmap_snd])
+  have hcme_sq_j :
+    Integrable
+      (fun p : EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin m) => ‖cmeNL m n S hS Φ fh p.2‖ ^ 2)
+      (jointLawNL m n S hS Φ fh) :=
+    (integrable_map_measure (μ := jointLawNL m n S hS Φ fh) (f := Prod.snd) (g := fun y =>
+          ‖cmeNL m n S hS Φ fh y‖ ^ 2)
+          (by rw [hmap_snd]; exact hcme_L2.aestronglyMeasurable)
+          measurable_snd.aemeasurable).mp
+      (by rwa [hmap_snd])
+  have hH_sq_j :
+    Integrable (fun p : EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin m) => ‖p.1‖ ^ 2)
+      (jointLawNL m n S hS Φ fh) := by
+    have hH_marg :
+      Integrable (fun h : EuclideanSpace ℝ (Fin n) => ‖h‖ ^ 2)
+        (volume.withDensity (fun h => ENNReal.ofReal (fh h))) := by
+      refine ⟨(continuous_norm.pow 2).aestronglyMeasurable, ?_⟩
+      rw [hasFiniteIntegral_iff_ofReal (Filter.Eventually.of_forall fun h => sq_nonneg _),
+        lintegral_withDensity_eq_lintegral_mul₀ (f := fun h => ENNReal.ofReal (fh h)) (g := fun h =>
+          ENNReal.ofReal (‖h‖ ^ 2))
+          (integrable_of_isPdf hfhpdf).aestronglyMeasurable.aemeasurable.ennreal_ofReal
+          ((continuous_norm.pow 2).measurable.ennreal_ofReal).aemeasurable]
+      have heq :
+        (fun h : EuclideanSpace ℝ (Fin n) => ENNReal.ofReal (fh h) * ENNReal.ofReal (‖h‖ ^ 2)) =
+          fun h => ENNReal.ofReal (‖h‖ ^ 2 * fh h) :=
+        funext fun h => by rw [mul_comm, ← ENNReal.ofReal_mul (sq_nonneg _)]
+      change ∫⁻ h, ENNReal.ofReal (fh h) * ENNReal.ofReal (‖h‖ ^ 2) ∂volume < ⊤
+      rw [heq, ←
+        ofReal_integral_eq_lintegral_ofReal hfmom2
+          (Filter.Eventually.of_forall fun h => mul_nonneg (sq_nonneg _) (hfhpdf.1 h))]
+      exact ENNReal.ofReal_lt_top
+    exact
+      (integrable_map_measure (μ := jointLawNL m n S hS Φ fh) (f := Prod.fst) (g := fun h =>
+            ‖h‖ ^ 2)
+            (by rw [hmap_fst]; exact hH_marg.aestronglyMeasurable)
+            measurable_fst.aemeasurable).mp
+        (by rwa [hmap_fst])
+  have hprod_aem :
+    AEMeasurable
+      (fun p : EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin m) =>
+        ENNReal.ofReal (fh p.1 * noiseDensNL m n S hS Φ p.2 p.1))
+      (volume.prod volume) :=
+    (aemeasurable_jointDensity_NL m n S hS Φ hΦ fh hfhpdf).ennreal_ofReal
+  have hg_aem_j :
+    AEStronglyMeasurable (fun p : EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin m) => g p.2)
+      (jointLawNL m n S hS Φ fh) :=
+    hg_meas.comp_quasiMeasurePreserving ⟨measurable_snd, by rw [hmap_snd]⟩
+  have hinner_aem :
+    AEStronglyMeasurable
+      (fun p : EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin m) =>
+        inner ℝ (g p.2 - cmeNL m n S hS Φ fh p.2) (cmeNL m n S hS Φ fh p.2 - p.1))
+      (jointLawNL m n S hS Φ fh) :=
+    (hg_aem_j.sub (hcme_cont.comp continuous_snd).aestronglyMeasurable).inner
+      ((hcme_cont.comp continuous_snd).aestronglyMeasurable.sub continuous_fst.aestronglyMeasurable)
+  have hinner_int_j :
+    Integrable
+      (fun p : EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin m) =>
+        inner ℝ (g p.2 - cmeNL m n S hS Φ fh p.2) (cmeNL m n S hS Φ fh p.2 - p.1))
+      (jointLawNL m n S hS Φ fh) := by
+    have hdom := (((hg_sq_j.add hcme_sq_j).const_mul 2).add ((hcme_sq_j.add hH_sq_j).const_mul 2))
+    refine Integrable.mono' hdom hinner_aem (Filter.Eventually.of_forall fun p => ?_)
+    rw [Real.norm_eq_abs]
+    have hcs :=
+      abs_real_inner_le_norm (g p.2 - cmeNL m n S hS Φ fh p.2) (cmeNL m n S hS Φ fh p.2 - p.1)
+    have hamgm :
+      ‖g p.2 - cmeNL m n S hS Φ fh p.2‖ * ‖cmeNL m n S hS Φ fh p.2 - p.1‖ ≤
+        ‖g p.2 - cmeNL m n S hS Φ fh p.2‖ ^ 2 + ‖cmeNL m n S hS Φ fh p.2 - p.1‖ ^ 2 := by
+      nlinarith [sq_nonneg (‖g p.2 - cmeNL m n S hS Φ fh p.2‖ - ‖cmeNL m n S hS Φ fh p.2 - p.1‖)]
+    have h1 :
+      ‖g p.2 - cmeNL m n S hS Φ fh p.2‖ ^ 2 ≤ 2 * (‖g p.2‖ ^ 2 + ‖cmeNL m n S hS Φ fh p.2‖ ^ 2) := by
+      have := norm_sub_le (g p.2) (cmeNL m n S hS Φ fh p.2)
+      nlinarith [sq_nonneg (‖g p.2‖ - ‖cmeNL m n S hS Φ fh p.2‖), norm_nonneg (g p.2),
+        norm_nonneg (cmeNL m n S hS Φ fh p.2), norm_nonneg (g p.2 - cmeNL m n S hS Φ fh p.2)]
+    have h2 :
+      ‖cmeNL m n S hS Φ fh p.2 - p.1‖ ^ 2 ≤ 2 * (‖cmeNL m n S hS Φ fh p.2‖ ^ 2 + ‖p.1‖ ^ 2) := by
+      have := norm_sub_le (cmeNL m n S hS Φ fh p.2) p.1
+      nlinarith [sq_nonneg (‖cmeNL m n S hS Φ fh p.2‖ - ‖p.1‖),
+        norm_nonneg (cmeNL m n S hS Φ fh p.2), norm_nonneg p.1,
+        norm_nonneg (cmeNL m n S hS Φ fh p.2 - p.1)]
+    change
+      |inner ℝ (g p.2 - cmeNL m n S hS Φ fh p.2) (cmeNL m n S hS Φ fh p.2 - p.1)| ≤
+        2 * (‖g p.2‖ ^ 2 + ‖cmeNL m n S hS Φ fh p.2‖ ^ 2) +
+          2 * (‖cmeNL m n S hS Φ fh p.2‖ ^ 2 + ‖p.1‖ ^ 2)
+    linarith
+  have hwd_eq :
+    ∫ p,
+        inner ℝ (g p.2 - cmeNL m n S hS Φ fh p.2)
+          (cmeNL m n S hS Φ fh p.2 - p.1) ∂(jointLawNL m n S hS Φ fh) =
+      ∫ p : EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin m),
+        (fh p.1 * noiseDensNL m n S hS Φ p.2 p.1) *
+          inner ℝ (g p.2 - cmeNL m n S hS Φ fh p.2)
+            (cmeNL m n S hS Φ fh p.2 - p.1) ∂(volume.prod volume) := by
+    rw [jointLawNL,
+      integral_withDensity_eq_integral_toReal_smul₀ hprod_aem
+        (Filter.Eventually.of_forall fun p => ENNReal.ofReal_lt_top)]
+    refine integral_congr_ae (Filter.Eventually.of_forall fun p => ?_)
+    dsimp only
+    have hnn : 0 ≤ fh p.1 * noiseDensNL m n S hS Φ p.2 p.1 :=
+      mul_nonneg (hfhpdf.1 p.1) (noiseDensNL_pos m n S hS Φ p.2 p.1).le
+    rw [ENNReal.toReal_ofReal hnn, smul_eq_mul]
+  have hprod_int :
+    Integrable
+      (fun p : EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin m) =>
+        (fh p.1 * noiseDensNL m n S hS Φ p.2 p.1) *
+          inner ℝ (g p.2 - cmeNL m n S hS Φ fh p.2) (cmeNL m n S hS Φ fh p.2 - p.1))
+      (volume.prod volume) := by
+    have h :=
+      (integrable_withDensity_iff_integrable_smul₀' hprod_aem
+            (Filter.Eventually.of_forall fun p => ENNReal.ofReal_lt_top)).mp
+        hinner_int_j
+    refine h.congr (Filter.Eventually.of_forall fun p => ?_)
+    dsimp only
+    have hnn : 0 ≤ fh p.1 * noiseDensNL m n S hS Φ p.2 p.1 :=
+      mul_nonneg (hfhpdf.1 p.1) (noiseDensNL_pos m n S hS Φ p.2 p.1).le
+    rw [ENNReal.toReal_ofReal hnn, smul_eq_mul]
+  rw [hwd_eq, integral_prod_symm _ hprod_int]
+  refine integral_eq_zero_of_ae (Filter.Eventually.of_forall fun y => ?_)
+  set c₀ : ℝ := ((2 * Real.pi) ^ ((m : ℝ) / 2) * Real.sqrt S.det)⁻¹
+  have hnd_int : Integrable (fun h => noiseDensNL m n S hS Φ y h * fh h) volume := by
+    have hpm : AEStronglyMeasurable (fun h => noiseDensNL m n S hS Φ y h * fh h) volume :=
+      ((aemeasurable_noiseDensNL m n S hS Φ hΦ y).mul
+          (integrable_of_isPdf hfhpdf).aestronglyMeasurable.aemeasurable).aestronglyMeasurable
+    refine
+      Integrable.mono' ((integrable_of_isPdf hfhpdf).smul c₀) hpm
+        (Filter.Eventually.of_forall fun h => ?_)
+    rw [Real.norm_eq_abs,
+      abs_of_nonneg (mul_nonneg (noiseDensNL_pos m n S hS Φ y h).le (hfhpdf.1 h))]
+    exact mul_le_mul_of_nonneg_right (noiseDensNL_le_const m n S hS Φ y h) (hfhpdf.1 h)
+  have hpost_int := posterior_integrable_NL m n S hS Φ hΦ fh hfhpdf y hfmom
+  have hvec_int :
+    Integrable (fun h => (fh h * noiseDensNL m n S hS Φ y h) • (cmeNL m n S hS Φ fh y - h))
+      volume := by
+    have hrew :
+      (fun h => (fh h * noiseDensNL m n S hS Φ y h) • (cmeNL m n S hS Φ fh y - h)) = fun h =>
+        (noiseDensNL m n S hS Φ y h * fh h) • cmeNL m n S hS Φ fh y -
+          (noiseDensNL m n S hS Φ y h * fh h) • h := by
+      funext h; rw [mul_comm (fh h), smul_sub]
+    rw [hrew]
+    exact (hnd_int.smul_const (cmeNL m n S hS Φ fh y)).sub hpost_int
+  have hvec_zero :
+    ∫ h, (fh h * noiseDensNL m n S hS Φ y h) • (cmeNL m n S hS Φ fh y - h) ∂volume = 0 := by
+    have hrew :
+      (fun h => (fh h * noiseDensNL m n S hS Φ y h) • (cmeNL m n S hS Φ fh y - h)) = fun h =>
+        (noiseDensNL m n S hS Φ y h * fh h) • cmeNL m n S hS Φ fh y -
+          (noiseDensNL m n S hS Φ y h * fh h) • h := by
+      funext h; rw [mul_comm (fh h), smul_sub]
+    rw [hrew, integral_sub (hnd_int.smul_const _) hpost_int, integral_smul_const]
+    have hcme_eq := cmeNL_eq_inv_smul_integral m n S hS Φ fh y
+    have hden_ne : fyPDFNL m n S hS Φ fh y ≠ 0 := (fy_pos_NL m n S hS Φ hΦ fh hfhpdf y).ne'
+    have hnum_eq :
+      ∫ h, (noiseDensNL m n S hS Φ y h * fh h) • h ∂volume =
+        fyPDFNL m n S hS Φ fh y • cmeNL m n S hS Φ fh y := by
+      rw [hcme_eq, smul_smul, mul_inv_cancel₀ hden_ne, one_smul]
+    rw [hnum_eq]
+    exact sub_self _
+  have hpull :
+    ∫ h,
+        (fh h * noiseDensNL m n S hS Φ y h) *
+          inner ℝ (g y - cmeNL m n S hS Φ fh y) (cmeNL m n S hS Φ fh y - h) ∂volume =
+      inner ℝ (g y - cmeNL m n S hS Φ fh y)
+        (∫ h, (fh h * noiseDensNL m n S hS Φ y h) • (cmeNL m n S hS Φ fh y - h) ∂volume) := by
+    have hcomm := (innerSL ℝ (g y - cmeNL m n S hS Φ fh y)).integral_comp_comm hvec_int
+    calc
+      ∫ h,
+            (fh h * noiseDensNL m n S hS Φ y h) *
+              inner ℝ (g y - cmeNL m n S hS Φ fh y) (cmeNL m n S hS Φ fh y - h) ∂volume =
+          ∫ h,
+            innerSL ℝ (g y - cmeNL m n S hS Φ fh y)
+              ((fh h * noiseDensNL m n S hS Φ y h) • (cmeNL m n S hS Φ fh y - h)) ∂volume := by
+        refine integral_congr_ae (Filter.Eventually.of_forall fun h => ?_)
+        simp only [innerSL_apply_apply, real_inner_smul_right]
+      _ =
+          innerSL ℝ (g y - cmeNL m n S hS Φ fh y)
+            (∫ h, (fh h * noiseDensNL m n S hS Φ y h) • (cmeNL m n S hS Φ fh y - h) ∂volume) :=
+        hcomm
+      _ =
+          inner ℝ (g y - cmeNL m n S hS Φ fh y)
+            (∫ h, (fh h * noiseDensNL m n S hS Φ y h) • (cmeNL m n S hS Φ fh y - h) ∂volume) :=
+        rfl
+  dsimp only
+  rw [hpull, hvec_zero, inner_zero_right]
+  rfl
+
+/-- **Excess-MSE identity for nonlinear observations**: for any measurable `Φ` and any
+`g ∈ L²(obsLawNL)`, `E‖g(Y) − H‖² = E‖g(Y) − ĥ(Y)‖² + E‖ĥ(Y) − H‖²`. -/
+public theorem cme_excess_mse_NL (m n : ℕ) (S : Matrix (Fin m) (Fin m) ℝ) (hS : S.PosDef)
+    (Φ : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m)) (hΦ : Measurable Φ)
+    (fh : EuclideanSpace ℝ (Fin n) → ℝ) (hfhpdf : IsPdf fh)
+    (hfmom : Integrable (fun h : EuclideanSpace ℝ (Fin n) => ‖h‖ * fh h) volume)
+    (hfmom2 : Integrable (fun h : EuclideanSpace ℝ (Fin n) => ‖h‖ ^ 2 * fh h) volume)
+    (g : EuclideanSpace ℝ (Fin m) → EuclideanSpace ℝ (Fin n))
+    (hg_meas : AEStronglyMeasurable g (obsLawNL m n S hS Φ fh))
+    (hg_L2 : Integrable (fun y => ‖g y‖ ^ 2) (obsLawNL m n S hS Φ fh)) :
+    ∫ p, ‖g p.2 - p.1‖ ^ 2 ∂(jointLawNL m n S hS Φ fh) =
+      ∫ y, ‖g y - cmeNL m n S hS Φ fh y‖ ^ 2 ∂(obsLawNL m n S hS Φ fh) +
+        ∫ p, ‖cmeNL m n S hS Φ fh p.2 - p.1‖ ^ 2 ∂(jointLawNL m n S hS Φ fh) := by
+  have hmap_fst := jointLawNL_map_fst m n S hS Φ hΦ fh hfhpdf
+  have hmap_snd := jointLawNL_map_snd m n S hS Φ hΦ fh hfhpdf
+  have hcme_L2 := integrable_norm_sq_cmeNL_obsLaw m n S hS Φ hΦ fh hfhpdf hfmom hfmom2
+  have hcme_cont := continuous_cmeNL m n S hS Φ hΦ fh hfhpdf hfmom
+  have hg_sq_j :
+    Integrable (fun p : EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin m) => ‖g p.2‖ ^ 2)
+      (jointLawNL m n S hS Φ fh) :=
+    (integrable_map_measure (μ := jointLawNL m n S hS Φ fh) (f := Prod.snd) (g := fun y =>
+          ‖g y‖ ^ 2)
+          (by rw [hmap_snd]; exact hg_L2.aestronglyMeasurable)
+          measurable_snd.aemeasurable).mp
+      (by rwa [hmap_snd])
+  have hcme_sq_j :
+    Integrable
+      (fun p : EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin m) => ‖cmeNL m n S hS Φ fh p.2‖ ^ 2)
+      (jointLawNL m n S hS Φ fh) :=
+    (integrable_map_measure (μ := jointLawNL m n S hS Φ fh) (f := Prod.snd) (g := fun y =>
+          ‖cmeNL m n S hS Φ fh y‖ ^ 2)
+          (by rw [hmap_snd]; exact hcme_L2.aestronglyMeasurable)
+          measurable_snd.aemeasurable).mp
+      (by rwa [hmap_snd])
+  have hH_sq_j :
+    Integrable (fun p : EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin m) => ‖p.1‖ ^ 2)
+      (jointLawNL m n S hS Φ fh) := by
+    have hH_marg :
+      Integrable (fun h : EuclideanSpace ℝ (Fin n) => ‖h‖ ^ 2)
+        (volume.withDensity (fun h => ENNReal.ofReal (fh h))) := by
+      refine ⟨(continuous_norm.pow 2).aestronglyMeasurable, ?_⟩
+      rw [hasFiniteIntegral_iff_ofReal (Filter.Eventually.of_forall fun h => sq_nonneg _),
+        lintegral_withDensity_eq_lintegral_mul₀ (f := fun h => ENNReal.ofReal (fh h)) (g := fun h =>
+          ENNReal.ofReal (‖h‖ ^ 2))
+          (integrable_of_isPdf hfhpdf).aestronglyMeasurable.aemeasurable.ennreal_ofReal
+          ((continuous_norm.pow 2).measurable.ennreal_ofReal).aemeasurable]
+      have heq :
+        (fun h : EuclideanSpace ℝ (Fin n) => ENNReal.ofReal (fh h) * ENNReal.ofReal (‖h‖ ^ 2)) =
+          fun h => ENNReal.ofReal (‖h‖ ^ 2 * fh h) :=
+        funext fun h => by rw [mul_comm, ← ENNReal.ofReal_mul (sq_nonneg _)]
+      change ∫⁻ h, ENNReal.ofReal (fh h) * ENNReal.ofReal (‖h‖ ^ 2) ∂volume < ⊤
+      rw [heq, ←
+        ofReal_integral_eq_lintegral_ofReal hfmom2
+          (Filter.Eventually.of_forall fun h => mul_nonneg (sq_nonneg _) (hfhpdf.1 h))]
+      exact ENNReal.ofReal_lt_top
+    exact
+      (integrable_map_measure (μ := jointLawNL m n S hS Φ fh) (f := Prod.fst) (g := fun h =>
+            ‖h‖ ^ 2)
+            (by rw [hmap_fst]; exact hH_marg.aestronglyMeasurable)
+            measurable_fst.aemeasurable).mp
+        (by rwa [hmap_fst])
+  have hg_aem_j :
+    AEStronglyMeasurable (fun p : EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin m) => g p.2)
+      (jointLawNL m n S hS Φ fh) :=
+    hg_meas.comp_quasiMeasurePreserving ⟨measurable_snd, by rw [hmap_snd]⟩
+  have h1_int :
+    Integrable
+      (fun p : EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin m) =>
+        ‖g p.2 - cmeNL m n S hS Φ fh p.2‖ ^ 2)
+      (jointLawNL m n S hS Φ fh) := by
+    refine
+      Integrable.mono' ((hg_sq_j.add hcme_sq_j).const_mul 2)
+        ((hg_aem_j.sub (hcme_cont.comp continuous_snd).aestronglyMeasurable).norm.pow 2)
+        (Filter.Eventually.of_forall fun p => ?_)
+    rw [Real.norm_eq_abs, abs_of_nonneg (sq_nonneg _)]
+    have := norm_sub_le (g p.2) (cmeNL m n S hS Φ fh p.2)
+    change ‖g p.2 - cmeNL m n S hS Φ fh p.2‖ ^ 2 ≤ 2 * (‖g p.2‖ ^ 2 + ‖cmeNL m n S hS Φ fh p.2‖ ^ 2)
+    nlinarith [sq_nonneg (‖g p.2‖ - ‖cmeNL m n S hS Φ fh p.2‖), norm_nonneg (g p.2),
+      norm_nonneg (cmeNL m n S hS Φ fh p.2), norm_nonneg (g p.2 - cmeNL m n S hS Φ fh p.2)]
+  have h2_int :
+    Integrable
+      (fun p : EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin m) =>
+        ‖cmeNL m n S hS Φ fh p.2 - p.1‖ ^ 2)
+      (jointLawNL m n S hS Φ fh) := by
+    refine
+      Integrable.mono' ((hcme_sq_j.add hH_sq_j).const_mul 2)
+        (((hcme_cont.comp continuous_snd).aestronglyMeasurable.sub
+              continuous_fst.aestronglyMeasurable).norm.pow
+          2)
+        (Filter.Eventually.of_forall fun p => ?_)
+    rw [Real.norm_eq_abs, abs_of_nonneg (sq_nonneg _)]
+    have := norm_sub_le (cmeNL m n S hS Φ fh p.2) p.1
+    change ‖cmeNL m n S hS Φ fh p.2 - p.1‖ ^ 2 ≤ 2 * (‖cmeNL m n S hS Φ fh p.2‖ ^ 2 + ‖p.1‖ ^ 2)
+    nlinarith [sq_nonneg (‖cmeNL m n S hS Φ fh p.2‖ - ‖p.1‖), norm_nonneg (cmeNL m n S hS Φ fh p.2),
+      norm_nonneg p.1, norm_nonneg (cmeNL m n S hS Φ fh p.2 - p.1)]
+  have hcross_int :
+    Integrable
+      (fun p : EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin m) =>
+        2 * inner ℝ (g p.2 - cmeNL m n S hS Φ fh p.2) (cmeNL m n S hS Φ fh p.2 - p.1))
+      (jointLawNL m n S hS Φ fh) := by
+    refine
+      Integrable.mono' (h1_int.add h2_int)
+        ((((hg_aem_j.sub (hcme_cont.comp continuous_snd).aestronglyMeasurable).inner
+              ((hcme_cont.comp continuous_snd).aestronglyMeasurable.sub
+                continuous_fst.aestronglyMeasurable)).const_mul
+          2))
+        (Filter.Eventually.of_forall fun p => ?_)
+    rw [Real.norm_eq_abs, abs_mul, abs_of_pos two_pos]
+    have hcs :=
+      abs_real_inner_le_norm (g p.2 - cmeNL m n S hS Φ fh p.2) (cmeNL m n S hS Φ fh p.2 - p.1)
+    change
+      2 * |inner ℝ (g p.2 - cmeNL m n S hS Φ fh p.2) (cmeNL m n S hS Φ fh p.2 - p.1)| ≤
+        ‖g p.2 - cmeNL m n S hS Φ fh p.2‖ ^ 2 + ‖cmeNL m n S hS Φ fh p.2 - p.1‖ ^ 2
+    nlinarith [sq_nonneg (‖g p.2 - cmeNL m n S hS Φ fh p.2‖ - ‖cmeNL m n S hS Φ fh p.2 - p.1‖)]
+  have hexp :
+    (fun p : EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin m) => ‖g p.2 - p.1‖ ^ 2) = fun p =>
+      (‖g p.2 - cmeNL m n S hS Φ fh p.2‖ ^ 2 +
+          2 * inner ℝ (g p.2 - cmeNL m n S hS Φ fh p.2) (cmeNL m n S hS Φ fh p.2 - p.1)) +
+        ‖cmeNL m n S hS Φ fh p.2 - p.1‖ ^ 2 := by
+    funext p
+    have hsplit :
+      g p.2 - p.1 = (g p.2 - cmeNL m n S hS Φ fh p.2) + (cmeNL m n S hS Φ fh p.2 - p.1) := by abel
+    rw [hsplit, norm_add_sq_real]
+  have h12_int :
+    Integrable
+      (fun p : EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin m) =>
+        ‖g p.2 - cmeNL m n S hS Φ fh p.2‖ ^ 2 +
+          2 * inner ℝ (g p.2 - cmeNL m n S hS Φ fh p.2) (cmeNL m n S hS Φ fh p.2 - p.1))
+      (jointLawNL m n S hS Φ fh) :=
+    h1_int.add hcross_int
+  rw [hexp, integral_add h12_int h2_int, integral_add h1_int hcross_int, integral_const_mul,
+    integral_inner_sub_cmeNL_eq_zero m n S hS Φ hΦ fh hfhpdf hfmom hfmom2 g hg_meas hg_L2,
+    mul_zero, add_zero]
+  have h1_push :
+    ∫ p, ‖g p.2 - cmeNL m n S hS Φ fh p.2‖ ^ 2 ∂(jointLawNL m n S hS Φ fh) =
+      ∫ y, ‖g y - cmeNL m n S hS Φ fh y‖ ^ 2 ∂(obsLawNL m n S hS Φ fh) := by
+    have haesm :
+      AEStronglyMeasurable (fun y => ‖g y - cmeNL m n S hS Φ fh y‖ ^ 2)
+        ((jointLawNL m n S hS Φ fh).map Prod.snd) := by
+      rw [hmap_snd]
+      exact (hg_meas.sub hcme_cont.aestronglyMeasurable).norm.pow 2
+    rw [← hmap_snd, integral_map measurable_snd.aemeasurable haesm]
+  rw [h1_push]
+
+--
+-- Case (1): Globally bounded measurable observation operators (`‖Φ h‖ ≤ B`)
+--
+
+/-- Integrability of `y ↦ exp(A_exp * ‖y‖ - c_gauss * ‖y‖²)` on `ℝ^m` for `c_gauss > 0`. -/
+theorem integrable_exp_linear_sub_quad (m : ℕ) (A_exp c_gauss : ℝ) (hc : 0 < c_gauss) :
+    Integrable
+      (fun y : EuclideanSpace ℝ (Fin m) => Real.exp (A_exp * ‖y‖ - c_gauss * ‖y‖ ^ 2)) volume := by
+  set S_iso : Matrix (Fin m) (Fin m) ℝ := (1 / c_gauss) • (1 : Matrix (Fin m) (Fin m) ℝ)
+  have hS_iso : S_iso.PosDef := Matrix.PosDef.smul Matrix.PosDef.one (by positivity)
+  set c_iso : ℝ := ((2 * Real.pi) ^ ((m : ℝ) / 2) * Real.sqrt S_iso.det)⁻¹
+  have hc_iso_pos : 0 < c_iso := by
+    have h1 : 0 < (2 * Real.pi) ^ ((m : ℝ) / 2) := by positivity
+    have h2 : 0 < Real.sqrt S_iso.det := Real.sqrt_pos.mpr hS_iso.det_pos
+    exact inv_pos.mpr (mul_pos h1 h2)
+  have hS_iso_inv : S_iso⁻¹ = c_gauss • (1 : Matrix (Fin m) (Fin m) ℝ) := by
+    have hmul : S_iso * (c_gauss • (1 : Matrix (Fin m) (Fin m) ℝ)) = 1 := by
+      simp only [S_iso, Matrix.mul_smul, mul_one, smul_smul]
+      have : c_gauss * (1 / c_gauss) = 1 := by field_simp [hc.ne']
+      rw [this, one_smul]
+    exact Matrix.inv_eq_right_inv hmul
+  have hiso_int :
+    Integrable
+      (fun y : EuclideanSpace ℝ (Fin m) => multivariateGaussianPDF m (0 : Fin m → ℝ) S_iso hS_iso y)
+      volume := by
+    have h1 :
+      ∫ y : EuclideanSpace ℝ (Fin m),
+          multivariateGaussianPDF m (0 : Fin m → ℝ) S_iso hS_iso y ∂volume = 1 := by
+      simpa using integral_multivariateGaussianPDF_one m (0 : EuclideanSpace ℝ (Fin m)) S_iso hS_iso
+    exact Integrable.of_integral_ne_zero (by rw [h1]; norm_num)
+  set K_dom : ℝ := Real.exp (A_exp ^ 2 / (2 * c_gauss)) / c_iso
+  have haesm :
+    AEStronglyMeasurable
+      (fun y : EuclideanSpace ℝ (Fin m) => Real.exp (A_exp * ‖y‖ - c_gauss * ‖y‖ ^ 2)) volume :=
+    (Real.continuous_exp.comp
+      ((continuous_const.mul continuous_norm).sub
+        (continuous_const.mul (continuous_norm.pow 2)))).aestronglyMeasurable
+  refine Integrable.mono' (hiso_int.const_mul K_dom) haesm (Filter.Eventually.of_forall fun y => ?_)
+  rw [Real.norm_eq_abs, abs_of_pos (Real.exp_pos _)]
+  have hiso_eq :
+    multivariateGaussianPDF m (0 : Fin m → ℝ) S_iso hS_iso y =
+      c_iso * Real.exp (-(c_gauss / 2 * ‖y‖ ^ 2)) := by
+    rw [multivariateGaussianPDF_eq m (0 : Fin m → ℝ) S_iso hS_iso y]
+    simp only [sub_zero, hS_iso_inv, Matrix.smul_mulVec, Matrix.one_mulVec, smul_dotProduct,
+      smul_eq_mul, ← euclidean_norm_sq_eq_dotProduct y]
+    change c_iso * Real.exp (-(c_gauss * ‖y‖ ^ 2 / 2)) =
+      c_iso * Real.exp (-(c_gauss / 2 * ‖y‖ ^ 2))
+    congr 2; ring
+  have hcsq :
+    A_exp * ‖y‖ - c_gauss * ‖y‖ ^ 2 ≤ A_exp ^ 2 / (2 * c_gauss) - c_gauss / 2 * ‖y‖ ^ 2 := by
+    have hsq : 0 ≤ (c_gauss / 2) * (‖y‖ - A_exp / c_gauss) ^ 2 :=
+      mul_nonneg (by positivity) (sq_nonneg _)
+    have hident :
+      (c_gauss / 2) * (‖y‖ - A_exp / c_gauss) ^ 2 =
+        c_gauss / 2 * ‖y‖ ^ 2 - A_exp * ‖y‖ + A_exp ^ 2 / (2 * c_gauss) := by
+      field_simp [hc.ne']; ring
+    linarith
+  calc
+    Real.exp (A_exp * ‖y‖ - c_gauss * ‖y‖ ^ 2) ≤
+        Real.exp (A_exp ^ 2 / (2 * c_gauss) + -(c_gauss / 2 * ‖y‖ ^ 2)) :=
+      Real.exp_le_exp.mpr (by linarith)
+    _ = Real.exp (A_exp ^ 2 / (2 * c_gauss)) * Real.exp (-(c_gauss / 2 * ‖y‖ ^ 2)) :=
+      Real.exp_add _ _
+    _ = K_dom * multivariateGaussianPDF m (0 : Fin m → ℝ) S_iso hS_iso y := by
+      rw [hiso_eq]
+      simp only [K_dom]
+      field_simp [hc_iso_pos.ne']
+
+/-- Exponential growth bound on `cmeNL` when `‖Φ h‖ ≤ B` globally:
+`‖cmeNL g y‖ ≤ exp(L₁ * ‖y‖ + C₁) * ∫ ‖h‖ * g h`. -/
+theorem cme_exp_bound_of_bounded_NL (m n : ℕ) (S : Matrix (Fin m) (Fin m) ℝ) (hS : S.PosDef)
+    (Φ : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m)) (hΦ : Measurable Φ)
+    (B : ℝ) (hB : 0 ≤ B) (hΦ_bdd : ∀ h, ‖Φ h‖ ≤ B) :
+    ∃ L₁ C₁ : ℝ,
+      0 ≤ L₁ ∧ 0 ≤ C₁ ∧
+        ∀ (g : EuclideanSpace ℝ (Fin n) → ℝ),
+          IsPdf g →
+            Integrable (fun h : EuclideanSpace ℝ (Fin n) => ‖h‖ * g h) volume →
+            ∀ y : EuclideanSpace ℝ (Fin m),
+              ‖cmeNL m n S hS Φ g y‖ ≤
+                Real.exp (L₁ * ‖y‖ + C₁) * ∫ h : EuclideanSpace ℝ (Fin n), ‖h‖ * g h ∂volume := by
+  set Sinv_clm : EuclideanSpace ℝ (Fin m) →L[ℝ] EuclideanSpace ℝ (Fin m) :=
+    (Matrix.toEuclideanLin (𝕜 := ℝ) (m := Fin m) S⁻¹).toContinuousLinearMap
+  obtain ⟨α, hα_pos, hα⟩ := posDef_quadForm_ge m S⁻¹ hS.inv
+  obtain ⟨β, hβ_pos, hβ⟩ := matrix_quadForm_le m S⁻¹
+  set L₁ : ℝ := 2 * ‖Sinv_clm‖ * B
+  set C₁ : ℝ := β * B ^ 2 / 2
+  have hSinv_symm : S⁻¹ᵀ = S⁻¹ := by
+    have h := hS.inv.isHermitian
+    simpa [Matrix.IsHermitian, Matrix.conjTranspose_eq_transpose_of_trivial] using h
+  have hsym : ∀ a b : Fin m → ℝ, (S⁻¹ *ᵥ a) ⬝ᵥ b = (S⁻¹ *ᵥ b) ⬝ᵥ a := by
+    intro a b
+    rw [dotProduct_comm, Matrix.dotProduct_mulVec, ← Matrix.mulVec_transpose, hSinv_symm]
+  have hratio_pt :
+    ∀ (y : EuclideanSpace ℝ (Fin m)) (h h' : EuclideanSpace ℝ (Fin n)),
+      noiseDensNL m n S hS Φ y h ≤ Real.exp (L₁ * ‖y‖ + C₁) * noiseDensNL m n S hS Φ y h' := by
+    intro y h h'
+    set c₀ : ℝ := ((2 * Real.pi) ^ ((m : ℝ) / 2) * Real.sqrt S.det)⁻¹
+    have hc₀_pos : 0 < c₀ := by
+      have h1 : 0 < (2 * Real.pi) ^ ((m : ℝ) / 2) := by positivity
+      have h2 : 0 < Real.sqrt S.det := Real.sqrt_pos.mpr hS.det_pos
+      exact inv_pos.mpr (mul_pos h1 h2)
+    rw [noiseDensNL, noiseDensNL, multivariateGaussianPDF_eq m (0 : Fin m → ℝ) S hS (y - Φ h),
+      multivariateGaussianPDF_eq m (0 : Fin m → ℝ) S hS (y - Φ h')]
+    simp only [sub_zero]
+    change
+      c₀ * Real.exp (-((S⁻¹ *ᵥ (y - Φ h).ofLp) ⬝ᵥ (y - Φ h).ofLp / 2)) ≤
+        Real.exp (L₁ * ‖y‖ + C₁) *
+          (c₀ * Real.exp (-((S⁻¹ *ᵥ (y - Φ h').ofLp) ⬝ᵥ (y - Φ h').ofLp / 2)))
+    rw [← mul_assoc, mul_comm (Real.exp (L₁ * ‖y‖ + C₁)) c₀, mul_assoc, ← Real.exp_add]
+    refine mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr ?_) hc₀_pos.le
+    have hexpand :
+      ∀ u : EuclideanSpace ℝ (Fin m),
+        (S⁻¹ *ᵥ (y - u).ofLp) ⬝ᵥ (y - u).ofLp =
+          (S⁻¹ *ᵥ y.ofLp) ⬝ᵥ y.ofLp - 2 * ((S⁻¹ *ᵥ y.ofLp) ⬝ᵥ u.ofLp) +
+            (S⁻¹ *ᵥ u.ofLp) ⬝ᵥ u.ofLp := by
+      intro u
+      have hsub : (y - u).ofLp = y.ofLp - u.ofLp := rfl
+      rw [hsub, Matrix.mulVec_sub, sub_dotProduct, dotProduct_sub, dotProduct_sub,
+        hsym u.ofLp y.ofLp]
+      ring
+    have hQdiff :
+      (S⁻¹ *ᵥ (y - Φ h').ofLp) ⬝ᵥ (y - Φ h').ofLp - (S⁻¹ *ᵥ (y - Φ h).ofLp) ⬝ᵥ (y - Φ h).ofLp =
+        -2 * ((S⁻¹ *ᵥ y.ofLp) ⬝ᵥ (Φ h' - Φ h).ofLp) +
+          (S⁻¹ *ᵥ (Φ h').ofLp) ⬝ᵥ (Φ h').ofLp - (S⁻¹ *ᵥ (Φ h).ofLp) ⬝ᵥ (Φ h).ofLp := by
+      rw [hexpand (Φ h'), hexpand (Φ h)]
+      have hlin :
+        (S⁻¹ *ᵥ y.ofLp) ⬝ᵥ (Φ h' - Φ h).ofLp =
+          (S⁻¹ *ᵥ y.ofLp) ⬝ᵥ (Φ h').ofLp - (S⁻¹ *ᵥ y.ofLp) ⬝ᵥ (Φ h).ofLp := by
+        exact dotProduct_sub _ _ _
+      rw [hlin]; ring
+    have hQu_nn : 0 ≤ (S⁻¹ *ᵥ (Φ h).ofLp) ⬝ᵥ (Φ h).ofLp := by
+      have := hα (Φ h).ofLp
+      rw [← euclidean_norm_sq_eq_dotProduct (Φ h)] at this
+      nlinarith [sq_nonneg ‖Φ h‖]
+    have hQu'_le : (S⁻¹ *ᵥ (Φ h').ofLp) ⬝ᵥ (Φ h').ofLp ≤ β * B ^ 2 := by
+      calc
+        (S⁻¹ *ᵥ (Φ h').ofLp) ⬝ᵥ (Φ h').ofLp ≤ β * ((Φ h').ofLp ⬝ᵥ (Φ h').ofLp) := hβ _
+        _ = β * ‖Φ h'‖ ^ 2 := by rw [euclidean_norm_sq_eq_dotProduct]
+        _ ≤ β * B ^ 2 :=
+          mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (norm_nonneg _) (hΦ_bdd h') 2) hβ_pos.le
+    have hcross :
+      |(S⁻¹ *ᵥ y.ofLp) ⬝ᵥ (Φ h' - Φ h).ofLp| ≤ ‖Sinv_clm‖ * ‖y‖ * (2 * B) := by
+      have hinner :
+        (S⁻¹ *ᵥ y.ofLp) ⬝ᵥ (Φ h' - Φ h).ofLp = inner ℝ (Sinv_clm y) (Φ h' - Φ h) := by
+        rw [EuclideanSpace.inner_eq_star_dotProduct, star_trivial, dotProduct_comm]
+        rfl
+      rw [hinner]
+      calc
+        |inner ℝ (Sinv_clm y) (Φ h' - Φ h)| ≤ ‖Sinv_clm y‖ * ‖Φ h' - Φ h‖ :=
+          abs_real_inner_le_norm _ _
+        _ ≤ (‖Sinv_clm‖ * ‖y‖) * (2 * B) := by
+          refine mul_le_mul (Sinv_clm.le_opNorm y) ?_ (norm_nonneg _) (by positivity)
+          calc
+            ‖Φ h' - Φ h‖ ≤ ‖Φ h'‖ + ‖Φ h‖ := norm_sub_le _ _
+            _ ≤ B + B := add_le_add (hΦ_bdd h') (hΦ_bdd h)
+            _ = 2 * B := by ring
+    have hcross_neg : -((S⁻¹ *ᵥ y.ofLp) ⬝ᵥ (Φ h' - Φ h).ofLp) ≤ ‖Sinv_clm‖ * ‖y‖ * (2 * B) :=
+      le_trans (neg_le_abs _) hcross
+    simp only [L₁, C₁]
+    linarith
+  refine ⟨L₁, C₁, by positivity, by positivity, fun g hg hgmom y => ?_⟩
+  have hden_pos : 0 < fyPDFNL m n S hS Φ g y := fy_pos_NL m n S hS Φ hΦ g hg y
+  set c₀ : ℝ := ((2 * Real.pi) ^ ((m : ℝ) / 2) * Real.sqrt S.det)⁻¹
+  have hnd_int : Integrable (fun h' => noiseDensNL m n S hS Φ y h' * g h') volume := by
+    have hpm : AEStronglyMeasurable (fun h' => noiseDensNL m n S hS Φ y h' * g h') volume :=
+      ((aemeasurable_noiseDensNL m n S hS Φ hΦ y).mul
+          (integrable_of_isPdf hg).aestronglyMeasurable.aemeasurable).aestronglyMeasurable
+    refine Integrable.mono' ((integrable_of_isPdf hg).smul c₀) hpm
+      (Filter.Eventually.of_forall fun h' => ?_)
+    rw [Real.norm_eq_abs,
+      abs_of_nonneg (mul_nonneg (noiseDensNL_pos m n S hS Φ y h').le (hg.1 h'))]
+    exact mul_le_mul_of_nonneg_right (noiseDensNL_le_const m n S hS Φ y h') (hg.1 h')
+  have hratio_den :
+    ∀ h : EuclideanSpace ℝ (Fin n),
+      noiseDensNL m n S hS Φ y h / fyPDFNL m n S hS Φ g y ≤ Real.exp (L₁ * ‖y‖ + C₁) := by
+    intro h
+    rw [div_le_iff₀ hden_pos]
+    calc
+      noiseDensNL m n S hS Φ y h =
+          ∫ h', noiseDensNL m n S hS Φ y h * g h' ∂volume := by
+        rw [integral_const_mul, hg.2, mul_one]
+      _ ≤ ∫ h', Real.exp (L₁ * ‖y‖ + C₁) * (noiseDensNL m n S hS Φ y h' * g h') ∂volume := by
+        refine integral_mono ((integrable_of_isPdf hg).const_mul _) (hnd_int.const_mul _) fun h' => ?_
+        have := mul_le_mul_of_nonneg_right (hratio_pt y h h') (hg.1 h')
+        linarith
+      _ = Real.exp (L₁ * ‖y‖ + C₁) * fyPDFNL m n S hS Φ g y := by
+        rw [integral_const_mul]; rfl
+  have hcme_int := cme_integrable_NL m n S hS Φ hΦ g hg y hgmom
+  calc
+    ‖cmeNL m n S hS Φ g y‖ ≤
+        ∫ h, ‖((noiseDensNL m n S hS Φ y h * g h) / fyPDFNL m n S hS Φ g y) • h‖ ∂volume :=
+      norm_integral_le_integral_norm _
+    _ ≤ ∫ h, Real.exp (L₁ * ‖y‖ + C₁) * (‖h‖ * g h) ∂volume := by
+      refine integral_mono hcme_int.norm (hgmom.const_mul _) fun h => ?_
+      rw [norm_smul, Real.norm_eq_abs,
+        abs_of_nonneg (div_nonneg
+          (mul_nonneg (noiseDensNL_pos m n S hS Φ y h).le (hg.1 h)) hden_pos.le)]
+      calc
+        noiseDensNL m n S hS Φ y h * g h / fyPDFNL m n S hS Φ g y * ‖h‖ =
+            (noiseDensNL m n S hS Φ y h / fyPDFNL m n S hS Φ g y) * (‖h‖ * g h) := by ring
+        _ ≤ Real.exp (L₁ * ‖y‖ + C₁) * (‖h‖ * g h) :=
+          mul_le_mul_of_nonneg_right (hratio_den h) (mul_nonneg (norm_nonneg _) (hg.1 h))
+    _ = Real.exp (L₁ * ‖y‖ + C₁) * ∫ h, ‖h‖ * g h ∂volume := integral_const_mul _ _
+
+/-- Integrability of `y ↦ exp(A_exp * ‖y‖)` under `obsLawNL` when `‖Φ h‖ ≤ B` globally. -/
+theorem integrable_exp_obsLawNL_of_bounded (m n : ℕ) (S : Matrix (Fin m) (Fin m) ℝ) (hS : S.PosDef)
+    (Φ : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m)) (hΦ : Measurable Φ)
+    (B : ℝ) (_hB : 0 ≤ B) (hΦ_bdd : ∀ h, ‖Φ h‖ ≤ B)
+    (fh : EuclideanSpace ℝ (Fin n) → ℝ) (hfhpdf : IsPdf fh) (A_exp : ℝ) :
+    Integrable (fun y : EuclideanSpace ℝ (Fin m) => Real.exp (A_exp * ‖y‖))
+      (obsLawNL m n S hS Φ fh) := by
+  obtain ⟨α, hα_pos, hα⟩ := posDef_quadForm_ge m S⁻¹ hS.inv
+  set c₀ : ℝ := ((2 * Real.pi) ^ ((m : ℝ) / 2) * Real.sqrt S.det)⁻¹
+  have hc₀_pos : 0 < c₀ := by
+    have h1 : 0 < (2 * Real.pi) ^ ((m : ℝ) / 2) := by positivity
+    have h2 : 0 < Real.sqrt S.det := Real.sqrt_pos.mpr hS.det_pos
+    exact inv_pos.mpr (mul_pos h1 h2)
+  set C_fy : ℝ := c₀ * Real.exp (α * B ^ 2 / 2)
+  have hC_fy_pos : 0 < C_fy := by positivity
+  have hfy_le : ∀ y : EuclideanSpace ℝ (Fin m),
+      fyPDFNL m n S hS Φ fh y ≤ C_fy * Real.exp (-(α / 4 * ‖y‖ ^ 2)) := by
+    intro y
+    have hnd_int : Integrable (fun h => noiseDensNL m n S hS Φ y h * fh h) volume := by
+      have hpm : AEStronglyMeasurable (fun h => noiseDensNL m n S hS Φ y h * fh h) volume :=
+        ((aemeasurable_noiseDensNL m n S hS Φ hΦ y).mul
+            (integrable_of_isPdf hfhpdf).aestronglyMeasurable.aemeasurable).aestronglyMeasurable
+      refine Integrable.mono' ((integrable_of_isPdf hfhpdf).smul c₀) hpm
+        (Filter.Eventually.of_forall fun h => ?_)
+      rw [Real.norm_eq_abs,
+        abs_of_nonneg (mul_nonneg (noiseDensNL_pos m n S hS Φ y h).le (hfhpdf.1 h))]
+      exact mul_le_mul_of_nonneg_right (noiseDensNL_le_const m n S hS Φ y h) (hfhpdf.1 h)
+    calc
+      fyPDFNL m n S hS Φ fh y ≤
+          ∫ h, (C_fy * Real.exp (-(α / 4 * ‖y‖ ^ 2))) * fh h ∂volume := by
+        refine integral_mono hnd_int ((integrable_of_isPdf hfhpdf).const_mul _) fun h => ?_
+        refine mul_le_mul_of_nonneg_right ?_ (hfhpdf.1 h)
+        rw [noiseDensNL, multivariateGaussianPDF_eq m (0 : Fin m → ℝ) S hS (y - Φ h)]
+        simp only [sub_zero]
+        change
+          c₀ * Real.exp (-((S⁻¹ *ᵥ (y - Φ h).ofLp) ⬝ᵥ (y - Φ h).ofLp / 2)) ≤
+            c₀ * Real.exp (α * B ^ 2 / 2) * Real.exp (-(α / 4 * ‖y‖ ^ 2))
+        rw [mul_assoc, ← Real.exp_add]
+        refine mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr ?_) hc₀_pos.le
+        have htri : ‖y‖ ≤ ‖y - Φ h‖ + B := by
+          calc
+            ‖y‖ = ‖(y - Φ h) + Φ h‖ := by abel_nf
+            _ ≤ ‖y - Φ h‖ + ‖Φ h‖ := norm_add_le _ _
+            _ ≤ ‖y - Φ h‖ + B := by linarith [hΦ_bdd h]
+        have hsq : ‖y‖ ^ 2 ≤ 2 * ‖y - Φ h‖ ^ 2 + 2 * B ^ 2 := by
+          nlinarith [sq_nonneg (‖y - Φ h‖ - B), norm_nonneg y, norm_nonneg (y - Φ h)]
+        have hq : α * ‖y - Φ h‖ ^ 2 ≤ (S⁻¹ *ᵥ (y - Φ h).ofLp) ⬝ᵥ (y - Φ h).ofLp := by
+          rw [euclidean_norm_sq_eq_dotProduct]
+          exact hα _
+        nlinarith [hα_pos]
+      _ = C_fy * Real.exp (-(α / 4 * ‖y‖ ^ 2)) := by
+        rw [integral_const_mul, hfhpdf.2, mul_one]
+  refine ⟨(Real.continuous_exp.comp (continuous_const.mul continuous_norm)).aestronglyMeasurable, ?_⟩
+  rw [hasFiniteIntegral_iff_ofReal (Filter.Eventually.of_forall fun y => (Real.exp_pos _).le)]
+  have hfy_meas : Measurable (fyPDFNL m n S hS Φ fh) :=
+    (fy_cont_NL m n S hS Φ hΦ fh hfhpdf).measurable
+  rw [obsLawNL,
+    lintegral_withDensity_eq_lintegral_mul₀ (f := fun y => ENNReal.ofReal (fyPDFNL m n S hS Φ fh y))
+      (g := fun y => ENNReal.ofReal (Real.exp (A_exp * ‖y‖)))
+      hfy_meas.ennreal_ofReal.aemeasurable
+      ((Real.continuous_exp.comp (continuous_const.mul continuous_norm)).measurable.ennreal_ofReal).aemeasurable]
+  have hdom_int :
+    Integrable
+      (fun y : EuclideanSpace ℝ (Fin m) => C_fy * Real.exp (A_exp * ‖y‖ - α / 4 * ‖y‖ ^ 2))
+      volume :=
+    (integrable_exp_linear_sub_quad m A_exp (α / 4) (by positivity)).const_mul C_fy
+  calc
+    ∫⁻ y, ENNReal.ofReal (fyPDFNL m n S hS Φ fh y) * ENNReal.ofReal (Real.exp (A_exp * ‖y‖)) ∂volume
+        ≤ ∫⁻ y, ENNReal.ofReal (C_fy * Real.exp (A_exp * ‖y‖ - α / 4 * ‖y‖ ^ 2)) ∂volume := by
+      refine lintegral_mono fun y => ?_
+      rw [← ENNReal.ofReal_mul (fy_pos_NL m n S hS Φ hΦ fh hfhpdf y).le]
+      refine ENNReal.ofReal_le_ofReal ?_
+      calc
+        fyPDFNL m n S hS Φ fh y * Real.exp (A_exp * ‖y‖) ≤
+            (C_fy * Real.exp (-(α / 4 * ‖y‖ ^ 2))) * Real.exp (A_exp * ‖y‖) :=
+          mul_le_mul_of_nonneg_right (hfy_le y) (Real.exp_pos _).le
+        _ = C_fy * Real.exp (A_exp * ‖y‖ - α / 4 * ‖y‖ ^ 2) := by
+          rw [mul_assoc, ← Real.exp_add]; congr 2; ring
+    _ = ENNReal.ofReal
+          (∫ y, C_fy * Real.exp (A_exp * ‖y‖ - α / 4 * ‖y‖ ^ 2) ∂volume) :=
+      (ofReal_integral_eq_lintegral_ofReal hdom_int
+        (Filter.Eventually.of_forall fun y => mul_nonneg hC_fy_pos.le (Real.exp_pos _).le)).symm
+    _ < ⊤ := ENNReal.ofReal_lt_top
+
+/-- **Full-vector `L^q` convergence for globally bounded measurable `Φ`**: if `‖Φ h‖ ≤ B`
+globally, `fh` has finite first moment, and `fhK → fh` in weighted `L¹`, then
+`E‖ĥ^{(K)}(Y) − ĥ(Y)‖^q → 0` for *every* integer `q ≥ 1` (requiring no higher moment on `fh`
+and no coercivity or clipping). -/
+public theorem cme_Lpow_NL_of_bounded (m n : ℕ) (S : Matrix (Fin m) (Fin m) ℝ) (hS : S.PosDef)
+    (Φ : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m)) (hΦ : Measurable Φ)
+    (B : ℝ) (hB : 0 ≤ B) (hΦ_bdd : ∀ h, ‖Φ h‖ ≤ B)
+    (fh : EuclideanSpace ℝ (Fin n) → ℝ) (hfhpdf : IsPdf fh)
+    (hfmom : Integrable (fun h : EuclideanSpace ℝ (Fin n) => ‖h‖ * fh h) volume)
+    (fhK : ℕ → EuclideanSpace ℝ (Fin n) → ℝ) (hfhKpdf : ∀ K, IsPdf (fhK K))
+    (hw :
+      ∀ ε > 0,
+        ∃ K₀ : ℕ,
+          ∀ K ≥ K₀,
+            ∫⁻ h : EuclideanSpace ℝ (Fin n), ENNReal.ofReal ((1 + ‖h‖) * |fh h - fhK K h|) ∂volume <
+              ENNReal.ofReal ε)
+    {q : ℕ} (hq : 1 ≤ q) :
+    Tendsto
+      (fun K =>
+        ∫ y,
+          ‖cmeNL m n S hS Φ (fhK K) y - cmeNL m n S hS Φ fh y‖ ^ q ∂(obsLawNL m n S hS Φ fh))
+      atTop (𝓝 0) := by
+  obtain ⟨L₁, C₁, _, _, hexp_bnd⟩ := cme_exp_bound_of_bounded_NL m n S hS Φ hΦ B hB hΦ_bdd
+  obtain ⟨K₀, hK₀⟩ := hw 1 one_pos
+  obtain ⟨K_mom, hK_mom⟩ :=
+    Filter.eventually_atTop.mp (eventually_integrable_norm_mul_of_hw fh hfhpdf hfmom fhK hfhKpdf hw)
+  set K₁ : ℕ := max K₀ K_mom
+  set M_f : ℝ := ∫ h : EuclideanSpace ℝ (Fin n), ‖h‖ * fh h ∂volume
+  have hMf_nn : 0 ≤ M_f := integral_nonneg fun h => mul_nonneg (norm_nonneg _) (hfhpdf.1 h)
+  -- Uniform first-moment bound `∫ ‖h‖ * fhK K h ≤ M_f + 1` for `K ≥ K₁`.
+  have hmomK_le : ∀ K ≥ K₁, ∫ h : EuclideanSpace ℝ (Fin n), ‖h‖ * fhK K h ∂volume ≤ M_f + 1 := by
+    intro K hK
+    have hK₀' : K₀ ≤ K := le_trans (le_max_left _ _) hK
+    have hKm' : K_mom ≤ K := le_trans (le_max_right _ _) hK
+    have hintW : Integrable (fun h => (1 + ‖h‖) * |fh h - fhK K h|) volume :=
+      weighted_diff_integrable n fh (fhK K) (integrable_of_isPdf hfhpdf)
+        (integrable_of_isPdf (hfhKpdf K)) (lt_trans (hK₀ K hK₀') ENNReal.ofReal_lt_top)
+    have hW_le : ∫ h, (1 + ‖h‖) * |fh h - fhK K h| ∂volume ≤ 1 := by
+      rw [integral_eq_lintegral_of_nonneg_ae
+          (Filter.Eventually.of_forall fun h => mul_nonneg (by positivity) (abs_nonneg _))
+          hintW.aestronglyMeasurable]
+      exact ENNReal.toReal_le_of_le_ofReal zero_le_one (le_of_lt (hK₀ K hK₀'))
+    calc
+      ∫ h, ‖h‖ * fhK K h ∂volume ≤
+          ∫ h, (‖h‖ * fh h + (1 + ‖h‖) * |fh h - fhK K h|) ∂volume := by
+        refine integral_mono (hK_mom K hKm') (hfmom.add hintW) fun h => ?_
+        have h1 : fhK K h ≤ fh h + |fh h - fhK K h| := by
+          have := neg_abs_le (fh h - fhK K h); linarith
+        have h2 : ‖h‖ * fhK K h ≤ ‖h‖ * fh h + ‖h‖ * |fh h - fhK K h| := by
+          calc
+            ‖h‖ * fhK K h ≤ ‖h‖ * (fh h + |fh h - fhK K h|) :=
+              mul_le_mul_of_nonneg_left h1 (norm_nonneg _)
+            _ = ‖h‖ * fh h + ‖h‖ * |fh h - fhK K h| := by ring
+        have h3 : ‖h‖ * |fh h - fhK K h| ≤ (1 + ‖h‖) * |fh h - fhK K h| :=
+          mul_le_mul_of_nonneg_right (by linarith [norm_nonneg h]) (abs_nonneg _)
+        linarith
+      _ = M_f + ∫ h, (1 + ‖h‖) * |fh h - fhK K h| ∂volume := integral_add hfmom hintW
+      _ ≤ M_f + 1 := by linarith
+  set M_dom : ℝ := (2 * M_f + 1) ^ q * Real.exp ((q : ℝ) * C₁)
+  let bound : EuclideanSpace ℝ (Fin m) → ℝ := fun y => M_dom * Real.exp (((q : ℝ) * L₁) * ‖y‖)
+  have hbound_int : Integrable bound (obsLawNL m n S hS Φ fh) :=
+    (integrable_exp_obsLawNL_of_bounded m n S hS Φ hΦ B hB hΦ_bdd fh hfhpdf
+      ((q : ℝ) * L₁)).const_mul M_dom
+  have htend_shift :
+    Tendsto
+      (fun k =>
+        ∫ y,
+          ‖cmeNL m n S hS Φ (fhK (k + K₁)) y - cmeNL m n S hS Φ fh y‖ ^
+            q ∂(obsLawNL m n S hS Φ fh))
+      atTop (𝓝 0) := by
+    have h0 : ∫ _y : EuclideanSpace ℝ (Fin m), (0 : ℝ) ∂(obsLawNL m n S hS Φ fh) = 0 := by simp
+    rw [← h0]
+    refine tendsto_integral_of_dominated_convergence bound ?_ hbound_int ?_ ?_
+    · intro k
+      have hk_mom : K_mom ≤ k + K₁ := le_trans (le_max_right K₀ K_mom) (Nat.le_add_left K₁ k)
+      have hc1 := continuous_cmeNL m n S hS Φ hΦ (fhK (k + K₁)) (hfhKpdf (k + K₁))
+        (hK_mom (k + K₁) hk_mom)
+      have hc2 := continuous_cmeNL m n S hS Φ hΦ fh hfhpdf hfmom
+      exact ((hc1.sub hc2).norm.pow q).aestronglyMeasurable
+    · intro k
+      have hk₁ : K₁ ≤ k + K₁ := Nat.le_add_left K₁ k
+      have hk_mom : K_mom ≤ k + K₁ := le_trans (le_max_right K₀ K_mom) hk₁
+      refine Filter.Eventually.of_forall fun y => ?_
+      rw [Real.norm_eq_abs, abs_of_nonneg (pow_nonneg (norm_nonneg _) q)]
+      have h1 := hexp_bnd (fhK (k + K₁)) (hfhKpdf (k + K₁)) (hK_mom (k + K₁) hk_mom) y
+      have h2 := hexp_bnd fh hfhpdf hfmom y
+      have h3 := hmomK_le (k + K₁) hk₁
+      have hsub :
+        ‖cmeNL m n S hS Φ (fhK (k + K₁)) y - cmeNL m n S hS Φ fh y‖ ≤
+          (2 * M_f + 1) * Real.exp (L₁ * ‖y‖ + C₁) := by
+        have htri := norm_sub_le (cmeNL m n S hS Φ (fhK (k + K₁)) y) (cmeNL m n S hS Φ fh y)
+        have hexp_nn : 0 ≤ Real.exp (L₁ * ‖y‖ + C₁) := (Real.exp_pos _).le
+        have h1' :
+          ‖cmeNL m n S hS Φ (fhK (k + K₁)) y‖ ≤ Real.exp (L₁ * ‖y‖ + C₁) * (M_f + 1) :=
+          le_trans h1 (mul_le_mul_of_nonneg_left h3 hexp_nn)
+        linarith
+      calc
+        ‖cmeNL m n S hS Φ (fhK (k + K₁)) y - cmeNL m n S hS Φ fh y‖ ^ q ≤
+            ((2 * M_f + 1) * Real.exp (L₁ * ‖y‖ + C₁)) ^ q :=
+          pow_le_pow_left₀ (norm_nonneg _) hsub q
+        _ = (2 * M_f + 1) ^ q * Real.exp (L₁ * ‖y‖ + C₁) ^ q := mul_pow _ _ _
+        _ = (2 * M_f + 1) ^ q * Real.exp ((q : ℝ) * (L₁ * ‖y‖ + C₁)) := by
+          rw [← Real.exp_nat_mul]
+        _ = bound y := by
+          simp only [bound, M_dom]
+          rw [show (q : ℝ) * (L₁ * ‖y‖ + C₁) = (q : ℝ) * C₁ + ((q : ℝ) * L₁) * ‖y‖ by ring,
+            Real.exp_add]
+          ring
+    · refine Filter.Eventually.of_forall fun y => ?_
+      have hpt := cme_tendsto_pointwise_NL m n S hS Φ hΦ fh hfhpdf hfmom fhK hfhKpdf hw y
+      have hsub :
+        Tendsto (fun k => cmeNL m n S hS Φ (fhK (k + K₁)) y - cmeNL m n S hS Φ fh y) atTop
+          (𝓝 0) :=
+        tendsto_sub_nhds_zero_iff.mpr (hpt.comp (tendsto_add_atTop_nat K₁))
+      have hnorm :
+        Tendsto (fun k => ‖cmeNL m n S hS Φ (fhK (k + K₁)) y - cmeNL m n S hS Φ fh y‖) atTop
+          (𝓝 0) := by
+        simpa only [norm_zero] using hsub.norm
+      have hq_ne : q ≠ 0 := Nat.ne_of_gt (lt_of_lt_of_le Nat.zero_lt_one hq)
+      simpa only [zero_pow hq_ne] using hnorm.pow q
+  exact (tendsto_add_atTop_iff_nat K₁).mp htend_shift
+
+/-- **Asymptotic MSE optimality for globally bounded measurable `Φ`**: if `‖Φ h‖ ≤ B`
+globally, `fh` has finite second moment, and `fhK → fh` in weighted `L¹`, then the MSE of
+`cmeNL fhK` converges to the optimal MMSE of `cmeNL fh`. -/
+public theorem cme_mse_NL_of_bounded (m n : ℕ) (S : Matrix (Fin m) (Fin m) ℝ) (hS : S.PosDef)
+    (Φ : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m)) (hΦ : Measurable Φ)
+    (B : ℝ) (hB : 0 ≤ B) (hΦ_bdd : ∀ h, ‖Φ h‖ ≤ B)
+    (fh : EuclideanSpace ℝ (Fin n) → ℝ) (hfhpdf : IsPdf fh)
+    (hfmom : Integrable (fun h : EuclideanSpace ℝ (Fin n) => ‖h‖ * fh h) volume)
+    (hfmom2 : Integrable (fun h : EuclideanSpace ℝ (Fin n) => ‖h‖ ^ 2 * fh h) volume)
+    (fhK : ℕ → EuclideanSpace ℝ (Fin n) → ℝ) (hfhKpdf : ∀ K, IsPdf (fhK K))
+    (hw :
+      ∀ ε > 0,
+        ∃ K₀ : ℕ,
+          ∀ K ≥ K₀,
+            ∫⁻ h : EuclideanSpace ℝ (Fin n), ENNReal.ofReal ((1 + ‖h‖) * |fh h - fhK K h|) ∂volume <
+              ENNReal.ofReal ε) :
+    Tendsto
+      (fun K => ∫ p, ‖cmeNL m n S hS Φ (fhK K) p.2 - p.1‖ ^ 2 ∂(jointLawNL m n S hS Φ fh))
+      atTop
+      (𝓝 (∫ p, ‖cmeNL m n S hS Φ fh p.2 - p.1‖ ^ 2 ∂(jointLawNL m n S hS Φ fh))) := by
+  obtain ⟨L₁, C₁, _, _, hexp_bnd⟩ := cme_exp_bound_of_bounded_NL m n S hS Φ hΦ B hB hΦ_bdd
+  obtain ⟨K_mom, hK_mom⟩ :=
+    Filter.eventually_atTop.mp (eventually_integrable_norm_mul_of_hw fh hfhpdf hfmom fhK hfhKpdf hw)
+  have hev :
+    (fun K => ∫ p, ‖cmeNL m n S hS Φ (fhK K) p.2 - p.1‖ ^ 2 ∂(jointLawNL m n S hS Φ fh)) =ᶠ[atTop]
+      fun K =>
+      (∫ y, ‖cmeNL m n S hS Φ (fhK K) y - cmeNL m n S hS Φ fh y‖ ^ 2 ∂(obsLawNL m n S hS Φ fh)) +
+        ∫ p, ‖cmeNL m n S hS Φ fh p.2 - p.1‖ ^ 2 ∂(jointLawNL m n S hS Φ fh) := by
+    refine Filter.eventually_atTop.mpr ⟨K_mom, fun K hK => ?_⟩
+    have hg_cont := continuous_cmeNL m n S hS Φ hΦ (fhK K) (hfhKpdf K) (hK_mom K hK)
+    set M_K : ℝ := ∫ h : EuclideanSpace ℝ (Fin n), ‖h‖ * fhK K h ∂volume
+    have hMK_nn : 0 ≤ M_K := integral_nonneg fun h => mul_nonneg (norm_nonneg _) ((hfhKpdf K).1 h)
+    have hg_L2 : Integrable (fun y => ‖cmeNL m n S hS Φ (fhK K) y‖ ^ 2) (obsLawNL m n S hS Φ fh) := by
+      have hdom :=
+        (integrable_exp_obsLawNL_of_bounded m n S hS Φ hΦ B hB hΦ_bdd fh hfhpdf
+          (2 * L₁)).const_mul (M_K ^ 2 * Real.exp (2 * C₁))
+      refine Integrable.mono' hdom (hg_cont.norm.pow 2).aestronglyMeasurable
+        (Filter.Eventually.of_forall fun y => ?_)
+      rw [Real.norm_eq_abs, abs_of_nonneg (sq_nonneg _)]
+      have h1 := hexp_bnd (fhK K) (hfhKpdf K) (hK_mom K hK) y
+      calc
+        ‖cmeNL m n S hS Φ (fhK K) y‖ ^ 2 ≤ (Real.exp (L₁ * ‖y‖ + C₁) * M_K) ^ 2 :=
+          pow_le_pow_left₀ (norm_nonneg _) h1 2
+        _ = M_K ^ 2 * Real.exp (L₁ * ‖y‖ + C₁) ^ 2 := by ring
+        _ = M_K ^ 2 * Real.exp (2 * (L₁ * ‖y‖ + C₁)) := by
+          rw [← Real.exp_nat_mul]; norm_cast
+        _ = M_K ^ 2 * Real.exp (2 * C₁) * Real.exp (2 * L₁ * ‖y‖) := by
+          rw [show 2 * (L₁ * ‖y‖ + C₁) = 2 * C₁ + 2 * L₁ * ‖y‖ by ring, Real.exp_add]
+          ring
+    exact
+      cme_excess_mse_NL m n S hS Φ hΦ fh hfhpdf hfmom hfmom2 (cmeNL m n S hS Φ (fhK K))
+        hg_cont.aestronglyMeasurable hg_L2
+  have hL2 :=
+    cme_Lpow_NL_of_bounded m n S hS Φ hΦ B hB hΦ_bdd fh hfhpdf hfmom fhK hfhKpdf hw
+      (q := 2) (by norm_num)
+  have hsum :
+    Tendsto
+      (fun K =>
+        (∫ y, ‖cmeNL m n S hS Φ (fhK K) y - cmeNL m n S hS Φ fh y‖ ^ 2 ∂(obsLawNL m n S hS Φ fh)) +
+          ∫ p, ‖cmeNL m n S hS Φ fh p.2 - p.1‖ ^ 2 ∂(jointLawNL m n S hS Φ fh))
+      atTop
+      (𝓝 (∫ p, ‖cmeNL m n S hS Φ fh p.2 - p.1‖ ^ 2 ∂(jointLawNL m n S hS Φ fh))) := by
+    simpa only [zero_add] using hL2.add tendsto_const_nhds
+  exact hsum.congr' hev.symm
+
+--
+-- Case (2): Coercive + affine-growth measurable observation operators
+--
+
+/-- Uniform linear growth bound on `cmeNL` from ball mass `≥ 1/4`, under affine upper growth
+`‖Φ h‖ ≤ L * ‖h‖ + B` and linear coercivity `c₁ * ‖h‖ - c₂ ≤ ‖Φ h‖`. -/
+theorem cme_linear_bound_of_ball_mass_NL (m n : ℕ) (S : Matrix (Fin m) (Fin m) ℝ) (hS : S.PosDef)
+    (Φ : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m)) (hΦ : Measurable Φ)
+    (L B : ℝ) (hL : 0 ≤ L) (hB : 0 ≤ B) (hΦ_upper : ∀ h, ‖Φ h‖ ≤ L * ‖h‖ + B)
+    (c₁ c₂ : ℝ) (hc₁ : 0 < c₁) (hc₂ : 0 ≤ c₂) (hΦ_coerc : ∀ h, c₁ * ‖h‖ - c₂ ≤ ‖Φ h‖)
+    (R : ℝ) (hR : 0 < R) :
+    ∃ κ C : ℝ,
+      0 < κ ∧
+        0 < C ∧
+        ∀ (g : EuclideanSpace ℝ (Fin n) → ℝ),
+          IsPdf g →
+            (1 / 4 : ℝ) ≤ ∫ h in Metric.closedBall 0 R, g h ∂volume →
+            ∀ y : EuclideanSpace ℝ (Fin m),
+              ‖cmeNL m n S hS Φ g y‖ ≤ κ * ‖y‖ + C := by
+  classical
+  obtain ⟨α, hα_pos, hα⟩ := posDef_quadForm_ge m S⁻¹ hS.inv
+  obtain ⟨β₀, _, hβ₀⟩ := matrix_quadForm_le m S⁻¹
+  set β : ℝ := max α β₀
+  have hβ_pos : 0 < β := lt_of_lt_of_le hα_pos (le_max_left α β₀)
+  have hα_le_β : α ≤ β := le_max_left α β₀
+  have hβ : ∀ v : Fin m → ℝ, (S⁻¹ *ᵥ v) ⬝ᵥ v ≤ β * (v ⬝ᵥ v) := fun v =>
+    le_trans (hβ₀ v)
+      (mul_le_mul_of_nonneg_right (le_max_right α β₀)
+        (by
+          have := euclidean_norm_sq_eq_dotProduct (WithLp.toLp 2 v)
+          rw [← this]; exact sq_nonneg _))
+  set c₀ : ℝ := ((2 * Real.pi) ^ ((m : ℝ) / 2) * Real.sqrt S.det)⁻¹
+  have hc₀_pos : 0 < c₀ := by
+    have h1 : 0 < (2 * Real.pi) ^ ((m : ℝ) / 2) := by positivity
+    have h2 : 0 < Real.sqrt S.det := Real.sqrt_pos.mpr hS.det_pos
+    exact inv_pos.mpr (mul_pos h1 h2)
+  set M_R : ℝ := L * R + B
+  have hMR_nn : 0 ≤ M_R := by positivity
+  set κ : ℝ := 4 * Real.sqrt β / (c₁ * Real.sqrt α)
+  have hκ_pos : 0 < κ := by
+    have : 0 < Real.sqrt β := Real.sqrt_pos.mpr hβ_pos
+    have : 0 < Real.sqrt α := Real.sqrt_pos.mpr hα_pos
+    positivity
+  have hκ_ge : 4 / c₁ ≤ κ := by
+    have hsq : Real.sqrt α ≤ Real.sqrt β := Real.sqrt_le_sqrt hα_le_β
+    have hαs : 0 < Real.sqrt α := Real.sqrt_pos.mpr hα_pos
+    rw [show κ = (4 / c₁) * (Real.sqrt β / Real.sqrt α) by ring]
+    have hratio : 1 ≤ Real.sqrt β / Real.sqrt α := (one_le_div hαs).mpr hsq
+    nlinarith [div_pos (by norm_num : (0 : ℝ) < 4) hc₁]
+  set c : ℝ := α * c₁ ^ 2 / 4
+  have hc_pos : 0 < c := by positivity
+  set C_tail : ℝ := 2 / Real.sqrt c
+  have hCtail_pos : 0 < C_tail := by positivity
+  set C : ℝ := κ * (M_R + c₂) + C_tail
+  have hC_pos : 0 < C := by
+    have : 0 ≤ κ * (M_R + c₂) := by positivity
+    linarith
+  refine ⟨κ, C, hκ_pos, hC_pos, fun g hg hball y => ?_⟩
+  set M : ℝ := κ * (‖y‖ + M_R + c₂)
+  have hM_nonneg : 0 ≤ M := by positivity
+  have hMC : M + C_tail = κ * ‖y‖ + C := by simp only [M, C]; ring
+  by_cases hint :
+    Integrable
+      (fun h : EuclideanSpace ℝ (Fin n) =>
+        ((noiseDensNL m n S hS Φ y h * g h) / fyPDFNL m n S hS Φ g y) • h)
+      volume
+  · have hden_pos : 0 < fyPDFNL m n S hS Φ g y := fy_pos_NL m n S hS Φ hΦ g hg y
+    have hnd_int : Integrable (fun h => noiseDensNL m n S hS Φ y h * g h) volume := by
+      have hpm : AEStronglyMeasurable (fun h => noiseDensNL m n S hS Φ y h * g h) volume :=
+        ((aemeasurable_noiseDensNL m n S hS Φ hΦ y).mul
+            (integrable_of_isPdf hg).aestronglyMeasurable.aemeasurable).aestronglyMeasurable
+      refine Integrable.mono' ((integrable_of_isPdf hg).smul c₀) hpm
+        (Filter.Eventually.of_forall fun h => ?_)
+      rw [Real.norm_eq_abs,
+        abs_of_nonneg (mul_nonneg (noiseDensNL_pos m n S hS Φ y h).le (hg.1 h))]
+      exact mul_le_mul_of_nonneg_right (noiseDensNL_le_const m n S hS Φ y h) (hg.1 h)
+    have hden_lb :
+      (c₀ / 4) * Real.exp (-(β * (‖y‖ + M_R) ^ 2 / 2)) ≤ fyPDFNL m n S hS Φ g y := by
+      have hpt :
+        ∀ h ∈ Metric.closedBall (0 : EuclideanSpace ℝ (Fin n)) R,
+          c₀ * Real.exp (-(β * (‖y‖ + M_R) ^ 2 / 2)) * g h ≤
+            noiseDensNL m n S hS Φ y h * g h := by
+        intro h hh
+        refine mul_le_mul_of_nonneg_right ?_ (hg.1 h)
+        rw [noiseDensNL, multivariateGaussianPDF_eq m (0 : Fin m → ℝ) S hS (y - Φ h)]
+        refine mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr ?_) hc₀_pos.le
+        simp only [sub_zero]
+        have hhR : ‖h‖ ≤ R := by simpa [Metric.mem_closedBall, dist_zero_right] using hh
+        have hvec_norm : ‖y - Φ h‖ ≤ ‖y‖ + M_R := by
+          calc
+            ‖y - Φ h‖ ≤ ‖y‖ + ‖Φ h‖ := norm_sub_le y (Φ h)
+            _ ≤ ‖y‖ + (L * ‖h‖ + B) := by linarith [hΦ_upper h]
+            _ ≤ ‖y‖ + (L * R + B) := by linarith [mul_le_mul_of_nonneg_left hhR hL]
+        have hq_le :
+          (S⁻¹ *ᵥ (y - Φ h).ofLp) ⬝ᵥ (y - Φ h).ofLp ≤ β * (‖y‖ + M_R) ^ 2 := by
+          calc
+            (S⁻¹ *ᵥ (y - Φ h).ofLp) ⬝ᵥ (y - Φ h).ofLp ≤ β * ((y - Φ h).ofLp ⬝ᵥ (y - Φ h).ofLp) :=
+              hβ _
+            _ = β * ‖y - Φ h‖ ^ 2 := by rw [euclidean_norm_sq_eq_dotProduct]
+            _ ≤ β * (‖y‖ + M_R) ^ 2 :=
+              mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (norm_nonneg _) hvec_norm 2) hβ_pos.le
+        linarith
+      have hset_le :
+        ∫ h in Metric.closedBall 0 R, noiseDensNL m n S hS Φ y h * g h ∂volume ≤
+          fyPDFNL m n S hS Φ g y :=
+        setIntegral_le_integral hnd_int
+          (Filter.Eventually.of_forall fun h =>
+            mul_nonneg (noiseDensNL_pos m n S hS Φ y h).le (hg.1 h))
+      have hg_set_int : IntegrableOn g (Metric.closedBall 0 R) volume :=
+        (integrable_of_isPdf hg).integrableOn
+      calc
+        (c₀ / 4) * Real.exp (-(β * (‖y‖ + M_R) ^ 2 / 2)) =
+            c₀ * Real.exp (-(β * (‖y‖ + M_R) ^ 2 / 2)) * (1 / 4) := by ring
+        _ ≤
+            c₀ * Real.exp (-(β * (‖y‖ + M_R) ^ 2 / 2)) *
+              ∫ h in Metric.closedBall 0 R, g h ∂volume :=
+          mul_le_mul_of_nonneg_left hball (by positivity)
+        _ =
+            ∫ h in Metric.closedBall 0 R,
+              c₀ * Real.exp (-(β * (‖y‖ + M_R) ^ 2 / 2)) * g h ∂volume := by
+          rw [← integral_const_mul]
+        _ ≤ ∫ h in Metric.closedBall 0 R, noiseDensNL m n S hS Φ y h * g h ∂volume :=
+          setIntegral_mono_on (hg_set_int.const_mul _) hnd_int.integrableOn measurableSet_closedBall
+            hpt
+        _ ≤ fyPDFNL m n S hS Φ g y := hset_le
+    let w : EuclideanSpace ℝ (Fin n) → ℝ := fun h =>
+      (noiseDensNL m n S hS Φ y h * g h) / fyPDFNL m n S hS Φ g y
+    have hw_nonneg : ∀ h, 0 ≤ w h := fun h =>
+      div_nonneg (mul_nonneg (noiseDensNL_pos m n S hS Φ y h).le (hg.1 h)) hden_pos.le
+    have hw_int : Integrable w volume := hnd_int.div_const (fyPDFNL m n S hS Φ g y)
+    have hw_one : ∫ h, w h ∂volume = 1 := by
+      show ∫ h, (noiseDensNL m n S hS Φ y h * g h) / fyPDFNL m n S hS Φ g y ∂volume = 1
+      rw [integral_div]
+      exact div_self hden_pos.ne'
+    have hpw : ∀ h : EuclideanSpace ℝ (Fin n), ‖w h • h‖ ≤ M * w h + C_tail * g h := by
+      intro h
+      rw [norm_smul, Real.norm_eq_abs, abs_of_nonneg (hw_nonneg h)]
+      by_cases hinner : ‖h‖ ≤ M
+      · have h1 : w h * ‖h‖ ≤ M * w h := by
+          rw [mul_comm M]; exact mul_le_mul_of_nonneg_left hinner (hw_nonneg h)
+        linarith [mul_nonneg hCtail_pos.le (hg.1 h)]
+      · have houter : M ≤ ‖h‖ := le_of_not_ge hinner
+        have hsum_le : ‖y‖ + M_R + c₂ ≤ (c₁ / 4) * ‖h‖ := by
+          have h4 : (4 / c₁) * (‖y‖ + M_R + c₂) ≤ ‖h‖ :=
+            le_trans (mul_le_mul_of_nonneg_right hκ_ge (by positivity)) houter
+          have hmul := mul_le_mul_of_nonneg_left h4 (by positivity : (0 : ℝ) ≤ c₁ / 4)
+          have hcancel : (c₁ / 4) * ((4 / c₁) * (‖y‖ + M_R + c₂)) = ‖y‖ + M_R + c₂ := by
+            field_simp [hc₁.ne']
+          linarith
+        have hdiff_ge : (3 * c₁ / 4) * ‖h‖ ≤ ‖y - Φ h‖ := by
+          have hrev : ‖Φ h‖ - ‖y‖ ≤ ‖y - Φ h‖ := by
+            rw [norm_sub_rev]
+            exact norm_sub_norm_le (Φ h) y
+          linarith [hΦ_coerc h]
+        have hq_ge :
+          α * (9 / 16) * c₁ ^ 2 * ‖h‖ ^ 2 ≤ (S⁻¹ *ᵥ (y - Φ h).ofLp) ⬝ᵥ (y - Φ h).ofLp := by
+          have h1 : α * ‖y - Φ h‖ ^ 2 ≤ (S⁻¹ *ᵥ (y - Φ h).ofLp) ⬝ᵥ (y - Φ h).ofLp := by
+            rw [euclidean_norm_sq_eq_dotProduct]
+            exact hα _
+          have h2 : ((3 * c₁ / 4) * ‖h‖) ^ 2 ≤ ‖y - Φ h‖ ^ 2 :=
+            pow_le_pow_left₀ (by positivity) hdiff_ge 2
+          nlinarith [hα_pos]
+        have hball_le : β * (‖y‖ + M_R) ^ 2 ≤ (1 / 16) * α * c₁ ^ 2 * ‖h‖ ^ 2 := by
+          have h1 : ‖y‖ + M_R ≤ ‖h‖ / κ := by
+            rw [le_div_iff₀ hκ_pos]
+            have : κ * (‖y‖ + M_R) ≤ κ * (‖y‖ + M_R + c₂) :=
+              mul_le_mul_of_nonneg_left (by linarith) hκ_pos.le
+            linarith
+          have h2 : (‖y‖ + M_R) ^ 2 ≤ (‖h‖ / κ) ^ 2 :=
+            pow_le_pow_left₀ (by positivity) h1 2
+          have h3 : β * (‖h‖ / κ) ^ 2 = (1 / 16) * α * c₁ ^ 2 * ‖h‖ ^ 2 := by
+            have hαs : Real.sqrt α ^ 2 = α := Real.sq_sqrt hα_pos.le
+            have hβs : Real.sqrt β ^ 2 = β := Real.sq_sqrt hβ_pos.le
+            simp only [κ, div_pow, mul_pow, hαs, hβs]
+            field_simp [hβ_pos.ne', hα_pos.ne', hc₁.ne']
+            ring
+          nlinarith [hβ_pos]
+        have hratio_le :
+          noiseDensNL m n S hS Φ y h / fyPDFNL m n S hS Φ g y ≤ 4 * Real.exp (-(c * ‖h‖ ^ 2)) := by
+          have hnum :
+            noiseDensNL m n S hS Φ y h =
+              c₀ * Real.exp (-((S⁻¹ *ᵥ (y - Φ h).ofLp) ⬝ᵥ (y - Φ h).ofLp / 2)) := by
+            rw [noiseDensNL, multivariateGaussianPDF_eq m (0 : Fin m → ℝ) S hS (y - Φ h)]
+            simp only [c₀, sub_zero, mul_inv]
+          have hden_pos' : 0 < (c₀ / 4) * Real.exp (-(β * (‖y‖ + M_R) ^ 2 / 2)) := by positivity
+          calc
+            noiseDensNL m n S hS Φ y h / fyPDFNL m n S hS Φ g y ≤
+                noiseDensNL m n S hS Φ y h /
+                  ((c₀ / 4) * Real.exp (-(β * (‖y‖ + M_R) ^ 2 / 2))) :=
+              div_le_div_of_nonneg_left (noiseDensNL_pos m n S hS Φ y h).le hden_pos' hden_lb
+            _ =
+                4 *
+                  Real.exp
+                    (-((S⁻¹ *ᵥ (y - Φ h).ofLp) ⬝ᵥ (y - Φ h).ofLp / 2 -
+                        β * (‖y‖ + M_R) ^ 2 / 2)) := by
+              rw [hnum]
+              have hdiv :
+                c₀ * Real.exp (-((S⁻¹ *ᵥ (y - Φ h).ofLp) ⬝ᵥ (y - Φ h).ofLp / 2)) /
+                    ((c₀ / 4) * Real.exp (-(β * (‖y‖ + M_R) ^ 2 / 2))) =
+                  4 *
+                    (Real.exp (-((S⁻¹ *ᵥ (y - Φ h).ofLp) ⬝ᵥ (y - Φ h).ofLp / 2)) /
+                      Real.exp (-(β * (‖y‖ + M_R) ^ 2 / 2))) := by
+                field_simp [hc₀_pos.ne']
+              rw [hdiv, ← Real.exp_sub]
+              congr 2; ring
+            _ ≤ 4 * Real.exp (-(c * ‖h‖ ^ 2)) := by
+              refine mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr ?_) (by norm_num)
+              simp only [c]; linarith
+        have htail : ‖h‖ * (noiseDensNL m n S hS Φ y h / fyPDFNL m n S hS Φ g y) ≤ C_tail := by
+          calc
+            ‖h‖ * (noiseDensNL m n S hS Φ y h / fyPDFNL m n S hS Φ g y) ≤
+                ‖h‖ * (4 * Real.exp (-(c * ‖h‖ ^ 2))) :=
+              mul_le_mul_of_nonneg_left hratio_le (norm_nonneg _)
+            _ = 4 * (‖h‖ * Real.exp (-(c * ‖h‖ ^ 2))) := by ring
+            _ ≤ 4 * (1 / (2 * Real.sqrt c)) :=
+              mul_le_mul_of_nonneg_left (mul_exp_neg_sq_le hc_pos (norm_nonneg _)) (by norm_num)
+            _ = C_tail := by simp only [C_tail]; ring
+        have hrew :
+          w h * ‖h‖ = (‖h‖ * (noiseDensNL m n S hS Φ y h / fyPDFNL m n S hS Φ g y)) * g h := by
+          simp only [w]; ring
+        have h2 : w h * ‖h‖ ≤ C_tail * g h := by
+          rw [hrew]
+          exact mul_le_mul_of_nonneg_right htail (hg.1 h)
+        linarith [mul_nonneg hM_nonneg (hw_nonneg h)]
+    have hrhs_int : Integrable (fun h => M * w h + C_tail * g h) volume :=
+      (hw_int.const_mul M).add ((integrable_of_isPdf hg).const_mul C_tail)
+    calc
+      ‖cmeNL m n S hS Φ g y‖ = ‖∫ h, w h • h ∂volume‖ := rfl
+      _ ≤ ∫ h, ‖w h • h‖ ∂volume := norm_integral_le_integral_norm _
+      _ ≤ ∫ h, (M * w h + C_tail * g h) ∂volume := integral_mono hint.norm hrhs_int hpw
+      _ = M * (∫ h, w h ∂volume) + C_tail * (∫ h, g h ∂volume) := by
+        rw [integral_add (hw_int.const_mul M) ((integrable_of_isPdf hg).const_mul C_tail),
+          integral_const_mul, integral_const_mul]
+      _ = M + C_tail := by rw [hw_one, hg.2, mul_one, mul_one]
+      _ = κ * ‖y‖ + C := hMC
+  · have hcme0 : cmeNL m n S hS Φ g y = 0 := integral_undef hint
+    rw [hcme0, norm_zero]
+    positivity
+
+/-- Uniform-in-`K` linear growth bound for the nonlinear CME sequence under affine upper growth
+and coercivity of `Φ`. -/
+theorem cme_linear_bound_NL (m n : ℕ) (S : Matrix (Fin m) (Fin m) ℝ) (hS : S.PosDef)
+    (Φ : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m)) (hΦ : Measurable Φ)
+    (L B : ℝ) (hL : 0 ≤ L) (hB : 0 ≤ B) (hΦ_upper : ∀ h, ‖Φ h‖ ≤ L * ‖h‖ + B)
+    (c₁ c₂ : ℝ) (hc₁ : 0 < c₁) (hc₂ : 0 ≤ c₂) (hΦ_coerc : ∀ h, c₁ * ‖h‖ - c₂ ≤ ‖Φ h‖)
+    (fh : EuclideanSpace ℝ (Fin n) → ℝ) (hfhpdf : IsPdf fh)
+    (fhK : ℕ → EuclideanSpace ℝ (Fin n) → ℝ) (hfhKpdf : ∀ K, IsPdf (fhK K))
+    (hw :
+      ∀ ε > 0,
+        ∃ K₀ : ℕ,
+          ∀ K ≥ K₀,
+            ∫⁻ h : EuclideanSpace ℝ (Fin n), ENNReal.ofReal ((1 + ‖h‖) * |fh h - fhK K h|) ∂volume <
+              ENNReal.ofReal ε) :
+    ∃ (K₀ : ℕ) (κ C : ℝ),
+      0 < κ ∧
+        0 < C ∧
+        (∀ y : EuclideanSpace ℝ (Fin m), ‖cmeNL m n S hS Φ fh y‖ ≤ κ * ‖y‖ + C) ∧
+        ∀ K ≥ K₀, ∀ y : EuclideanSpace ℝ (Fin m), ‖cmeNL m n S hS Φ (fhK K) y‖ ≤ κ * ‖y‖ + C := by
+  obtain ⟨R, hR_pos, hR_mass⟩ := exists_ball_mass_ge_half fh hfhpdf
+  obtain ⟨κ, C, hκ_pos, hC_pos, hbound⟩ :=
+    cme_linear_bound_of_ball_mass_NL m n S hS Φ hΦ L B hL hB hΦ_upper c₁ c₂ hc₁ hc₂ hΦ_coerc R
+      hR_pos
+  obtain ⟨K₀, hK₀⟩ := hw (1 / 4) (by norm_num)
+  refine ⟨K₀, κ, C, hκ_pos, hC_pos, hbound fh hfhpdf (by linarith), fun K hK => ?_⟩
+  refine hbound (fhK K) (hfhKpdf K) ?_
+  have hwK := hK₀ K hK
+  have hintW : Integrable (fun h => (1 + ‖h‖) * |fh h - fhK K h|) volume :=
+    weighted_diff_integrable n fh (fhK K) (integrable_of_isPdf hfhpdf)
+      (integrable_of_isPdf (hfhKpdf K)) (lt_trans hwK ENNReal.ofReal_lt_top)
+  have hW_le : ∫ h, (1 + ‖h‖) * |fh h - fhK K h| ∂volume ≤ 1 / 4 := by
+    rw [integral_eq_lintegral_of_nonneg_ae
+        (Filter.Eventually.of_forall fun h => mul_nonneg (by positivity) (abs_nonneg _))
+        hintW.aestronglyMeasurable]
+    exact ENNReal.toReal_le_of_le_ofReal (by norm_num) (le_of_lt hwK)
+  have hdiff_le : ∫ h in Metric.closedBall 0 R, (fh h - fhK K h) ∂volume ≤ 1 / 4 := by
+    have hsub_int : Integrable (fun h => fh h - fhK K h) volume :=
+      (integrable_of_isPdf hfhpdf).sub (integrable_of_isPdf (hfhKpdf K))
+    calc
+      ∫ h in Metric.closedBall 0 R, (fh h - fhK K h) ∂volume ≤
+          ∫ h in Metric.closedBall 0 R, (1 + ‖h‖) * |fh h - fhK K h| ∂volume := by
+        refine setIntegral_mono_on hsub_int.integrableOn hintW.integrableOn
+          measurableSet_closedBall fun h _ => ?_
+        have h1 : fh h - fhK K h ≤ |fh h - fhK K h| := le_abs_self _
+        have h2 : |fh h - fhK K h| ≤ (1 + ‖h‖) * |fh h - fhK K h| := by
+          have : (1 : ℝ) ≤ 1 + ‖h‖ := by linarith [norm_nonneg h]
+          nlinarith [abs_nonneg (fh h - fhK K h)]
+        linarith
+      _ ≤ ∫ h, (1 + ‖h‖) * |fh h - fhK K h| ∂volume :=
+        setIntegral_le_integral hintW
+          (Filter.Eventually.of_forall fun h => mul_nonneg (by positivity) (abs_nonneg _))
+      _ ≤ 1 / 4 := hW_le
+  have hsplit :
+    ∫ h in Metric.closedBall 0 R, (fh h - fhK K h) ∂volume =
+      (∫ h in Metric.closedBall 0 R, fh h ∂volume) -
+        ∫ h in Metric.closedBall 0 R, fhK K h ∂volume :=
+    integral_sub (integrable_of_isPdf hfhpdf).integrableOn
+      (integrable_of_isPdf (hfhKpdf K)).integrableOn
+  linarith
+
+/-- Finite `q`-th moment of `obsLawNL` under affine upper growth `‖Φ h‖ ≤ L * ‖h‖ + B` and
+finite `q`-th prior moment. -/
+theorem integrable_norm_pow_obsLawNL (m n : ℕ) (S : Matrix (Fin m) (Fin m) ℝ) (hS : S.PosDef)
+    (Φ : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m)) (hΦ : Measurable Φ)
+    (L B : ℝ) (hL : 0 ≤ L) (hB : 0 ≤ B) (hΦ_upper : ∀ h, ‖Φ h‖ ≤ L * ‖h‖ + B)
+    (fh : EuclideanSpace ℝ (Fin n) → ℝ) (hfhpdf : IsPdf fh) {q : ℕ} (hq : 1 ≤ q)
+    (hfmom : Integrable (fun h : EuclideanSpace ℝ (Fin n) => ‖h‖ ^ q * fh h) volume) :
+    Integrable (fun y : EuclideanSpace ℝ (Fin m) => ‖y‖ ^ q) (obsLawNL m n S hS Φ fh) := by
+  refine ⟨(continuous_norm.pow q).aestronglyMeasurable, ?_⟩
+  rw [hasFiniteIntegral_iff_ofReal
+      (Filter.Eventually.of_forall fun y => pow_nonneg (norm_nonneg y) q)]
+  have hfy_meas : Measurable (fyPDFNL m n S hS Φ fh) :=
+    (fy_cont_NL m n S hS Φ hΦ fh hfhpdf).measurable
+  rw [obsLawNL,
+    lintegral_withDensity_eq_lintegral_mul₀ (f := fun y => ENNReal.ofReal (fyPDFNL m n S hS Φ fh y))
+      (g := fun y => ENNReal.ofReal (‖y‖ ^ q)) hfy_meas.ennreal_ofReal.aemeasurable
+      ((continuous_norm.pow q).measurable.ennreal_ofReal).aemeasurable]
+  have hMq_int := integrable_norm_pow_multivariateGaussianPDF m S hS hq
+  set M_q : ℝ :=
+    ∫ z : EuclideanSpace ℝ (Fin m),
+      ‖z‖ ^ q * multivariateGaussianPDF m (0 : Fin m → ℝ) S hS z ∂volume
+  have hMq_nn : 0 ≤ M_q := integral_nonneg fun z => by
+    refine mul_nonneg (pow_nonneg (norm_nonneg z) q) ?_
+    rw [multivariateGaussianPDF_eq m (0 : Fin m → ℝ) S hS z]
+    exact mul_nonneg (by positivity) (Real.exp_pos _).le
+  have hMq_lint :
+    ∫⁻ z : EuclideanSpace ℝ (Fin m),
+        ENNReal.ofReal (‖z‖ ^ q) *
+          ENNReal.ofReal (multivariateGaussianPDF m (0 : Fin m → ℝ) S hS z) ∂volume =
+      ENNReal.ofReal M_q := by
+    have hnn : ∀ z, 0 ≤ ‖z‖ ^ q * multivariateGaussianPDF m (0 : Fin m → ℝ) S hS z := by
+      intro z
+      refine mul_nonneg (pow_nonneg (norm_nonneg z) q) ?_
+      rw [multivariateGaussianPDF_eq m (0 : Fin m → ℝ) S hS z]
+      exact mul_nonneg (by positivity) (Real.exp_pos _).le
+    have hrew :
+      (fun z : EuclideanSpace ℝ (Fin m) =>
+          ENNReal.ofReal (‖z‖ ^ q) *
+            ENNReal.ofReal (multivariateGaussianPDF m (0 : Fin m → ℝ) S hS z)) =
+        fun z => ENNReal.ofReal (‖z‖ ^ q * multivariateGaussianPDF m (0 : Fin m → ℝ) S hS z) :=
+      funext fun z => (ENNReal.ofReal_mul (pow_nonneg (norm_nonneg z) q)).symm
+    rw [hrew, ← ofReal_integral_eq_lintegral_ofReal hMq_int (Filter.Eventually.of_forall hnn)]
+  have hnd_meas := measurable_noiseDensNL_prod_swap m n S hS Φ hΦ
+  have hf_aem :
+    AEMeasurable (fun p : EuclideanSpace ℝ (Fin m) × EuclideanSpace ℝ (Fin n) => fh p.2)
+      (volume.prod volume) :=
+    (integrable_of_isPdf hfhpdf).aestronglyMeasurable.aemeasurable.comp_quasiMeasurePreserving
+      Measure.quasiMeasurePreserving_snd
+  have hprod_aem :
+    AEMeasurable
+      (fun p : EuclideanSpace ℝ (Fin m) × EuclideanSpace ℝ (Fin n) =>
+        ENNReal.ofReal (‖p.1‖ ^ q) * ENNReal.ofReal (noiseDensNL m n S hS Φ p.1 p.2 * fh p.2))
+      (volume.prod volume) :=
+    (((continuous_norm.pow q).measurable.comp measurable_fst).ennreal_ofReal.aemeasurable).mul
+      ((hnd_meas.aemeasurable.mul hf_aem).ennreal_ofReal)
+  set c₀ : ℝ := ((2 * Real.pi) ^ ((m : ℝ) / 2) * Real.sqrt S.det)⁻¹
+  have hfy_lint :
+    ∀ y : EuclideanSpace ℝ (Fin m),
+      ENNReal.ofReal (fyPDFNL m n S hS Φ fh y) =
+        ∫⁻ h : EuclideanSpace ℝ (Fin n),
+          ENNReal.ofReal (noiseDensNL m n S hS Φ y h * fh h) ∂volume := by
+    intro y
+    have hpos : ∀ h, 0 ≤ noiseDensNL m n S hS Φ y h * fh h := fun h =>
+      mul_nonneg (noiseDensNL_pos m n S hS Φ y h).le (hfhpdf.1 h)
+    have hpm : AEStronglyMeasurable (fun h => noiseDensNL m n S hS Φ y h * fh h) volume :=
+      ((aemeasurable_noiseDensNL m n S hS Φ hΦ y).mul
+          (integrable_of_isPdf hfhpdf).aestronglyMeasurable.aemeasurable).aestronglyMeasurable
+    have hinteg : Integrable (fun h => noiseDensNL m n S hS Φ y h * fh h) volume := by
+      refine Integrable.mono' ((integrable_of_isPdf hfhpdf).smul c₀) hpm
+        (Filter.Eventually.of_forall fun h => ?_)
+      rw [Real.norm_eq_abs, abs_of_nonneg (hpos h)]
+      exact mul_le_mul_of_nonneg_right (noiseDensNL_le_const m n S hS Φ y h) (hfhpdf.1 h)
+    exact ofReal_integral_eq_lintegral_ofReal hinteg (Filter.Eventually.of_forall hpos)
+  have hinner :
+    ∀ h : EuclideanSpace ℝ (Fin n),
+      ∫⁻ y : EuclideanSpace ℝ (Fin m),
+          ENNReal.ofReal (‖y‖ ^ q) * ENNReal.ofReal (noiseDensNL m n S hS Φ y h) ∂volume ≤
+        ENNReal.ofReal (2 ^ q * (M_q + 2 ^ q * (L ^ q * ‖h‖ ^ q + B ^ q))) := by
+    intro h
+    have hpw :
+      ∀ y : EuclideanSpace ℝ (Fin m),
+        ENNReal.ofReal (‖y‖ ^ q) * ENNReal.ofReal (noiseDensNL m n S hS Φ y h) ≤
+          ENNReal.ofReal (2 ^ q) *
+              (ENNReal.ofReal (‖y - Φ h‖ ^ q) * ENNReal.ofReal (noiseDensNL m n S hS Φ y h)) +
+            ENNReal.ofReal (2 ^ q * (2 ^ q * (L ^ q * ‖h‖ ^ q + B ^ q))) *
+              ENNReal.ofReal (noiseDensNL m n S hS Φ y h) := by
+      intro y
+      have htri : ‖y‖ ≤ ‖y - Φ h‖ + (L * ‖h‖ + B) := by
+        calc
+          ‖y‖ = ‖(y - Φ h) + Φ h‖ := by abel_nf
+          _ ≤ ‖y - Φ h‖ + ‖Φ h‖ := norm_add_le _ _
+          _ ≤ ‖y - Φ h‖ + (L * ‖h‖ + B) := by linarith [hΦ_upper h]
+      have hpow : ‖y‖ ^ q ≤ 2 ^ q * (‖y - Φ h‖ ^ q + 2 ^ q * (L ^ q * ‖h‖ ^ q + B ^ q)) := by
+        have hLB : (L * ‖h‖ + B) ^ q ≤ 2 ^ q * (L ^ q * ‖h‖ ^ q + B ^ q) := by
+          calc
+            (L * ‖h‖ + B) ^ q ≤ 2 ^ q * ((L * ‖h‖) ^ q + B ^ q) :=
+              add_pow_le_two_pow_mul (by positivity) hB q
+            _ = 2 ^ q * (L ^ q * ‖h‖ ^ q + B ^ q) := by rw [mul_pow]
+        calc
+          ‖y‖ ^ q ≤ (‖y - Φ h‖ + (L * ‖h‖ + B)) ^ q :=
+            pow_le_pow_left₀ (norm_nonneg y) htri q
+          _ ≤ 2 ^ q * (‖y - Φ h‖ ^ q + (L * ‖h‖ + B) ^ q) :=
+            add_pow_le_two_pow_mul (norm_nonneg _) (by positivity) q
+          _ ≤ 2 ^ q * (‖y - Φ h‖ ^ q + 2 ^ q * (L ^ q * ‖h‖ ^ q + B ^ q)) :=
+            mul_le_mul_of_nonneg_left (add_le_add le_rfl hLB) (by positivity)
+      have hnd_nn : 0 ≤ noiseDensNL m n S hS Φ y h := (noiseDensNL_pos m n S hS Φ y h).le
+      calc
+        ENNReal.ofReal (‖y‖ ^ q) * ENNReal.ofReal (noiseDensNL m n S hS Φ y h) =
+            ENNReal.ofReal (‖y‖ ^ q * noiseDensNL m n S hS Φ y h) :=
+          (ENNReal.ofReal_mul (pow_nonneg (norm_nonneg y) q)).symm
+        _ ≤
+            ENNReal.ofReal
+              (2 ^ q * (‖y - Φ h‖ ^ q * noiseDensNL m n S hS Φ y h) +
+                (2 ^ q * (2 ^ q * (L ^ q * ‖h‖ ^ q + B ^ q))) * noiseDensNL m n S hS Φ y h) := by
+          refine ENNReal.ofReal_le_ofReal ?_
+          have := mul_le_mul_of_nonneg_right hpow hnd_nn
+          linarith
+        _ =
+            ENNReal.ofReal (2 ^ q) *
+                (ENNReal.ofReal (‖y - Φ h‖ ^ q) * ENNReal.ofReal (noiseDensNL m n S hS Φ y h)) +
+              ENNReal.ofReal (2 ^ q * (2 ^ q * (L ^ q * ‖h‖ ^ q + B ^ q))) *
+                ENNReal.ofReal (noiseDensNL m n S hS Φ y h) := by
+          rw [ENNReal.ofReal_add (by positivity) (by positivity),
+            ENNReal.ofReal_mul (by positivity), ENNReal.ofReal_mul (pow_nonneg (norm_nonneg _) q),
+            ENNReal.ofReal_mul (by positivity)]
+    have hshift :
+      ∫⁻ y : EuclideanSpace ℝ (Fin m),
+          ENNReal.ofReal (‖y - Φ h‖ ^ q) * ENNReal.ofReal (noiseDensNL m n S hS Φ y h) ∂volume =
+        ENNReal.ofReal M_q := by
+      have htr :=
+        MeasureTheory.lintegral_sub_right_eq_self (μ := volume)
+          (fun z : EuclideanSpace ℝ (Fin m) =>
+            ENNReal.ofReal (‖z‖ ^ q) *
+              ENNReal.ofReal (multivariateGaussianPDF m (0 : Fin m → ℝ) S hS z))
+          (Φ h)
+      rw [← hMq_lint]
+      simpa only [noiseDensNL] using htr
+    have hnd_y_meas : Measurable (fun y => ENNReal.ofReal (noiseDensNL m n S hS Φ y h)) :=
+      (hnd_meas.comp (measurable_id.prodMk measurable_const)).ennreal_ofReal
+    have hm1' :
+      Measurable
+        (fun y : EuclideanSpace ℝ (Fin m) =>
+          ENNReal.ofReal (‖y - Φ h‖ ^ q) * ENNReal.ofReal (noiseDensNL m n S hS Φ y h)) :=
+      (((continuous_id.sub continuous_const).norm.pow q).measurable.ennreal_ofReal).mul hnd_y_meas
+    have hm1 :
+      Measurable
+        (fun y : EuclideanSpace ℝ (Fin m) =>
+          ENNReal.ofReal (2 ^ q) *
+            (ENNReal.ofReal (‖y - Φ h‖ ^ q) * ENNReal.ofReal (noiseDensNL m n S hS Φ y h))) :=
+      measurable_const.mul hm1'
+    calc
+      ∫⁻ y, ENNReal.ofReal (‖y‖ ^ q) * ENNReal.ofReal (noiseDensNL m n S hS Φ y h) ∂volume ≤
+          ∫⁻ y,
+            (ENNReal.ofReal (2 ^ q) *
+                (ENNReal.ofReal (‖y - Φ h‖ ^ q) * ENNReal.ofReal (noiseDensNL m n S hS Φ y h)) +
+              ENNReal.ofReal (2 ^ q * (2 ^ q * (L ^ q * ‖h‖ ^ q + B ^ q))) *
+                ENNReal.ofReal (noiseDensNL m n S hS Φ y h)) ∂volume :=
+        lintegral_mono hpw
+      _ =
+          ENNReal.ofReal (2 ^ q) * ENNReal.ofReal M_q +
+            ENNReal.ofReal (2 ^ q * (2 ^ q * (L ^ q * ‖h‖ ^ q + B ^ q))) * 1 := by
+        rw [lintegral_add_left hm1, lintegral_const_mul _ hm1',
+          lintegral_const_mul _ hnd_y_meas, hshift, lintegral_noiseDensNL_one m n S hS Φ h]
+      _ = ENNReal.ofReal (2 ^ q * (M_q + 2 ^ q * (L ^ q * ‖h‖ ^ q + B ^ q))) := by
+        rw [mul_one, ← ENNReal.ofReal_mul (by positivity),
+          ← ENNReal.ofReal_add (by positivity) (by positivity)]
+        congr 1; ring
+  have hrhs_int :
+    Integrable
+      (fun h : EuclideanSpace ℝ (Fin n) =>
+        2 ^ q * (M_q + 2 ^ q * (L ^ q * ‖h‖ ^ q + B ^ q)) * fh h)
+      volume := by
+    have hrew :
+      (fun h : EuclideanSpace ℝ (Fin n) =>
+          2 ^ q * (M_q + 2 ^ q * (L ^ q * ‖h‖ ^ q + B ^ q)) * fh h) =
+        fun h =>
+        (2 ^ q * (M_q + 2 ^ q * B ^ q)) * fh h + (2 ^ q * 2 ^ q * L ^ q) * (‖h‖ ^ q * fh h) := by
+      funext h; ring
+    rw [hrew]
+    exact ((integrable_of_isPdf hfhpdf).const_mul _).add (hfmom.const_mul _)
+  calc
+    ∫⁻ y, ENNReal.ofReal (fyPDFNL m n S hS Φ fh y) * ENNReal.ofReal (‖y‖ ^ q) ∂volume =
+        ∫⁻ y,
+          ENNReal.ofReal (‖y‖ ^ q) *
+            ∫⁻ h, ENNReal.ofReal (noiseDensNL m n S hS Φ y h * fh h) ∂volume ∂volume := by
+      refine lintegral_congr fun y => by rw [mul_comm, hfy_lint y]
+    _ =
+        ∫⁻ y,
+          ∫⁻ h,
+            ENNReal.ofReal (‖y‖ ^ q) *
+              ENNReal.ofReal (noiseDensNL m n S hS Φ y h * fh h) ∂volume ∂volume := by
+      refine lintegral_congr fun y => ?_
+      rw [← lintegral_const_mul']
+      exact ENNReal.ofReal_ne_top
+    _ =
+        ∫⁻ h,
+          ∫⁻ y,
+            ENNReal.ofReal (‖y‖ ^ q) *
+              ENNReal.ofReal (noiseDensNL m n S hS Φ y h * fh h) ∂volume ∂volume :=
+      lintegral_lintegral_swap hprod_aem
+    _ =
+        ∫⁻ h,
+          (∫⁻ y, ENNReal.ofReal (‖y‖ ^ q) * ENNReal.ofReal (noiseDensNL m n S hS Φ y h) ∂volume) *
+            ENNReal.ofReal (fh h) ∂volume := by
+      refine lintegral_congr fun h => ?_
+      have hfac :
+        (fun y : EuclideanSpace ℝ (Fin m) =>
+            ENNReal.ofReal (‖y‖ ^ q) * ENNReal.ofReal (noiseDensNL m n S hS Φ y h * fh h)) =
+          fun y =>
+          (ENNReal.ofReal (‖y‖ ^ q) * ENNReal.ofReal (noiseDensNL m n S hS Φ y h)) *
+            ENNReal.ofReal (fh h) := by
+        funext y
+        rw [ENNReal.ofReal_mul (noiseDensNL_pos m n S hS Φ y h).le, mul_assoc]
+      rw [hfac, lintegral_mul_const]
+      exact
+        ((continuous_norm.pow q).measurable.ennreal_ofReal).mul
+          ((hnd_meas.comp (measurable_id.prodMk measurable_const)).ennreal_ofReal)
+    _ ≤
+        ∫⁻ h,
+          ENNReal.ofReal (2 ^ q * (M_q + 2 ^ q * (L ^ q * ‖h‖ ^ q + B ^ q))) *
+            ENNReal.ofReal (fh h) ∂volume :=
+      lintegral_mono fun h => mul_le_mul_of_nonneg_right (hinner h) bot_le
+    _ =
+        ∫⁻ h,
+          ENNReal.ofReal (2 ^ q * (M_q + 2 ^ q * (L ^ q * ‖h‖ ^ q + B ^ q)) * fh h) ∂volume := by
+      refine lintegral_congr fun h => (ENNReal.ofReal_mul (by positivity)).symm
+    _ = ENNReal.ofReal
+          (∫ h, 2 ^ q * (M_q + 2 ^ q * (L ^ q * ‖h‖ ^ q + B ^ q)) * fh h ∂volume) :=
+      (ofReal_integral_eq_lintegral_ofReal hrhs_int
+        (Filter.Eventually.of_forall fun h => mul_nonneg (by positivity) (hfhpdf.1 h))).symm
+    _ < ⊤ := ENNReal.ofReal_lt_top
+
+/-- **Full-vector `L^q` convergence for coercive + affine-growth measurable `Φ`**: if
+`c₁ * ‖h‖ - c₂ ≤ ‖Φ h‖ ≤ L * ‖h‖ + B` (`c₁ > 0`), `fh` has finite `q`-th moment, and
+`fhK → fh` in weighted `L¹`, then `E‖ĥ^{(K)}(Y) − ĥ(Y)‖^q → 0`. -/
+public theorem cme_Lpow_NL_of_coercive (m n : ℕ) (S : Matrix (Fin m) (Fin m) ℝ) (hS : S.PosDef)
+    (Φ : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m)) (hΦ : Measurable Φ)
+    (L B : ℝ) (hL : 0 ≤ L) (hB : 0 ≤ B) (hΦ_upper : ∀ h, ‖Φ h‖ ≤ L * ‖h‖ + B)
+    (c₁ c₂ : ℝ) (hc₁ : 0 < c₁) (hc₂ : 0 ≤ c₂) (hΦ_coerc : ∀ h, c₁ * ‖h‖ - c₂ ≤ ‖Φ h‖)
+    (fh : EuclideanSpace ℝ (Fin n) → ℝ) (hfhpdf : IsPdf fh)
+    (hfmom : Integrable (fun h : EuclideanSpace ℝ (Fin n) => ‖h‖ * fh h) volume)
+    (fhK : ℕ → EuclideanSpace ℝ (Fin n) → ℝ) (hfhKpdf : ∀ K, IsPdf (fhK K))
+    (hw :
+      ∀ ε > 0,
+        ∃ K₀ : ℕ,
+          ∀ K ≥ K₀,
+            ∫⁻ h : EuclideanSpace ℝ (Fin n), ENNReal.ofReal ((1 + ‖h‖) * |fh h - fhK K h|) ∂volume <
+              ENNReal.ofReal ε)
+    {q : ℕ} (hq : 1 ≤ q)
+    (hfmom_q : Integrable (fun h : EuclideanSpace ℝ (Fin n) => ‖h‖ ^ q * fh h) volume) :
+    Tendsto
+      (fun K =>
+        ∫ y,
+          ‖cmeNL m n S hS Φ (fhK K) y - cmeNL m n S hS Φ fh y‖ ^ q ∂(obsLawNL m n S hS Φ fh))
+      atTop (𝓝 0) := by
+  have : IsProbabilityMeasure (obsLawNL m n S hS Φ fh) :=
+    isProbabilityMeasure_obsLawNL m n S hS Φ hΦ fh hfhpdf
+  obtain ⟨K₀, κ, C, hκ_pos, hC_pos, hbound_fh, hbound_fhK⟩ :=
+    cme_linear_bound_NL m n S hS Φ hΦ L B hL hB hΦ_upper c₁ c₂ hc₁ hc₂ hΦ_coerc fh hfhpdf fhK
+      hfhKpdf hw
+  obtain ⟨K_mom, hK_mom⟩ :=
+    Filter.eventually_atTop.mp (eventually_integrable_norm_mul_of_hw fh hfhpdf hfmom fhK hfhKpdf hw)
+  set K₁ : ℕ := max K₀ K_mom
+  let bound : EuclideanSpace ℝ (Fin m) → ℝ := fun y => 2 ^ q * ((2 * κ) ^ q * ‖y‖ ^ q + (2 * C) ^ q)
+  have hbound_int : Integrable bound (obsLawNL m n S hS Φ fh) := by
+    have hpow_int :=
+      integrable_norm_pow_obsLawNL m n S hS Φ hΦ L B hL hB hΦ_upper fh hfhpdf hq hfmom_q
+    exact
+      ((hpow_int.const_mul ((2 * κ) ^ q)).add (integrable_const ((2 * C) ^ q))).const_mul (2 ^ q)
+  have htend_shift :
+    Tendsto
+      (fun k =>
+        ∫ y,
+          ‖cmeNL m n S hS Φ (fhK (k + K₁)) y - cmeNL m n S hS Φ fh y‖ ^
+            q ∂(obsLawNL m n S hS Φ fh))
+      atTop (𝓝 0) := by
+    have h0 : ∫ _y : EuclideanSpace ℝ (Fin m), (0 : ℝ) ∂(obsLawNL m n S hS Φ fh) = 0 := by simp
+    rw [← h0]
+    refine tendsto_integral_of_dominated_convergence bound ?_ hbound_int ?_ ?_
+    · intro k
+      have hk_mom : K_mom ≤ k + K₁ := le_trans (le_max_right K₀ K_mom) (Nat.le_add_left K₁ k)
+      have hc1 := continuous_cmeNL m n S hS Φ hΦ (fhK (k + K₁)) (hfhKpdf (k + K₁))
+        (hK_mom (k + K₁) hk_mom)
+      have hc2 := continuous_cmeNL m n S hS Φ hΦ fh hfhpdf hfmom
+      exact ((hc1.sub hc2).norm.pow q).aestronglyMeasurable
+    · intro k
+      have hk₀ : K₀ ≤ k + K₁ := le_trans (le_max_left K₀ K_mom) (Nat.le_add_left K₁ k)
+      refine Filter.Eventually.of_forall fun y => ?_
+      rw [Real.norm_eq_abs, abs_of_nonneg (pow_nonneg (norm_nonneg _) q)]
+      have hlin :
+        ‖cmeNL m n S hS Φ (fhK (k + K₁)) y - cmeNL m n S hS Φ fh y‖ ≤ (2 * κ) * ‖y‖ + 2 * C := by
+        have h1 := hbound_fhK (k + K₁) hk₀ y
+        have h2 := hbound_fh y
+        linarith [norm_sub_le (cmeNL m n S hS Φ (fhK (k + K₁)) y) (cmeNL m n S hS Φ fh y)]
+      calc
+        ‖cmeNL m n S hS Φ (fhK (k + K₁)) y - cmeNL m n S hS Φ fh y‖ ^ q ≤
+            ((2 * κ) * ‖y‖ + 2 * C) ^ q := pow_le_pow_left₀ (norm_nonneg _) hlin q
+        _ ≤ 2 ^ q * (((2 * κ) * ‖y‖) ^ q + (2 * C) ^ q) :=
+          add_pow_le_two_pow_mul (by positivity) (by positivity) q
+        _ = bound y := by simp only [bound, mul_pow]
+    · refine Filter.Eventually.of_forall fun y => ?_
+      have hpt := cme_tendsto_pointwise_NL m n S hS Φ hΦ fh hfhpdf hfmom fhK hfhKpdf hw y
+      have hsub :
+        Tendsto (fun k => cmeNL m n S hS Φ (fhK (k + K₁)) y - cmeNL m n S hS Φ fh y) atTop
+          (𝓝 0) :=
+        tendsto_sub_nhds_zero_iff.mpr (hpt.comp (tendsto_add_atTop_nat K₁))
+      have hnorm :
+        Tendsto (fun k => ‖cmeNL m n S hS Φ (fhK (k + K₁)) y - cmeNL m n S hS Φ fh y‖) atTop
+          (𝓝 0) := by
+        simpa only [norm_zero] using hsub.norm
+      have hq_ne : q ≠ 0 := Nat.ne_of_gt (lt_of_lt_of_le Nat.zero_lt_one hq)
+      simpa only [zero_pow hq_ne] using hnorm.pow q
+  exact (tendsto_add_atTop_iff_nat K₁).mp htend_shift
+
+/-- **Asymptotic MSE optimality for coercive + affine-growth measurable `Φ`**: if
+`c₁ * ‖h‖ - c₂ ≤ ‖Φ h‖ ≤ L * ‖h‖ + B` (`c₁ > 0`), `fh` has finite second moment, and
+`fhK → fh` in weighted `L¹`, then the MSE of `cmeNL fhK` converges to the optimal MMSE of
+`cmeNL fh`. -/
+public theorem cme_mse_NL_of_coercive (m n : ℕ) (S : Matrix (Fin m) (Fin m) ℝ) (hS : S.PosDef)
+    (Φ : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m)) (hΦ : Measurable Φ)
+    (L B : ℝ) (hL : 0 ≤ L) (hB : 0 ≤ B) (hΦ_upper : ∀ h, ‖Φ h‖ ≤ L * ‖h‖ + B)
+    (c₁ c₂ : ℝ) (hc₁ : 0 < c₁) (hc₂ : 0 ≤ c₂) (hΦ_coerc : ∀ h, c₁ * ‖h‖ - c₂ ≤ ‖Φ h‖)
+    (fh : EuclideanSpace ℝ (Fin n) → ℝ) (hfhpdf : IsPdf fh)
+    (hfmom : Integrable (fun h : EuclideanSpace ℝ (Fin n) => ‖h‖ * fh h) volume)
+    (hfmom2 : Integrable (fun h : EuclideanSpace ℝ (Fin n) => ‖h‖ ^ 2 * fh h) volume)
+    (fhK : ℕ → EuclideanSpace ℝ (Fin n) → ℝ) (hfhKpdf : ∀ K, IsPdf (fhK K))
+    (hw :
+      ∀ ε > 0,
+        ∃ K₀ : ℕ,
+          ∀ K ≥ K₀,
+            ∫⁻ h : EuclideanSpace ℝ (Fin n), ENNReal.ofReal ((1 + ‖h‖) * |fh h - fhK K h|) ∂volume <
+              ENNReal.ofReal ε) :
+    Tendsto
+      (fun K => ∫ p, ‖cmeNL m n S hS Φ (fhK K) p.2 - p.1‖ ^ 2 ∂(jointLawNL m n S hS Φ fh))
+      atTop
+      (𝓝 (∫ p, ‖cmeNL m n S hS Φ fh p.2 - p.1‖ ^ 2 ∂(jointLawNL m n S hS Φ fh))) := by
+  have : IsProbabilityMeasure (obsLawNL m n S hS Φ fh) :=
+    isProbabilityMeasure_obsLawNL m n S hS Φ hΦ fh hfhpdf
+  obtain ⟨K₀, κ, C, hκ_pos, hC_pos, _, hbound_fhK⟩ :=
+    cme_linear_bound_NL m n S hS Φ hΦ L B hL hB hΦ_upper c₁ c₂ hc₁ hc₂ hΦ_coerc fh hfhpdf fhK
+      hfhKpdf hw
+  obtain ⟨K_mom, hK_mom⟩ :=
+    Filter.eventually_atTop.mp (eventually_integrable_norm_mul_of_hw fh hfhpdf hfmom fhK hfhKpdf hw)
+  set K₁ : ℕ := max K₀ K_mom
+  have hpow_int :=
+    integrable_norm_pow_obsLawNL m n S hS Φ hΦ L B hL hB hΦ_upper fh hfhpdf (q := 2) (by norm_num)
+      hfmom2
+  have hev :
+    (fun K => ∫ p, ‖cmeNL m n S hS Φ (fhK K) p.2 - p.1‖ ^ 2 ∂(jointLawNL m n S hS Φ fh)) =ᶠ[atTop]
+      fun K =>
+      (∫ y, ‖cmeNL m n S hS Φ (fhK K) y - cmeNL m n S hS Φ fh y‖ ^ 2 ∂(obsLawNL m n S hS Φ fh)) +
+        ∫ p, ‖cmeNL m n S hS Φ fh p.2 - p.1‖ ^ 2 ∂(jointLawNL m n S hS Φ fh) := by
+    refine Filter.eventually_atTop.mpr ⟨K₁, fun K hK => ?_⟩
+    have hk₀ : K₀ ≤ K := le_trans (le_max_left K₀ K_mom) hK
+    have hk_mom : K_mom ≤ K := le_trans (le_max_right K₀ K_mom) hK
+    have hg_cont := continuous_cmeNL m n S hS Φ hΦ (fhK K) (hfhKpdf K) (hK_mom K hk_mom)
+    have hg_L2 : Integrable (fun y => ‖cmeNL m n S hS Φ (fhK K) y‖ ^ 2) (obsLawNL m n S hS Φ fh) := by
+      have hdom := ((hpow_int.const_mul (κ ^ 2)).add (integrable_const (C ^ 2))).const_mul (2 ^ 2)
+      refine Integrable.mono' hdom (hg_cont.norm.pow 2).aestronglyMeasurable
+        (Filter.Eventually.of_forall fun y => ?_)
+      rw [Real.norm_eq_abs, abs_of_nonneg (sq_nonneg _)]
+      calc
+        ‖cmeNL m n S hS Φ (fhK K) y‖ ^ 2 ≤ (κ * ‖y‖ + C) ^ 2 :=
+          pow_le_pow_left₀ (norm_nonneg _) (hbound_fhK K hk₀ y) 2
+        _ ≤ 2 ^ 2 * ((κ * ‖y‖) ^ 2 + C ^ 2) :=
+          add_pow_le_two_pow_mul (by positivity) (by positivity) 2
+        _ = 2 ^ 2 * (κ ^ 2 * ‖y‖ ^ 2 + C ^ 2) := by rw [mul_pow]
+    exact
+      cme_excess_mse_NL m n S hS Φ hΦ fh hfhpdf hfmom hfmom2 (cmeNL m n S hS Φ (fhK K))
+        hg_cont.aestronglyMeasurable hg_L2
+  have hL2 :=
+    cme_Lpow_NL_of_coercive m n S hS Φ hΦ L B hL hB hΦ_upper c₁ c₂ hc₁ hc₂ hΦ_coerc fh hfhpdf
+      hfmom fhK hfhKpdf hw (q := 2) (by norm_num) hfmom2
+  have hsum :
+    Tendsto
+      (fun K =>
+        (∫ y, ‖cmeNL m n S hS Φ (fhK K) y - cmeNL m n S hS Φ fh y‖ ^ 2 ∂(obsLawNL m n S hS Φ fh)) +
+          ∫ p, ‖cmeNL m n S hS Φ fh p.2 - p.1‖ ^ 2 ∂(jointLawNL m n S hS Φ fh))
+      atTop
+      (𝓝 (∫ p, ‖cmeNL m n S hS Φ fh p.2 - p.1‖ ^ 2 ∂(jointLawNL m n S hS Φ fh))) := by
+    simpa only [zero_add] using hL2.add tendsto_const_nhds
+  exact hsum.congr' hev.symm
+
 end NonlinearObs

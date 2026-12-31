@@ -130,3 +130,27 @@ info: 'cme_uniform_balls_NL' depends on axioms: [propext, Classical.choice, Quot
 -/
 #guard_msgs in
 #print axioms cme_uniform_balls_NL
+
+/--
+info: 'cme_Lpow_NL_of_bounded' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms cme_Lpow_NL_of_bounded
+
+/--
+info: 'cme_mse_NL_of_bounded' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms cme_mse_NL_of_bounded
+
+/--
+info: 'cme_Lpow_NL_of_coercive' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms cme_Lpow_NL_of_coercive
+
+/--
+info: 'cme_mse_NL_of_coercive' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms cme_mse_NL_of_coercive

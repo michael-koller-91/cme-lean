@@ -327,3 +327,21 @@ public noncomputable def cmeNL
     (y : EuclideanSpace ℝ (Fin m)) : EuclideanSpace ℝ (Fin n) :=
   ∫ h : EuclideanSpace ℝ (Fin n),
     ((noiseDensNL m n S hS Φ y h * f h) / fyPDFNL m n S hS Φ f y) • h
+
+/-- The nonlinear observation probability measure `P = p(y) dy` induced by prior `fh` and
+observation operator `Φ`. -/
+@[expose]
+public noncomputable def obsLawNL (m n : ℕ) (S : Matrix (Fin m) (Fin m) ℝ) (hS : S.PosDef)
+    (Φ : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m))
+    (fh : EuclideanSpace ℝ (Fin n) → ℝ) :
+    Measure (EuclideanSpace ℝ (Fin m)) :=
+  volume.withDensity (fun y => ENNReal.ofReal (fyPDFNL m n S hS Φ fh y))
+
+/-- The joint probability law of `(H, Y)` on `ℝ^n × ℝ^m` with density `f(h) · n(y − Φ h)`. -/
+@[expose]
+public noncomputable def jointLawNL (m n : ℕ) (S : Matrix (Fin m) (Fin m) ℝ) (hS : S.PosDef)
+    (Φ : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m))
+    (fh : EuclideanSpace ℝ (Fin n) → ℝ) :
+    Measure (EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin m)) :=
+  (volume.prod volume).withDensity
+    (fun p => ENNReal.ofReal (fh p.1 * noiseDensNL m n S hS Φ p.2 p.1))
