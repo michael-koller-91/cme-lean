@@ -1,6 +1,7 @@
 module
 
 import Main
+import GeneralLikelihood
 import WeightedL1ApproxByGMM
 import Limitations
 import UniformApproxByGMM
@@ -172,3 +173,51 @@ info: 'clipped_cme_mse_NL' depends on axioms: [propext, Classical.choice, Quot.s
 -/
 #guard_msgs in
 #print axioms clipped_cme_mse_NL
+
+/--
+info: 'cme_uniform_balls_Gen' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms cme_uniform_balls_Gen
+
+/--
+info: 'cme_Lpow_Gen_of_dom' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms cme_Lpow_Gen_of_dom
+
+/--
+info: 'cme_mse_Gen_of_dom' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms cme_mse_Gen_of_dom
+
+/--
+info: 'clipped_cme_uniform_balls_Gen' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms clipped_cme_uniform_balls_Gen
+
+/--
+info: 'clipped_cme_Lpow_Gen' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms clipped_cme_Lpow_Gen
+
+/--
+info: 'clipped_cme_mse_Gen' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms clipped_cme_mse_Gen
+
+/--
+info: 'isProbLikelihood_additiveNoise' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms isProbLikelihood_additiveNoise
+
+/--
+info: 'isProbLikelihood_heteroscedasticGaussian' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms isProbLikelihood_heteroscedasticGaussian

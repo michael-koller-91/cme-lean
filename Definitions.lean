@@ -345,3 +345,77 @@ public noncomputable def jointLawNL (m n : ℕ) (S : Matrix (Fin m) (Fin m) ℝ)
     Measure (EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin m)) :=
   (volume.prod volume).withDensity
     (fun p => ENNReal.ofReal (fh p.1 * noiseDensNL m n S hS Φ p.2 p.1))
+
+--
+-- General likelihood definitions (`GeneralLikelihood.lean`)
+--
+
+/-- Regularity hypotheses for a general likelihood kernel `p(y, h)` on `ℝ^m × ℝ^n`,
+sufficient for locally uniform CME convergence (`cme_uniform_balls_Gen`). -/
+public structure IsLikelihoodKernel (m n : ℕ)
+    (p : EuclideanSpace ℝ (Fin m) → EuclideanSpace ℝ (Fin n) → ℝ) : Prop where
+  pos : ∀ y h, 0 < p y h
+  bounded : ∃ c₀ > 0, ∀ y h, p y h ≤ c₀
+  measurable :
+    Measurable (fun q : EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin m) => p q.2 q.1)
+  continuous_y : ∀ h, Continuous (fun y => p y h)
+
+/-- Normalized likelihood kernel: a regular likelihood kernel `p(y, h)` that integrates to `1`
+in `y` for every `h`, sufficient for `obsLawGen`, `jointLawGen`, excess MSE, clipped `L^q`/MSE,
+and the abstract `B_dom` master theorem. -/
+public structure IsProbLikelihood (m n : ℕ)
+    (p : EuclideanSpace ℝ (Fin m) → EuclideanSpace ℝ (Fin n) → ℝ) : Prop
+    extends IsLikelihoodKernel m n p where
+  lintegral_one : ∀ h, ∫⁻ y : EuclideanSpace ℝ (Fin m), ENNReal.ofReal (p y h) ∂volume = 1
+
+/-- General marginal observation density `f_y(y) = ∫ p(y, h) f(h) dh`. -/
+@[expose]
+public noncomputable def fyPDFGen (m n : ℕ)
+    (p : EuclideanSpace ℝ (Fin m) → EuclideanSpace ℝ (Fin n) → ℝ)
+    (f : EuclideanSpace ℝ (Fin n) → ℝ)
+    (y : EuclideanSpace ℝ (Fin m)) : ℝ :=
+  ∫ h : EuclideanSpace ℝ (Fin n), p y h * f h ∂volume
+
+/-- General conditional mean estimate `ĥ(y) = ∫ (p(y, h) f(h) / f_y(y)) • h dh ∈ ℝ^n`. -/
+@[expose]
+public noncomputable def cmeGen (m n : ℕ)
+    (p : EuclideanSpace ℝ (Fin m) → EuclideanSpace ℝ (Fin n) → ℝ)
+    (f : EuclideanSpace ℝ (Fin n) → ℝ)
+    (y : EuclideanSpace ℝ (Fin m)) : EuclideanSpace ℝ (Fin n) :=
+  ∫ h : EuclideanSpace ℝ (Fin n), ((p y h * f h) / fyPDFGen m n p f y) • h
+
+/-- General observation probability measure `P = f_y(y) dy` induced by prior `fh` and
+likelihood kernel `p`. -/
+@[expose]
+public noncomputable def obsLawGen (m n : ℕ)
+    (p : EuclideanSpace ℝ (Fin m) → EuclideanSpace ℝ (Fin n) → ℝ)
+    (fh : EuclideanSpace ℝ (Fin n) → ℝ) :
+    Measure (EuclideanSpace ℝ (Fin m)) :=
+  volume.withDensity (fun y => ENNReal.ofReal (fyPDFGen m n p fh y))
+
+/-- General joint probability law of `(H, Y)` on `ℝ^n × ℝ^m` with density `f(h) · p(y, h)`. -/
+@[expose]
+public noncomputable def jointLawGen (m n : ℕ)
+    (p : EuclideanSpace ℝ (Fin m) → EuclideanSpace ℝ (Fin n) → ℝ)
+    (fh : EuclideanSpace ℝ (Fin n) → ℝ) :
+    Measure (EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin m)) :=
+  (volume.prod volume).withDensity (fun q => ENNReal.ofReal (fh q.1 * p q.2 q.1))
+
+/-- Additive non-Gaussian noise likelihood `p(y, h) = ρ(y − Φ h)`. -/
+@[expose]
+public noncomputable def additiveNoiseDens (m n : ℕ)
+    (ρ : EuclideanSpace ℝ (Fin m) → ℝ)
+    (Φ : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m))
+    (y : EuclideanSpace ℝ (Fin m))
+    (h : EuclideanSpace ℝ (Fin n)) : ℝ :=
+  ρ (y - Φ h)
+
+/-- Heteroscedastic Gaussian likelihood `p(y, h) = N(y − Φ h; 0, S(h))`. -/
+@[expose]
+public noncomputable def heteroscedasticGaussianDens (m n : ℕ)
+    (S : EuclideanSpace ℝ (Fin n) → Matrix (Fin m) (Fin m) ℝ)
+    (hS : ∀ h, (S h).PosDef)
+    (Φ : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m))
+    (y : EuclideanSpace ℝ (Fin m))
+    (h : EuclideanSpace ℝ (Fin n)) : ℝ :=
+  multivariateGaussianPDF m (0 : Fin m → ℝ) (S h) (hS h) (y - Φ h)

@@ -2,6 +2,7 @@ module
 
 import Lean
 import all Main
+import all GeneralLikelihood
 import all WeightedL1ApproxByGMM
 
 open Lean
@@ -29,7 +30,7 @@ private def isAuxDefName (n : Name) : Bool :=
 #eval
   show MetaM Unit from do
     let env ← getEnv
-    let mods : Array Name := #[`Main, `WeightedL1ApproxByGMM]
+    let mods : Array Name := #[`Main, `GeneralLikelihood, `WeightedL1ApproxByGMM]
     let mut offenders : Array (Name × Name × String) := #[]
     for modName in mods do
       let some idx := env.getModuleIdx? modName

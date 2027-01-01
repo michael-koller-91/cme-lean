@@ -1,12 +1,15 @@
 name = "CME Lean"
 version = "0.1.0"
-defaultTargets = ["Definitions", "Main", "AxiomCheck", "DefinitionsCheck", "WeightedL1ApproxByGMM", "Limitations", "UniformApproxByGMM"]
+defaultTargets = ["Definitions", "Main", "GeneralLikelihood", "AxiomCheck", "DefinitionsCheck", "WeightedL1ApproxByGMM", "Limitations", "UniformApproxByGMM"]
 
 [[lean_lib]]
 name = "Definitions"
 
 [[lean_lib]]
 name = "Main"
+
+[[lean_lib]]
+name = "GeneralLikelihood"
 
 [[lean_lib]]
 name = "AxiomCheck"
