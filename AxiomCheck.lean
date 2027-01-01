@@ -3,6 +3,7 @@ module
 import Main
 import GeneralLikelihood
 import EndToEnd
+import JointGMMNoise
 import WeightedL1ApproxByGMM
 import Limitations
 import UniformApproxByGMM
@@ -258,3 +259,27 @@ info: 'clipped_cme_mse_gmm_Gen' depends on axioms: [propext, Classical.choice, Q
 -/
 #guard_msgs in
 #print axioms clipped_cme_mse_gmm_Gen
+
+/--
+info: 'cme_uniform_balls_joint_Gen' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms cme_uniform_balls_joint_Gen
+
+/--
+info: 'clipped_cme_mse_joint_Gen' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms clipped_cme_mse_joint_Gen
+
+/--
+info: 'gmm_joint_linear_cme_uniform_balls' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms gmm_joint_linear_cme_uniform_balls
+
+/--
+info: 'gmm_joint_linear_clipped_cme_universality' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms gmm_joint_linear_clipped_cme_universality
