@@ -2,6 +2,7 @@ module
 
 import Main
 import GeneralLikelihood
+import EndToEnd
 import WeightedL1ApproxByGMM
 import Limitations
 import UniformApproxByGMM
@@ -221,3 +222,39 @@ info: 'isProbLikelihood_heteroscedasticGaussian' depends on axioms: [propext, Cl
 -/
 #guard_msgs in
 #print axioms isProbLikelihood_heteroscedasticGaussian
+
+/--
+info: 'cme_mse_gmm_NL_of_bounded' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms cme_mse_gmm_NL_of_bounded
+
+/--
+info: 'cme_mse_gmm_NL_of_coercive' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms cme_mse_gmm_NL_of_coercive
+
+/--
+info: 'clipped_cme_mse_gmm_NL' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms clipped_cme_mse_gmm_NL
+
+/--
+info: 'cme_uniform_balls_gmm_Gen' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms cme_uniform_balls_gmm_Gen
+
+/--
+info: 'cme_mse_gmm_Gen_of_dom' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms cme_mse_gmm_Gen_of_dom
+
+/--
+info: 'clipped_cme_mse_gmm_Gen' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs in
+#print axioms clipped_cme_mse_gmm_Gen
