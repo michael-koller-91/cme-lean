@@ -1,6 +1,6 @@
 #import "@preview/touying:0.8.0": *
 #import themes.metropolis: *
-#import "@preview/fletcher:0.6.0" as fletcher: diagram, node, edge
+#import "@preview/fletcher:0.6.0" as fletcher: diagram, edge, node
 
 #show: metropolis-theme.with(
   aspect-ratio: "16-9",
@@ -119,30 +119,6 @@
   You can trust Lean!
 ]
 
-== Why Lean?
-
-- *Agents write the proofs* --- LLMs have gotten genuinely good at generating proof code
-#pause
-- *Mathlib gives them somewhere to search*
-#pause
-- *Compilation is a complete, trustworthy check*
-
-== Quirks of Lean
-
-- function calling: `f x` --- where Python writes `f(x)`
-  #pause
-  - e.g.: `Fin n` constructs `{0, 1, ..., n - 1}`
-  #pause
-  - `f x y` instead of `f(x, y)`
-#pause
-- function with two arguments: `A → B → C`, not `A × B → C`
-  #pause
-  - read as `A → (B → C)`
-  #pause
-  - e.g.: `ℕ → ℝⁿ → ℝ`
-    - give me a `K : ℕ`, I'll give you back an `ℝⁿ → ℝ`
-    - a sequence of functions: $f^((K)) : RR^n -> RR$
-
 == Definitions & Theorems in Lean
 
 #codeblock(raw-size: 0.92em)[
@@ -198,6 +174,7 @@
       )
     ],
     pause,
+
     block(
       fill: rgb("#f6f8fa"),
       stroke: 0.5pt + rgb("#d0d7de"),
@@ -395,24 +372,29 @@ $
       - *but #pf is not known!*
     ],
     pause,
+
     [
       *Estimation*
       - MSE-optimal: Conditional Mean Estimator (CME)
       #v(-0.3em)
 
       #text(size: 1.15em)[
-        $ #cme#h(0em) (y) = integral_(RR^n) h thin (g_(0, S)(y - A h) #pf (h)) / (f_y (y)) dif h $
+        $
+          #cme#h(0em) (y) = 1 / (f_y (y)) integral_(RR^n) h thin g_(0, S)(y - A h) #pf (h) dif h
+        $
       ]
 
       #v(-0.3em)
       #pause
-      - approximate #pf by a GMM PDF #pfk
+      - let GMM #pfk approximate #pf
       #pause
       - GMM CME (available in *closed form*):
       #v(-0.3em)
 
       #text(size: 1.15em)[
-        $ #cmek#h(0em) (y) = integral_(RR^n) h thin (g_(0, S)(y - A h) #pfk (h)) / (f_y^((K)) (y)) dif h $
+        $
+          #cmek#h(0em) (y) = 1 / (f_y^((K)) (y)) integral_(RR^n) h thin g_(0, S)(y - A h) #pfk (h) dif h
+        $
       ]
 
       #v(-0.3em)
@@ -427,7 +409,7 @@ $
 
   #v(-0.4em)
   #text(size: 0.9em)[
-    Bounding $norm(#cme#h(0em) (y) - #cmek#h(0em) (y))$ boils down to controlling the numerator:
+    Bounding $norm(#cme#h(0em) (y) - #cmek#h(0em) (y))$ boils down to controlling:
     #v(-0.3em)
     $
       integral_(RR^n) norm(h) thin g_(0, S)(y - A h) thin abs(#pf (h) - #pfk (h)) dif h
@@ -498,44 +480,95 @@ $
   ]
 ])
 
-== GMM--CME Universality
+#slide(title: [GMM--CME Universality], repeat: 5, self => [
+  #let (uncover, only) = utils.methods(self)
+
+  #v(-0.2em)
+  #text(size: 0.86em)[
+    *New Theorem.* Let $A in RR^(d times n)$ be *arbitrary* and let $#pf$ be a PDF with $integral_(RR^n) norm(h)^2 thin #pf (h) dif h < oo$.
+
+    Then there exists a sequence of GMMs $(#pfk)_(K in NN)$ whose CMEs $#cmek$ satisfy:
+
+    #v(0.35em)
+    #uncover("2-")[
+      #enum(start: 1)[
+        *Worst-case error on any bounded region:* for every radius $r > 0$,
+        #v(-0.1em)
+        #text(size: 1.15em)[
+          $
+            lim_(K -> oo) sup_(norm(y) <= r) norm(#cmek#h(0em) (y) - #cme#h(0em) (y)) = 0.
+          $
+        ]
+      ]
+      #v(0.4em)
+    ]
+    #uncover("3-")[
+      #enum(start: 2)[
+        *Full-vector $L^2$ convergence:* if $op("null") A = {0}$,
+        #v(-0.1em)
+        #text(size: 1.15em)[
+          $
+            lim_(K -> oo) EE[norm(#cmek#h(0em) (Y) - #cme#h(0em) (Y))^2] = 0.
+          $
+        ]
+      ]
+      #v(0.4em)
+    ]
+    #uncover("4-")[
+      #enum(start: 3)[
+        *Asymptotic MSE optimality:* if $op("null") A = {0}$,
+        #v(-0.1em)
+        #text(size: 1.15em)[
+          $
+            lim_(K -> oo) EE[norm(#cmek#h(0em) (Y) - H)^2] = EE[norm(#cme#h(0em) (Y) - H)^2].
+          $
+        ]
+      ]
+    ]
+  ]
+
+  #only(5)[
+    #place(top + left, rect(
+      width: 100%,
+      height: 100%,
+      fill: rgb("#fafafa").transparentize(15%),
+      stroke: none,
+    ))
+    #place(center + horizon, block(
+      width: 88%,
+      fill: rgb("#f3f6f8"),
+      stroke: (left: 4pt + rgb("#eb811b"), rest: 0.75pt + rgb("#d0d7de")),
+      inset: 1.0em,
+      radius: (right: 0.3em),
+      align(center, text(
+        size: 1.15em,
+        fill: rgb("#23373b"),
+        weight: "semibold",
+      )[
+        One estimator to rule them all:\ closed-form, universal, and asymptotically optimal.
+      ]),
+    ))
+  ]
+])
+
+== Summary
 
 #v(-0.2em)
-#text(size: 0.86em)[
-  *New Theorem.* Let $A in RR^(d times n)$ be *arbitrary* and let $#pf$ be a PDF with $integral_(RR^n) norm(h)^2 thin #pf (h) dif h < oo$.
+- *Lean + agents* is a working loop for formalizing real mathematics
+- *GMMs* are universal approximators in weighted $L^1$ norm
+- *Closed-form GMM CMEs* converge locally uniformly, in $L^2$, and achieve asymptotic MSE optimality
 
-  Then there exists a sequence of GMMs $(#pfk)_(K in NN)$ whose CMEs $#cmek$ satisfy:
+#pause
 
-  #v(0.35em)
-  #pause
-  + *Worst-case error on any bounded region:* for every radius $r > 0$,
-    #v(-0.1em)
-    #text(size: 1.15em)[
-      $
-        lim_(K -> oo) sup_(norm(y) <= r) norm(#cmek#h(0em) (y) - #cme#h(0em) (y)) = 0.
-      $
-    ]
-    #v(0.4em)
-  #pause
-  + *Full-vector $L^2$ convergence:* if $op("null") A = {0}$,
-    #v(-0.1em)
-    #text(size: 1.15em)[
-      $
-        lim_(K -> oo) EE[norm(#cmek#h(0em) (Y) - #cme#h(0em) (Y))^2] = 0.
-      $
-    ]
-    #v(0.4em)
-  #pause
-  + *Asymptotic MSE optimality:* if $op("null") A = {0}$,
-    #v(-0.1em)
-    #text(size: 1.15em)[
-      $
-        lim_(K -> oo) EE[norm(#cmek#h(0em) (Y) - H)^2] = EE[norm(#cme#h(0em) (Y) - H)^2].
-      $
-    ]
-]
+#v(0.2em)
+#punchline[Verify it yourself!]
+- Code: #link("https://github.com/michael-koller-91/cme-lean")[github.com/michael-koller-91/cme-lean]
+- Paper: #link("https://hexagonmath.org/2612.09525v1")[hexagonmath.org/2612.09525v1]
+#place(bottom + right, image("images/qr-code.jpg", width: 26%))
 
-#slide(title: [What if $op("null") A != {0}$?], repeat: 4, self => [
+#show: appendix
+
+#slide(title: [Backup: What if $op("null") A != {0}$?], repeat: 3, self => [
   #let (uncover, only) = utils.methods(self)
 
   #v(-0.1em)
@@ -565,28 +598,4 @@ $
       ]
     })
   ]
-
-  #v(0.4em)
-  #uncover("4-")[
-    #text(size: 0.95em)[
-      #punchline[
-        One estimator to rule them all:\ closed-form, universal, and asymptotically optimal.
-      ]
-    ]
-  ]
 ])
-
-== Summary
-
-#v(-0.2em)
-- *Lean + agents* is a working loop for formalizing real mathematics
-- *GMMs* are universal approximators in weighted $L^1$ norm
-- *Closed-form GMM CMEs* converge locally uniformly, in $L^2$, and achieve asymptotic MSE optimality
-
-#pause
-
-#v(0.2em)
-#punchline[Verify it yourself!]
-- Code: #link("https://github.com/michael-koller-91/cme-lean")[github.com/michael-koller-91/cme-lean]
-- Paper: #link("https://hexagonmath.org/2612.09525v1")[hexagonmath.org/2612.09525v1]
-#place(bottom + right, image("images/qr-code.jpg", width: 26%))
